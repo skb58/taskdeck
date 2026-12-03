@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="ja" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskDeck — ローカル完結・高密度タスク管理</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* スクロールバーのスリム化 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+    .dark ::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.7); }
+
+    /* ドラッグ中の視覚フィードバック */
+    .dragging { opacity: 0.45; transform: scale(0.98); }
+    .drag-over {
+      background-color: rgba(59, 130, 246, 0.08) !important;
+      outline: 2px dashed rgba(59, 130, 246, 0.55);
+      outline-offset: -2px;
+    }
+
+    /* ツリービューの接続線 */
+    .tree-branch {
+      position: relative;
+    }
+    .tree-branch::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      top: 0;
+      bottom: 50%;
+      width: 10px;
+      border-left: 1.5px solid #cbd5e1;
+      border-bottom: 1.5px solid #cbd5e1;
+      border-bottom-left-radius: 4px;
+    }
+    .dark .tree-branch::before {
+      border-color: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 h-screen flex flex-col overflow-hidden select-none">
+
+  <!-- ==================== ヘッダー ==================== -->
+  <header class="h-12 shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 flex items-center justify-between gap-2 z-20">
+    <!-- 左：ロゴ & ファイル連携ステータス -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14" />
+          </svg>
+        </div>
+        <span class="font-bold text-sm tracking-tight text-slate-900 dark:text-white hidden sm:inline">TaskDeck</span>
+      </div>
+
+      <div class="h-4 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block"></div>
+
+      <!-- ファイル状態バッジ -->
+      <div id="file-status-box" class="flex items-center gap-1.5 px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-xs min-w-0 max-w-[200px] sm:max-w-[260px]" title="連携中のローカルJSONファイル">
+        <span id="dirty-dot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+        <span id="file-name-label" class="truncate font-medium text-slate-700 dark:text-slate-200">未連携 (サンプル)</span>
+        <span id="save-state-label" class="text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 shrink-0">保存済</span>
+      </div>
+
+      <!-- ファイル操作ボタングループ -->
+      <div class="flex items-center gap-1">
+        <button id="btn-open-file" class="px-2 py-1 text-xs font-medium rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1" title="ローカルJSONファイルを開く">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+          <span class="hidden md:inline">開く</span>
+        </button>
+        <button id="btn-save-file" class="px-2 py-1 text-xs font-medium rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1" title="上書き保存 (Ctrl+S)">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          <span class="hidden md:inline">保存</span>
+        </button>
+        <button id="btn-save-as" class="px-2 py-1 text-xs font-medium rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition hidden lg:flex items-center gap-1" title="別名でJSON保存">
+          <span>別名保存</span>
+        </button>
+        <label class="hidden xl:flex items-center gap-1.5 ml-1 px-2 py-1 rounded-md text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="ファイル連携時に変更を自動で上書き保存します">
+          <input id="toggle-autosave" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5" />
+          <span>自動保存</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 右：リマインドバッジ・新規作成・設定・テーマ -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <!-- リマインド通知バッジ -->
+      <button id="btn-header-remind" class="hidden items-center gap-1 px-2 py-1 rounded-md bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-700/60 text-xs font-semibold hover:bg-amber-200 dark:hover:bg-amber-900/60 transition" title="リマインド対象チケットのみ絞り込む">
+        <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+        <span id="header-remind-count">0</span>
+      </button>
+
+      <!-- 新規チケット -->
+      <button id="btn-new-ticket" class="px-2.5 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1" title="新規チケット作成 (N)">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span>新規</span>
+        <kbd class="hidden sm:inline-block ml-0.5 text-[10px] px-1 rounded bg-indigo-500/70 font-mono">N</kbd>
+      </button>
+
+      <!-- カテゴリ設定 -->
+      <button id="btn-open-categories" class="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="業務カテゴリ設定">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+      </button>
+
+      <!-- 設定（全データクリア等） -->
+      <button id="btn-open-settings" class="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="データ管理・設定">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      </button>
+
+      <!-- ダークモード切替 -->
+      <button id="btn-toggle-theme" class="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="ライト/ダークテーマ切替">
+        <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== ツールバー（ビュー切替・検索・フィルタ・ソート） ==================== -->
+  <div class="shrink-0 bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 z-10">
+    <!-- 左：ビュー切替 + 検索 -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <!-- 3ビュー切替 -->
+      <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-medium">
+        <button data-view="kanban" class="view-btn px-2.5 py-1 rounded-md transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
+          <span>ボード</span>
+        </button>
+        <button data-view="tree" class="view-btn px-2.5 py-1 rounded-md transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M8 18h12"/></svg>
+          <span>ツリー</span>
+        </button>
+        <button data-view="grid" class="view-btn px-2.5 py-1 rounded-md transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+          <span>グリッド</span>
+        </button>
+      </div>
+
+      <!-- 検索ボックス -->
+      <div class="relative">
+        <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input id="search-input" type="text" placeholder="検索 (ID・タイトル・人) [/]" class="w-44 sm:w-56 pl-8 pr-6 py-1 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+        <button id="btn-clear-search" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- ワンクリック・トグルフィルタ -->
+      <div class="flex items-center gap-1">
+        <button id="filter-remind" class="px-2 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">🔔 リマインド中</button>
+        <button id="filter-urgent-due" class="px-2 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">🔥 期日間近/超過</button>
+        <button id="filter-hide-done" class="px-2 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">完了を隠す</button>
+      </div>
+    </div>
+
+    <!-- 右：ドロップダウン絞り込み & ソート -->
+    <div class="flex items-center gap-1.5 flex-wrap text-xs">
+      <select id="filter-category" class="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+        <option value="">全カテゴリ</option>
+      </select>
+      <select id="filter-priority" class="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+        <option value="">全優先度</option>
+        <option value="urgent">緊急</option>
+        <option value="high">高</option>
+        <option value="medium">中</option>
+        <option value="low">低</option>
+      </select>
+      <select id="filter-requester" class="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 max-w-[110px]">
+        <option value="">全依頼元</option>
+      </select>
+      <select id="filter-reportto" class="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 max-w-[110px]">
+        <option value="">全報告先</option>
+      </select>
+      <select id="sort-select" class="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+        <option value="dueAsc">期日昇順</option>
+        <option value="priority">優先度順</option>
+        <option value="idAsc">ID順</option>
+        <option value="updatedDesc">更新日順</option>
+      </select>
+      <span id="visible-count" class="text-[11px] text-slate-500 dark:text-slate-400 font-mono ml-1">0件</span>
+    </div>
+  </div>
+
+  <!-- ==================== メインエリア（マスター・ディテール） ==================== -->
+  <div class="flex-1 flex min-h-0 relative overflow-hidden">
+    <!-- 左：メインビューコンテナ -->
+    <main id="main-viewport" class="flex-1 min-w-0 overflow-auto p-3 transition-all"></main>
+
+    <!-- 右：詳細編集ドロワー（マスター・ディテール） -->
+    <aside id="detail-drawer" class="w-full sm:w-[430px] lg:w-[460px] shrink-0 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col fixed sm:static inset-y-0 right-0 z-30 transform translate-x-full hidden transition-transform duration-200">
+      <!-- ドロワーヘッダー -->
+      <div class="h-11 shrink-0 px-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <button id="btn-nav-back" class="hidden px-1.5 py-0.5 rounded text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition flex items-center gap-0.5" title="前のチケットに戻る">
+            <span>←</span><span>戻る</span>
+          </button>
+          <span id="detail-id-badge" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200">T-001</span>
+          <span id="detail-updated-label" class="text-[10px] text-slate-400 truncate"></span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="btn-delete-ticket" class="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition" title="このチケットを削除">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+          <button id="btn-close-drawer" class="p-1.5 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="閉じる (Esc)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ドロワー本文（スクロール可能） -->
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5 select-text">
+        <!-- タイトル -->
+        <div>
+          <input id="edit-title" type="text" placeholder="チケットのタイトルを入力..." class="w-full text-sm font-bold bg-transparent border-b border-transparent hover:border-slate-200 dark:hover:border-slate-700 focus:border-indigo-500 focus:outline-none py-1 text-slate-900 dark:text-white" />
+        </div>
+
+        <!-- ステータス・優先度・カテゴリ（3列コンパクト） -->
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">ステータス</label>
+            <select id="edit-status" class="w-full text-xs px-2 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">優先度</label>
+            <select id="edit-priority" class="w-full text-xs px-2 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+              <option value="urgent">🔴 緊急</option>
+              <option value="high">🟠 高</option>
+              <option value="medium">🔵 中</option>
+              <option value="low">⚪ 低</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">業務カテゴリ</label>
+            <select id="edit-category" class="w-full text-xs px-2 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+
+        <!-- 期日 & リマインド日 -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">期日</label>
+            <input id="edit-due" type="date" class="w-full text-xs px-2 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">🔔 リマインド日</label>
+            <input id="edit-remind" type="date" class="w-full text-xs px-2 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <!-- 依頼元 & 報告先 -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">依頼元</label>
+            <input id="edit-requester" type="text" list="datalist-requesters" placeholder="例: 営業部 佐藤" class="w-full text-xs px-2 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">報告先</label>
+            <input id="edit-reportto" type="text" list="datalist-reporttos" placeholder="例: 部長 田中" class="w-full text-xs px-2 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <!-- 概要 -->
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-0.5">概要・メモ</label>
+          <textarea id="edit-desc" rows="4" placeholder="背景、手順、確認事項などを記入..." class="w-full text-xs leading-relaxed px-2.5 py-2 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-y"></textarea>
+        </div>
+
+        <hr class="border-slate-200 dark:border-slate-800" />
+
+        <!-- 親チケットセクション -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">親チケット</span>
+            <button id="btn-pick-parent" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-medium">設定 / 変更</button>
+          </div>
+          <div id="detail-parent-container" class="text-xs"></div>
+        </div>
+
+        <!-- 子チケットセクション -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">子チケット <span id="detail-children-progress" class="font-mono font-normal text-slate-400 ml-1"></span></span>
+            <button id="btn-add-child" class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-[11px] font-semibold transition">＋ 子チケットを追加</button>
+          </div>
+          <div id="detail-children-container" class="space-y-1"></div>
+        </div>
+
+        <!-- 関連チケットセクション -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">関連チケット（双方向リンク）</span>
+            <button id="btn-pick-related" class="text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-medium">＋ 関連を追加</button>
+          </div>
+          <div id="detail-related-container" class="space-y-1"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- サジェスト用 datalist -->
+  <datalist id="datalist-requesters"></datalist>
+  <datalist id="datalist-reporttos"></datalist>
+
+  <!-- フォールバック用 非表示ファイル入力 -->
+  <input id="fallback-file-input" type="file" accept=".json,application/json" class="hidden" />
+
+  <!-- ==================== モーダル：チケットピッカー（親/関連） ==================== -->
+  <div id="modal-picker" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl w-full max-w-md flex flex-col max-h-[80vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="picker-title" class="text-sm font-bold text-slate-800 dark:text-white">チケットを選択</h3>
+        <button id="btn-close-picker" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+      </div>
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800">
+        <input id="picker-search" type="text" placeholder="IDまたはタイトルで絞り込み..." class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+      </div>
+      <div id="picker-list" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：業務カテゴリ設定 ==================== -->
+  <div id="modal-categories" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl w-full max-w-md flex flex-col max-h-[82vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-800 dark:text-white">業務カテゴリ設定</h3>
+        <button id="btn-close-categories" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+      </div>
+      <div id="category-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 bg-slate-50 dark:bg-slate-900/50 rounded-b-xl">
+        <input id="new-cat-color" type="color" value="#6366f1" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+        <input id="new-cat-name" type="text" placeholder="新しいカテゴリ名..." class="flex-1 text-xs px-2.5 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+        <button id="btn-add-category" class="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">追加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：データ管理・設定 ==================== -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl w-full max-w-sm">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-800 dark:text-white">データ管理・ショートカット</h3>
+        <button id="btn-close-settings" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+      </div>
+      <div class="p-4 space-y-4 text-xs">
+        <div class="space-y-1.5">
+          <div class="font-semibold text-slate-700 dark:text-slate-200">キーボードショートカット</div>
+          <div class="grid grid-cols-2 gap-1.5 text-slate-600 dark:text-slate-400">
+            <div><kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">N</kbd> 新規チケット</div>
+            <div><kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">Ctrl+S</kbd> 上書き保存</div>
+            <div><kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">/</kbd> 検索フォーカス</div>
+            <div><kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">Esc</kbd> パネルを閉じる</div>
+          </div>
+        </div>
+        <hr class="border-slate-200 dark:border-slate-800" />
+        <div class="space-y-2">
+          <div class="font-semibold text-slate-700 dark:text-slate-200">データ操作</div>
+          <div class="flex flex-col gap-2">
+            <button id="btn-load-sample" class="w-full py-1.5 px-3 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-left">サンプルデータを再読み込み</button>
+            <button id="btn-clear-all" class="w-full py-1.5 px-3 rounded-md bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/60 hover:bg-red-100 dark:hover:bg-red-900/40 text-red-600 dark:text-red-400 font-semibold text-left">全チケットデータをクリア</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル：カスタム確認ダイアログ ==================== -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl w-full max-w-xs p-4 space-y-3">
+      <h3 id="confirm-title" class="text-sm font-bold text-slate-800 dark:text-white">確認</h3>
+      <p id="confirm-message" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="confirm-cancel" class="px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">キャンセル</button>
+        <button id="confirm-ok" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-red-600 hover:bg-red-700 text-white">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== トースト通知コンテナ ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /* =========================================================================
+       TaskDeck - コアロジック & 状態管理
+       ========================================================================= */
+    const STATUSES = ['未着手', '進行中', '確認待ち', '保留', '完了'];
+    const PRIORITIES = {
+      urgent: { label: '緊急', rank: 1, bar: 'bg-red-500', badge: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' },
+      high:   { label: '高',   rank: 2, bar: 'bg-orange-500', badge: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300' },
+      medium: { label: '中',   rank: 3, bar: 'bg-blue-500', badge: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' },
+      low:    { label: '低',   rank: 4, bar: 'bg-slate-400', badge: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400' }
+    };
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat-1', name: '企画・調整', color: '#6366f1' },
+      { id: 'cat-2', name: '開発・技術', color: '#0ea5e9' },
+      { id: 'cat-3', name: 'マネジメント', color: '#8b5cf6' },
+      { id: 'cat-4', name: '資料作成', color: '#10b981' },
+      { id: 'cat-5', name: '定常業務', color: '#64748b' }
+    ];
+
+    // アプリ全体の状態
+    const state = {
+      data: {
+        version: 1,
+        nextId: 1,
+        categories: [],
+        tickets: []
+      },
+      view: 'kanban', // 'kanban' | 'tree' | 'grid'
+      selectedId: null,
+      navHistory: [],
+      collapsedTreeIds: new Set(),
+      filters: {
+        search: '',
+        category: '',
+        priority: '',
+        requester: '',
+        reportTo: '',
+        remindOnly: false,
+        urgentDueOnly: false,
+        hideDone: false,
+        sort: 'dueAsc'
+      },
+      fileHandle: null,
+      fileName: '未連携 (サンプル)',
+      isDirty: false,
+      autoSave: false,
+      pickerMode: null, // 'parent' | 'related'
+      draggedTicketId: null
+    };
+
+    let autoSaveTimer = null;
+
+    // -------------------------------------------------------------------------
+    // 日付ユーティリティ
+    // -------------------------------------------------------------------------
+    function formatDateOffset(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getTodayStr() {
+      return formatDateOffset(0);
+    }
+
+    function getDueStatus(ticket) {
+      if (!ticket.dueDate || ticket.status === '完了') return 'normal';
+      const today = getTodayStr();
+      if (ticket.dueDate < today) return 'overdue';
+      const soonStr = formatDateOffset(3);
+      if (ticket.dueDate <= soonStr) return 'soon';
+      return 'normal';
+    }
+
+    function isReminding(ticket) {
+      if (!ticket.remindDate || ticket.status === '完了') return false;
+      return ticket.remindDate <= getTodayStr();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // -------------------------------------------------------------------------
+    // サンプルデータ生成
+    // -------------------------------------------------------------------------
+    function createSampleData() {
+      const now = new Date().toISOString();
+      return {
+        version: 1,
+        nextId: 8,
+        categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+        tickets: [
+          {
+            id: 'T-001',
+            status: '進行中',
+            priority: 'high',
+            title: 'Q3 業務システム刷新プロジェクト 全体計画策定',
+            description: '次期基幹システム移行に向けたスケジュールと予算案をまとめる。\n関連部門へのヒアリング結果を反映させること。',
+            dueDate: formatDateOffset(5),
+            remindDate: formatDateOffset(0),
+            reportTo: '本部長 鈴木',
+            requester: '経営企画 佐藤',
+            categoryId: 'cat-1',
+            parentId: null,
+            relatedIds: ['T-006'],
+            createdAt: now,
+            updatedAt: now
+          },
+          {
+            id: 'T-002',
+            status: '完了',
+            priority: 'medium',
+            title: '現行システム課題ヒアリング（営業・経理）',
+            description: '現場担当者5名へのインタビュー完了。議事録は共有フォルダに格納済み。',
+            dueDate: formatDateOffset(-2),
+            remindDate: '',
+            reportTo: '本部長 鈴木',
+            requester: '経営企画 佐藤',
+            categoryId: 'cat-1',
+            parentId: 'T-001',
+            relatedIds: [],
+            createdAt: now,
+            updatedAt: now
+          },
+          {
+            id: 'T-003',
+            status: '進行中',
+            priority: 'urgent',
+            title: 'ベンダー3社の見積比較表・技術評価シート作成',
+            description: 'A社・B社・C社の提案書からコスト・保守性・移行リスクを比較表にまとめる。',
+            dueDate: formatDateOffset(1),
+            remindDate: formatDateOffset(-1),
+            reportTo: '本部長 鈴木',
+            requester: '経営企画 佐藤',
+            categoryId: 'cat-4',
+            parentId: 'T-001',
+            relatedIds: ['T-004'],
+            createdAt: now,
+            updatedAt: now
+          },
+          {
+            id: 'T-004',
+            status: '確認待ち',
+            priority: 'high',
+            title: 'SSO認証基盤のAPI連携仕様レビュー',
+            description: '情報システム部から提示されたOAuth2.0連携仕様書のセキュリティ要件を確認中。',
+            dueDate: formatDateOffset(-1),
+            remindDate: formatDateOffset(0),
+            reportTo: '開発リーダー 高橋',
+            requester: '情シス 伊藤',
+            categoryId: 'cat-2',
+            parentId: 'T-001',
+            relatedIds: ['T-003'],
+            createdAt: now,
+            updatedAt: now
+          },
+          {
+            id: 'T-005',
+            status: '未着手',
+            priority: 'medium',
+            title: '月次定例ミーティング用 進捗サマリー更新',
+            description: 'KPIダッシュボードの数値転記と、今月のリスク項目3点のハイライト作成。',
+            dueDate: formatDateOffset(2),
+            remindDate: formatDateOffset(1),
+            reportTo: '部長 田中',
+            requester: '自発タスク',
+            categoryId: 'cat-5',
+            parentId: null,
+            relatedIds: [],
+            createdAt: now,
+            updatedAt: now
+          },
+          {
+            id: 'T-006',
+            status: '保留',
+            priority: 'low',
+            title: '新メンバーオンボーディング手順書の改訂',
+            description: '環境構築手順のスクショ差し替え。システム刷新方針が固まり次第再開する。',
+            dueDate: formatDateOffset(14),
+            remindDate: '',
+            reportTo: '部長 田中',
+            requester: '人事部 渡辺',
+            categoryId: 'cat-3',
+            parentId: null,
+            relatedIds: ['T-001'],
+            createdAt: now,
+            updatedAt: now
+          },
+          {
+            id: 'T-007',
+            status: '未着手',
+            priority: 'high',
+            title: '本番DBバックアップ自動化スクリプト検証',
+            description: 'ステージング環境でリストア時間とログ出力を計測し、手順書へ追記する。',
+            dueDate: formatDateOffset(3),
+            remindDate: formatDateOffset(0),
+            reportTo: '開発リーダー 高橋',
+            requester: '運用チーム 山本',
+            categoryId: 'cat-2',
+            parentId: null,
+            relatedIds: [],
+            createdAt: now,
+            updatedAt: now
+          }
+        ]
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // トースト & カスタム確認ダイアログ
+    // -------------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-600 text-white',
+        error: 'bg-red-600 text-white'
+      };
+      el.className = `pointer-events-auto px-3.5 py-2 rounded-lg shadow-lg text-xs font-medium flex items-center gap-2 transition-all duration-200 ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 200);
+      }, 2800);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('modal-confirm');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+
+      const okBtn = document.getElementById('confirm-ok');
+      const cancelBtn = document.getElementById('confirm-cancel');
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
+      cancelBtn.onclick = cleanup;
+    }
+
+    // -------------------------------------------------------------------------
+    // ファイル保存・読み込み (File System Access API + 自動フォールバック)
+    // -------------------------------------------------------------------------
+    function updateFileStatusUI() {
+      const dot = document.getElementById('dirty-dot');
+      const nameEl = document.getElementById('file-name-label');
+      const stateEl = document.getElementById('save-state-label');
+
+      nameEl.textContent = state.fileName;
+      if (state.isDirty) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+        stateEl.textContent = '未保存';
+        stateEl.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 font-semibold shrink-0';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+        stateEl.textContent = '保存済';
+        stateEl.className = 'text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 shrink-0';
+      }
+    }
+
+    function markDirty() {
+      state.isDirty = true;
+      updateFileStatusUI();
+      if (state.autoSave && state.fileHandle) {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+          saveToFile(false);
+        }, 800);
+      }
+    }
+
+    async function openLocalFile() {
+      if (typeof window.showOpenFilePicker === 'function') {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{ description: 'TaskDeck JSON', accept: { 'application/json': ['.json'] } }],
+            multiple: false
+          });
+          const file = await handle.getFile();
+          const text = await file.text();
+          loadJsonText(text, file.name, handle);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          // iframe制限などで失敗した場合はフォールバックへ
+          showToast('直接ファイル選択が制限されているため、標準ファイル読込に切り替えます', 'warn');
+        }
+      }
+      document.getElementById('fallback-file-input').click();
+    }
+
+    function loadJsonText(text, fileName, handle = null) {
+      try {
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed.tickets)) {
+          throw new Error('チケットデータが見つかりません');
+        }
+        state.data = {
+          version: parsed.version || 1,
+          nextId: parsed.nextId || computeNextId(parsed.tickets),
+          categories: Array.isArray(parsed.categories) && parsed.categories.length
+            ? parsed.categories
+            : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+          tickets: parsed.tickets
+        };
+        state.fileHandle = handle;
+        state.fileName = fileName;
+        state.isDirty = false;
+        state.selectedId = null;
+        state.navHistory = [];
+        closeDrawer();
+        updateFileStatusUI();
+        renderAll();
+        showToast(`「${fileName}」を読み込みました (${state.data.tickets.length}件)`, 'success');
+      } catch (e) {
+        showToast('JSONファイルの読み込みに失敗しました: ' + e.message, 'error');
+      }
+    }
+
+    function computeNextId(tickets) {
+      let max = 0;
+      for (const t of tickets) {
+        const m = String(t.id || '').match(/(\d+)$/);
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+      }
+      return max + 1;
+    }
+
+    async function saveToFile(saveAs = false) {
+      const jsonStr = JSON.stringify(state.data, null, 2);
+
+      // 既存のFileHandleへ上書き保存
+      if (!saveAs && state.fileHandle) {
+        try {
+          const writable = await state.fileHandle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          state.isDirty = false;
+          updateFileStatusUI();
+          showToast(`「${state.fileName}」に上書き保存しました`, 'success');
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          showToast('上書き保存がブロックされたため、ダウンロード保存に切り替えます', 'warn');
+          fallbackDownload(jsonStr);
+          return;
+        }
+      }
+
+      // showSaveFilePicker で新規・別名保存
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: state.fileName.endsWith('.json') ? state.fileName : 'taskdeck-data.json',
+            types: [{ description: 'TaskDeck JSON', accept: { 'application/json': ['.json'] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          state.fileHandle = handle;
+          state.fileName = handle.name;
+          state.isDirty = false;
+          updateFileStatusUI();
+          showToast(`「${handle.name}」に保存しました`, 'success');
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          showToast('ローカル直接保存が制限されているため、JSONダウンロードで保存します', 'warn');
+        }
+      }
+
+      fallbackDownload(jsonStr);
+    }
+
+    function fallbackDownload(jsonStr) {
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dlName = state.fileName.endsWith('.json') ? state.fileName : `taskdeck-${getTodayStr()}.json`;
+      a.href = url;
+      a.download = dlName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      state.isDirty = false;
+      updateFileStatusUI();
+      showToast(`「${dlName}」をダウンロード保存しました`, 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // チケットCRUD & 親子・関連リンク操作
+    // -------------------------------------------------------------------------
+    function getTicketById(id) {
+      return state.data.tickets.find(t => t.id === id) || null;
+    }
+
+    function getCategoryById(id) {
+      return state.data.categories.find(c => c.id === id) || { id: '', name: '未分類', color: '#94a3b8' };
+    }
+
+    function getChildren(parentId) {
+      return state.data.tickets.filter(t => t.parentId === parentId);
+    }
+
+    function generateTicketId() {
+      const num = state.data.nextId++;
+      return `T-${String(num).padStart(3, '0')}`;
+    }
+
+    function createTicket(overrides = {}) {
+      const now = new Date().toISOString();
+      const defaultCat = state.data.categories[0]?.id || '';
+      const ticket = {
+        id: generateTicketId(),
+        status: '未着手',
+        priority: 'medium',
+        title: '',
+        description: '',
+        dueDate: '',
+        remindDate: '',
+        reportTo: '',
+        requester: '',
+        categoryId: defaultCat,
+        parentId: null,
+        relatedIds: [],
+        createdAt: now,
+        updatedAt: now,
+        ...overrides
+      };
+      state.data.tickets.unshift(ticket);
+      markDirty();
+      openDetail(ticket.id, true);
+      renderAll();
+      setTimeout(() => document.getElementById('edit-title').focus(), 40);
+      return ticket;
+    }
+
+    function deleteTicket(id) {
+      const target = getTicketById(id);
+      if (!target) return;
+      // 子チケットのparentIdを解除 & 関連リンクを解除
+      for (const t of state.data.tickets) {
+        if (t.parentId === id) t.parentId = null;
+        if (Array.isArray(t.relatedIds)) {
+          t.relatedIds = t.relatedIds.filter(rid => rid !== id);
+        }
+      }
+      state.data.tickets = state.data.tickets.filter(t => t.id !== id);
+      state.navHistory = state.navHistory.filter(hid => hid !== id);
+      if (state.selectedId === id) closeDrawer();
+      markDirty();
+      renderAll();
+      showToast(`チケット ${id} を削除しました`, 'info');
+    }
+
+    // 循環参照チェック（targetIdがchildIdの祖先になっていないか）
+    function isDescendant(possibleDescendantId, ancestorId) {
+      let cur = getTicketById(possibleDescendantId);
+      const visited = new Set();
+      while (cur && cur.parentId) {
+        if (cur.parentId === ancestorId) return true;
+        if (visited.has(cur.parentId)) break;
+        visited.add(cur.parentId);
+        cur = getTicketById(cur.parentId);
+      }
+      return false;
+    }
+
+    function setParentTicket(childId, parentId) {
+      const child = getTicketById(childId);
+      if (!child) return;
+      if (parentId === childId) return;
+      if (parentId && isDescendant(parentId, childId)) {
+        showToast('循環参照になるため、このチケットは親に設定できません', 'warn');
+        return;
+      }
+      child.parentId = parentId || null;
+      child.updatedAt = new Date().toISOString();
+      markDirty();
+      renderAll();
+      renderDetailRelations();
+    }
+
+    function toggleRelatedTicket(idA, idB) {
+      if (idA === idB) return;
+      const a = getTicketById(idA);
+      const b = getTicketById(idB);
+      if (!a || !b) return;
+      a.relatedIds = Array.isArray(a.relatedIds) ? a.relatedIds : [];
+      b.relatedIds = Array.isArray(b.relatedIds) ? b.relatedIds : [];
+
+      const exists = a.relatedIds.includes(idB);
+      if (exists) {
+        a.relatedIds = a.relatedIds.filter(x => x !== idB);
+        b.relatedIds = b.relatedIds.filter(x => x !== idA);
+      } else {
+        a.relatedIds.push(idB);
+        if (!b.relatedIds.includes(idA)) b.relatedIds.push(idA);
+      }
+      const now = new Date().toISOString();
+      a.updatedAt = now;
+      b.updatedAt = now;
+      markDirty();
+      renderAll();
+      renderDetailRelations();
+    }
+
+    // -------------------------------------------------------------------------
+    // フィルタリング & ソート
+    // -------------------------------------------------------------------------
+    function getFilteredTickets() {
+      const f = state.filters;
+      const q = f.search.trim().toLowerCase();
+
+      let list = state.data.tickets.filter(t => {
+        if (f.hideDone && t.status === '完了') return false;
+        if (f.remindOnly && !isReminding(t)) return false;
+        if (f.urgentDueOnly) {
+          const ds = getDueStatus(t);
+          if (ds !== 'overdue' && ds !== 'soon') return false;
+        }
+        if (f.category && t.categoryId !== f.category) return false;
+        if (f.priority && t.priority !== f.priority) return false;
+        if (f.requester && t.requester !== f.requester) return false;
+        if (f.reportTo && t.reportTo !== f.reportTo) return false;
+        if (q) {
+          const hay = `${t.id} ${t.title} ${t.description} ${t.requester} ${t.reportTo}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        switch (f.sort) {
+          case 'dueAsc': {
+            const da = a.dueDate || '9999-12-31';
+            const db = b.dueDate || '9999-12-31';
+            if (da !== db) return da.localeCompare(db);
+            return (PRIORITIES[a.priority]?.rank || 9) - (PRIORITIES[b.priority]?.rank || 9);
+          }
+          case 'priority': {
+            const pa = PRIORITIES[a.priority]?.rank || 9;
+            const pb = PRIORITIES[b.priority]?.rank || 9;
+            if (pa !== pb) return pa - pb;
+            return (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31');
+          }
+          case 'idAsc':
+            return a.id.localeCompare(b.id, undefined, { numeric: true });
+          case 'updatedDesc':
+            return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+          default:
+            return 0;
+        }
+      });
+
+      return list;
+    }
+
+    // -------------------------------------------------------------------------
+    // 共通カードHTML生成（スリム＆高密度：約74px）
+    // -------------------------------------------------------------------------
+    function renderCompactCard(t, options = {}) {
+      const p = PRIORITIES[t.priority] || PRIORITIES.medium;
+      const cat = getCategoryById(t.categoryId);
+      const dueStatus = getDueStatus(t);
+      const reminding = isReminding(t);
+      const children = getChildren(t.id);
+      const doneChildren = children.filter(c => c.status === '完了').length;
+      const isSelected = state.selectedId === t.id;
+      const isDone = t.status === '完了';
+
+      let dueBadge = '';
+      if (t.dueDate) {
+        const shortDate = t.dueDate.slice(5).replace('-', '/');
+        if (dueStatus === 'overdue') {
+          dueBadge = `<span class="px-1.5 py-0.2 rounded bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 font-semibold">超過 ${shortDate}</span>`;
+        } else if (dueStatus === 'soon') {
+          dueBadge = `<span class="px-1.5 py-0.2 rounded bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 font-semibold">間近 ${shortDate}</span>`;
+        } else {
+          dueBadge = `<span class="text-slate-500 dark:text-slate-400">${shortDate}</span>`;
+        }
+      }
+
+      const remindBadge = reminding
+        ? `<span class="inline-flex items-center gap-0.5 px-1 rounded bg-amber-200/80 dark:bg-amber-800/70 text-amber-900 dark:text-amber-100 font-semibold" title="リマインド日: ${t.remindDate}">🔔</span>`
+        : '';
+
+      const childProgress = children.length > 0
+        ? `<span class="shrink-0 font-mono text-[10px] px-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" title="子チケット進捗">↳${doneChildren}/${children.length}</span>`
+        : '';
+
+      const peopleText = (t.requester || t.reportTo)
+        ? `<span class="truncate text-slate-400 dark:text-slate-500 max-w-[120px]" title="依頼元: ${escapeHtml(t.requester)} → 報告先: ${escapeHtml(t.reportTo)}">${escapeHtml(t.requester || '-')}→${escapeHtml(t.reportTo || '-')}</span>`
+        : '';
+
+      const statusChip = options.showStatus
+        ? `<span class="shrink-0 text-[10px] px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">${escapeHtml(t.status)}</span>`
+        : '';
+
+      return `
+        <div
+          data-ticket-id="${t.id}"
+          ${options.draggable ? 'draggable="true"' : ''}
+          class="ticket-card group relative rounded-lg border transition-all cursor-pointer overflow-hidden pl-2.5 pr-2 py-1.5
+            ${isSelected
+              ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/40 ring-1 ring-indigo-500/40 shadow-sm'
+              : reminding
+                ? 'border-amber-300 dark:border-amber-700/70 bg-amber-50/40 dark:bg-amber-950/20 hover:border-amber-400'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-sm'}
+            ${isDone ? 'opacity-65' : ''}"
+        >
+          <!-- 左端：優先度カラーバー -->
+          <div class="absolute left-0 top-0 bottom-0 w-1 ${p.bar}"></div>
+
+          <!-- 1行目：ID・タイトル・子タスク進捗 -->
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="font-mono text-[10px] font-bold text-slate-400 dark:text-slate-500 shrink-0">${t.id}</span>
+            ${t.parentId ? `<span class="text-[10px] text-slate-400 shrink-0" title="親: ${t.parentId}">↑</span>` : ''}
+            <span class="text-xs font-semibold truncate flex-1 ${isDone ? 'line-through text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(t.title || '(無題)')}</span>
+            ${childProgress}
+          </div>
+
+          <!-- 2行目：カテゴリ・期日・リマインド・人 -->
+          <div class="mt-1.5 flex items-center justify-between gap-1.5 text-[10px] min-w-0">
+            <div class="flex items-center gap-1 min-w-0 overflow-hidden">
+              <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded font-medium truncate max-w-[92px]" style="background-color: ${cat.color}1a; color: ${cat.color};">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${cat.color};"></span>
+                <span class="truncate">${escapeHtml(cat.name)}</span>
+              </span>
+              ${statusChip}
+              ${remindBadge}
+              ${dueBadge}
+            </div>
+            ${peopleText}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3つのビュー描画
+    // -------------------------------------------------------------------------
+    function renderKanbanView(tickets) {
+      const viewport = document.getElementById('main-viewport');
+      const colsHtml = STATUSES.map(status => {
+        const colTickets = tickets.filter(t => t.status === status);
+        return `
+          <section data-status="${status}" class="kanban-col flex flex-col w-[272px] sm:w-[285px] shrink-0 bg-slate-100/70 dark:bg-slate-900/60 rounded-xl border border-slate-200/80 dark:border-slate-800 max-h-full">
+            <div class="px-2.5 py-2 flex items-center justify-between border-b border-slate-200/70 dark:border-slate-800/80 shrink-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${status}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">${colTickets.length}</span>
+              </div>
+              <button data-quick-add="${status}" class="quick-add-btn w-5 h-5 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 flex items-center justify-center text-sm leading-none" title="${status}に新規作成">＋</button>
+            </div>
+            <div class="p-1.5 space-y-1.5 overflow-y-auto flex-1 min-h-[120px]">
+              ${colTickets.map(t => renderCompactCard(t, { draggable: true })).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      viewport.innerHTML = `<div class="flex gap-2.5 h-full items-start overflow-x-auto pb-1">${colsHtml}</div>`;
+      bindKanbanDragDrop();
+      bindCardEvents();
+    }
+
+    function renderTreeView(tickets) {
+      const viewport = document.getElementById('main-viewport');
+      const ticketMap = new Map(tickets.map(t => [t.id, t]));
+      const childrenMap = new Map();
+      const roots = [];
+
+      for (const t of tickets) {
+        if (t.parentId && ticketMap.has(t.parentId)) {
+          if (!childrenMap.has(t.parentId)) childrenMap.set(t.parentId, []);
+          childrenMap.get(t.parentId).push(t);
+        } else {
+          roots.push(t);
+        }
+      }
+
+      const rows = [];
+      function walk(node, depth, visited = new Set()) {
+        if (visited.has(node.id)) return;
+        visited.add(node.id);
+        const kids = childrenMap.get(node.id) || [];
+        const isCollapsed = state.collapsedTreeIds.has(node.id);
+        const p = PRIORITIES[node.priority] || PRIORITIES.medium;
+        const cat = getCategoryById(node.categoryId);
+        const dueStatus = getDueStatus(node);
+        const reminding = isReminding(node);
+        const isSelected = state.selectedId === node.id;
+        const isDone = node.status === '完了';
+
+        const dueClass = dueStatus === 'overdue'
+          ? 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300 font-semibold'
+          : dueStatus === 'soon'
+            ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300 font-semibold'
+            : 'text-slate-500 dark:text-slate-400';
+
+        rows.push(`
+          <div
+            data-ticket-id="${node.id}"
+            class="ticket-card group relative flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition
+              ${depth > 0 ? 'tree-branch' : ''}
+              ${isSelected
+                ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/40'
+                : reminding
+                  ? 'border-amber-300 dark:border-amber-700/70 bg-amber-50/30 dark:bg-amber-950/20 hover:border-amber-400'
+                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'}
+              ${isDone ? 'opacity-65' : ''}"
+            style="margin-left: ${depth * 22}px"
+          >
+            <div class="absolute left-0 top-0 bottom-0 w-1 rounded-l-lg ${p.bar}"></div>
+
+            <!-- 折りたたみボタン -->
+            <button data-toggle-tree="${node.id}" class="tree-toggle-btn w-4 h-4 shrink-0 flex items-center justify-center rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-400 ${kids.length ? '' : 'invisible'}">
+              ${isCollapsed ? '▸' : '▾'}
+            </button>
+
+            <span class="font-mono text-[11px] font-bold text-slate-400 shrink-0 w-12">${node.id}</span>
+
+            <span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium w-16 text-center">${escapeHtml(node.status)}</span>
+
+            <span class="font-semibold truncate flex-1 ${isDone ? 'line-through text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(node.title || '(無題)')}</span>
+
+            <span class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0" style="background-color: ${cat.color}1a; color: ${cat.color};">
+              <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${cat.color};"></span>
+              ${escapeHtml(cat.name)}
+            </span>
+
+            ${reminding ? `<span class="text-[11px] shrink-0" title="リマインド: ${node.remindDate}">🔔</span>` : ''}
+
+            <span class="text-[11px] px-1.5 py-0.5 rounded shrink-0 font-mono ${dueClass}">${node.dueDate ? node.dueDate.slice(5).replace('-', '/') : '--/--'}</span>
+
+            <span class="hidden lg:inline text-[10px] text-slate-400 truncate w-32 text-right">${escapeHtml(node.requester || '-')} → ${escapeHtml(node.reportTo || '-')}</span>
+          </div>
+        `);
+
+        if (!isCollapsed) {
+          for (const kid of kids) walk(kid, depth + 1, visited);
+        }
+      }
+
+      for (const r of roots) walk(r, 0);
+
+      viewport.innerHTML = rows.length
+        ? `<div class="max-w-6xl mx-auto space-y-1">${rows.join('')}</div>`
+        : `<div class="h-full flex items-center justify-center text-xs text-slate-400">条件に一致するチケットがありません</div>`;
+
+      viewport.querySelectorAll('.tree-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const id = btn.dataset.toggleTree;
+          if (state.collapsedTreeIds.has(id)) state.collapsedTreeIds.delete(id);
+          else state.collapsedTreeIds.add(id);
+          renderMainView();
+        });
+      });
+      bindCardEvents();
+    }
+
+    function renderGridView(tickets) {
+      const viewport = document.getElementById('main-viewport');
+      viewport.innerHTML = tickets.length
+        ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2">
+            ${tickets.map(t => renderCompactCard(t, { showStatus: true })).join('')}
+           </div>`
+        : `<div class="h-full flex items-center justify-center text-xs text-slate-400">条件に一致するチケットがありません</div>`;
+      bindCardEvents();
+    }
+
+    function bindCardEvents() {
+      document.querySelectorAll('.ticket-card').forEach(el => {
+        el.addEventListener('click', () => openDetail(el.dataset.ticketId, true));
+      });
+      document.querySelectorAll('.quick-add-btn').forEach(btn => {
+        btn.addEventListener('click', () => createTicket({ status: btn.dataset.quickAdd }));
+      });
+    }
+
+    function bindKanbanDragDrop() {
+      document.querySelectorAll('.ticket-card[draggable="true"]').forEach(card => {
+        card.addEventListener('dragstart', e => {
+          state.draggedTicketId = card.dataset.ticketId;
+          card.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', state.draggedTicketId);
+        });
+        card.addEventListener('dragend', () => {
+          card.classList.remove('dragging');
+          state.draggedTicketId = null;
+          document.querySelectorAll('.kanban-col').forEach(c => c.classList.remove('drag-over'));
+        });
+      });
+
+      document.querySelectorAll('.kanban-col').forEach(col => {
+        col.addEventListener('dragover', e => {
+          e.preventDefault();
+          col.classList.add('drag-over');
+        });
+        col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+        col.addEventListener('drop', e => {
+          e.preventDefault();
+          col.classList.remove('drag-over');
+          const id = state.draggedTicketId || e.dataTransfer.getData('text/plain');
+          const newStatus = col.dataset.status;
+          const t = getTicketById(id);
+          if (t && t.status !== newStatus) {
+            t.status = newStatus;
+            t.updatedAt = new Date().toISOString();
+            markDirty();
+            renderAll();
+            if (state.selectedId === id) populateDetailForm(t);
+          }
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 詳細ドロワー（マスター・ディテール）
+    // -------------------------------------------------------------------------
+    function openDetail(id, pushHistory = true) {
+      const ticket = getTicketById(id);
+      if (!ticket) return;
+
+      if (pushHistory && state.selectedId && state.selectedId !== id) {
+        state.navHistory.push(state.selectedId);
+        if (state.navHistory.length > 25) state.navHistory.shift();
+      }
+
+      state.selectedId = id;
+      const drawer = document.getElementById('detail-drawer');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => drawer.classList.remove('translate-x-full'));
+
+      populateDetailForm(ticket);
+      renderMainView(); // 選択ハイライト更新
+    }
+
+    function closeDrawer() {
+      state.selectedId = null;
+      const drawer = document.getElementById('detail-drawer');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        if (!state.selectedId) drawer.classList.add('hidden');
+      }, 180);
+      renderMainView();
+    }
+
+    function populateDetailForm(t) {
+      const backBtn = document.getElementById('btn-nav-back');
+      backBtn.classList.toggle('hidden', state.navHistory.length === 0);
+
+      document.getElementById('detail-id-badge').textContent = t.id;
+      document.getElementById('detail-updated-label').textContent = t.updatedAt
+        ? '更新: ' + new Date(t.updatedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : '';
+
+      document.getElementById('edit-title').value = t.title || '';
+      document.getElementById('edit-status').value = t.status;
+      document.getElementById('edit-priority').value = t.priority;
+      document.getElementById('edit-category').value = t.categoryId || '';
+      document.getElementById('edit-due').value = t.dueDate || '';
+      document.getElementById('edit-remind').value = t.remindDate || '';
+      document.getElementById('edit-requester').value = t.requester || '';
+      document.getElementById('edit-reportto').value = t.reportTo || '';
+      document.getElementById('edit-desc').value = t.description || '';
+
+      renderDetailRelations();
+    }
+
+    function renderRelationChip(ticket, onRemove = null) {
+      const p = PRIORITIES[ticket.priority] || PRIORITIES.medium;
+      const isDone = ticket.status === '完了';
+      return `
+        <div class="flex items-center justify-between gap-1.5 px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:border-indigo-400 transition group">
+          <button data-jump-id="${ticket.id}" class="jump-chip flex items-center gap-1.5 min-w-0 flex-1 text-left">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0 ${p.bar}"></span>
+            <span class="font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400 shrink-0">${ticket.id}</span>
+            <span class="text-xs truncate ${isDone ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHtml(ticket.title || '(無題)')}</span>
+            <span class="text-[10px] px-1 rounded bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 shrink-0">${escapeHtml(ticket.status)}</span>
+          </button>
+          ${onRemove ? `<button data-remove-id="${ticket.id}" class="remove-rel-btn text-slate-400 hover:text-red-500 px-1 text-xs" title="紐付けを解除">✕</button>` : ''}
+        </div>
+      `;
+    }
+
+    function renderDetailRelations() {
+      const t = getTicketById(state.selectedId);
+      if (!t) return;
+
+      // 親チケット
+      const parentEl = document.getElementById('detail-parent-container');
+      const parentTicket = t.parentId ? getTicketById(t.parentId) : null;
+      parentEl.innerHTML = parentTicket
+        ? renderRelationChip(parentTicket, true)
+        : `<div class="text-[11px] text-slate-400 italic">親チケットなし</div>`;
+      parentEl.querySelectorAll('.remove-rel-btn').forEach(btn => {
+        btn.addEventListener('click', () => setParentTicket(t.id, null));
+      });
+
+      // 子チケット
+      const children = getChildren(t.id);
+      const doneCount = children.filter(c => c.status === '完了').length;
+      document.getElementById('detail-children-progress').textContent = children.length ? `(${doneCount}/${children.length})` : '';
+      const childrenEl = document.getElementById('detail-children-container');
+      childrenEl.innerHTML = children.length
+        ? children.map(c => renderRelationChip(c, false)).join('')
+        : `<div class="text-[11px] text-slate-400 italic">子チケットなし</div>`;
+
+      // 関連チケット
+      const relatedIds = Array.isArray(t.relatedIds) ? t.relatedIds : [];
+      const relatedTickets = relatedIds.map(id => getTicketById(id)).filter(Boolean);
+      const relEl = document.getElementById('detail-related-container');
+      relEl.innerHTML = relatedTickets.length
+        ? relatedTickets.map(r => renderRelationChip(r, true)).join('')
+        : `<div class="text-[11px] text-slate-400 italic">関連チケットなし</div>`;
+      relEl.querySelectorAll('.remove-rel-btn').forEach(btn => {
+        btn.addEventListener('click', () => toggleRelatedTicket(t.id, btn.dataset.removeId));
+      });
+
+      // チップクリックでジャンプ
+      document.querySelectorAll('.jump-chip').forEach(btn => {
+        btn.addEventListener('click', () => openDetail(btn.dataset.jumpId, true));
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // ピッカーモーダル（親・関連チケット検索選択）
+    // -------------------------------------------------------------------------
+    function openPicker(mode) {
+      state.pickerMode = mode;
+      document.getElementById('picker-title').textContent = mode === 'parent' ? '親チケットを選択' : '関連チケットを選択（複数可）';
+      const searchInput = document.getElementById('picker-search');
+      searchInput.value = '';
+      document.getElementById('modal-picker').classList.remove('hidden');
+      renderPickerList();
+      setTimeout(() => searchInput.focus(), 30);
+    }
+
+    function renderPickerList() {
+      const current = getTicketById(state.selectedId);
+      if (!current) return;
+      const q = document.getElementById('picker-search').value.trim().toLowerCase();
+      const listEl = document.getElementById('picker-list');
+
+      const candidates = state.data.tickets.filter(t => {
+        if (t.id === current.id) return false;
+        if (!q) return true;
+        return `${t.id} ${t.title}`.toLowerCase().includes(q);
+      });
+
+      listEl.innerHTML = candidates.length ? candidates.map(t => {
+        const isLinked = state.pickerMode === 'parent'
+          ? current.parentId === t.id
+          : (current.relatedIds || []).includes(t.id);
+        return `
+          <button data-pick-id="${t.id}" class="pick-item w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left text-xs border transition
+            ${isLinked
+              ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-200'
+              : 'border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200'}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-mono font-bold text-slate-400 shrink-0">${t.id}</span>
+              <span class="truncate font-medium">${escapeHtml(t.title || '(無題)')}</span>
+            </div>
+            <span class="shrink-0 text-[10px] font-semibold ${isLinked ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}">
+              ${isLinked ? '✓ 設定中' : '選択'}
+            </span>
+          </button>
+        `;
+      }).join('') : `<div class="p-4 text-center text-xs text-slate-400">候補がありません</div>`;
+
+      listEl.querySelectorAll('.pick-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.pickId;
+          if (state.pickerMode === 'parent') {
+            setParentTicket(current.id, current.parentId === targetId ? null : targetId);
+            document.getElementById('modal-picker').classList.add('hidden');
+          } else {
+            toggleRelatedTicket(current.id, targetId);
+            renderPickerList();
+          }
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 業務カテゴリ管理モーダル
+    // -------------------------------------------------------------------------
+    function renderCategoryModal() {
+      const listEl = document.getElementById('category-list');
+      listEl.innerHTML = state.data.categories.map(c => `
+        <div class="flex items-center gap-2 p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40">
+          <input type="color" data-cat-color="${c.id}" value="${c.color}" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent shrink-0" />
+          <input type="text" data-cat-name="${c.id}" value="${escapeHtml(c.name)}" class="flex-1 text-xs px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500" />
+          <button data-cat-del="${c.id}" class="p-1.5 text-slate-400 hover:text-red-600 transition" title="削除">✕</button>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-cat-color]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const c = state.data.categories.find(x => x.id === inp.dataset.catColor);
+          if (c) { c.color = inp.value; markDirty(); renderAll(); }
+        });
+      });
+      listEl.querySelectorAll('[data-cat-name]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const c = state.data.categories.find(x => x.id === inp.dataset.catName);
+          if (c && inp.value.trim()) { c.name = inp.value.trim(); markDirty(); renderAll(); }
+        });
+      });
+      listEl.querySelectorAll('[data-cat-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.data.categories.length <= 1) {
+            showToast('カテゴリは最低1つ必要です', 'warn');
+            return;
+          }
+          const delId = btn.dataset.catDel;
+          state.data.categories = state.data.categories.filter(x => x.id !== delId);
+          markDirty();
+          renderCategoryModal();
+          renderAll();
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // UI全体の再描画
+    // -------------------------------------------------------------------------
+    function renderFilterOptions() {
+      const catSelect = document.getElementById('filter-category');
+      const editCatSelect = document.getElementById('edit-category');
+      const prevFilterCat = state.filters.category;
+
+      const catOpts = state.data.categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      catSelect.innerHTML = `<option value="">全カテゴリ</option>${catOpts}`;
+      catSelect.value = prevFilterCat;
+
+      editCatSelect.innerHTML = catOpts;
+      if (state.selectedId) {
+        const cur = getTicketById(state.selectedId);
+        if (cur) editCatSelect.value = cur.categoryId || '';
+      }
+
+      // 依頼元・報告先のユニーク候補
+      const requesters = [...new Set(state.data.tickets.map(t => t.requester).filter(Boolean))].sort();
+      const reportTos = [...new Set(state.data.tickets.map(t => t.reportTo).filter(Boolean))].sort();
+
+      const reqSel = document.getElementById('filter-requester');
+      reqSel.innerHTML = `<option value="">全依頼元</option>` + requesters.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+      reqSel.value = state.filters.requester;
+
+      const repSel = document.getElementById('filter-reportto');
+      repSel.innerHTML = `<option value="">全報告先</option>` + reportTos.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+      repSel.value = state.filters.reportTo;
+
+      document.getElementById('datalist-requesters').innerHTML = requesters.map(r => `<option value="${escapeHtml(r)}">`).join('');
+      document.getElementById('datalist-reporttos').innerHTML = reportTos.map(r => `<option value="${escapeHtml(r)}">`).join('');
+    }
+
+    function renderToolbarStates() {
+      // ビュー切替ボタン
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        const active = btn.dataset.view === state.view;
+        btn.className = `view-btn px-2.5 py-1 rounded-md transition flex items-center gap-1 ${
+          active
+            ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm font-semibold'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+        }`;
+      });
+
+      // トグルフィルタボタン
+      const setToggleStyle = (id, active, activeClass) => {
+        const el = document.getElementById(id);
+        el.className = active
+          ? `px-2 py-1 rounded-md text-xs font-semibold border transition ${activeClass}`
+          : 'px-2 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+      };
+      setToggleStyle('filter-remind', state.filters.remindOnly, 'bg-amber-100 dark:bg-amber-900/50 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200');
+      setToggleStyle('filter-urgent-due', state.filters.urgentDueOnly, 'bg-red-100 dark:bg-red-900/50 border-red-300 dark:border-red-700 text-red-700 dark:text-red-200');
+      setToggleStyle('filter-hide-done', state.filters.hideDone, 'bg-indigo-100 dark:bg-indigo-900/50 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200');
+
+      // ヘッダーのリマインド件数バッジ
+      const remindCount = state.data.tickets.filter(isReminding).length;
+      const remindBtn = document.getElementById('btn-header-remind');
+      if (remindCount > 0) {
+        remindBtn.classList.remove('hidden');
+        remindBtn.classList.add('flex');
+        document.getElementById('header-remind-count').textContent = remindCount;
+      } else {
+        remindBtn.classList.add('hidden');
+        remindBtn.classList.remove('flex');
+      }
+    }
+
+    function renderMainView() {
+      const filtered = getFilteredTickets();
+      document.getElementById('visible-count').textContent = `${filtered.length}/${state.data.tickets.length}件`;
+      if (state.view === 'kanban') renderKanbanView(filtered);
+      else if (state.view === 'tree') renderTreeView(filtered);
+      else renderGridView(filtered);
+    }
+
+    function renderAll() {
+      renderFilterOptions();
+      renderToolbarStates();
+      renderMainView();
+    }
+
+    // -------------------------------------------------------------------------
+    // イベントリスナー初期化
+    // -------------------------------------------------------------------------
+    function initEvents() {
+      // ステータス選択肢の初期生成
+      document.getElementById('edit-status').innerHTML = STATUSES.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      // テーマ切替
+      document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      // ファイル操作
+      document.getElementById('btn-open-file').addEventListener('click', openLocalFile);
+      document.getElementById('btn-save-file').addEventListener('click', () => saveToFile(false));
+      document.getElementById('btn-save-as').addEventListener('click', () => saveToFile(true));
+      document.getElementById('toggle-autosave').addEventListener('change', e => {
+        state.autoSave = e.target.checked;
+        if (state.autoSave && !state.fileHandle) {
+          showToast('ローカルファイルを開くか保存すると自動保存が有効になります', 'info');
+        }
+      });
+
+      document.getElementById('fallback-file-input').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => loadJsonText(reader.result, file.name, null);
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // ヘッダーボタン
+      document.getElementById('btn-new-ticket').addEventListener('click', () => createTicket());
+      document.getElementById('btn-header-remind').addEventListener('click', () => {
+        state.filters.remindOnly = !state.filters.remindOnly;
+        renderToolbarStates();
+        renderMainView();
+      });
+
+      // ビュー切替
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view;
+          renderToolbarStates();
+          renderMainView();
+        });
+      });
+
+      // 検索 & フィルタ
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('btn-clear-search');
+      searchInput.addEventListener('input', () => {
+        state.filters.search = searchInput.value;
+        clearSearchBtn.classList.toggle('hidden', !searchInput.value);
+        renderMainView();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.filters.search = '';
+        clearSearchBtn.classList.add('hidden');
+        renderMainView();
+      });
+
+      document.getElementById('filter-remind').addEventListener('click', () => {
+        state.filters.remindOnly = !state.filters.remindOnly;
+        renderToolbarStates();
+        renderMainView();
+      });
+      document.getElementById('filter-urgent-due').addEventListener('click', () => {
+        state.filters.urgentDueOnly = !state.filters.urgentDueOnly;
+        renderToolbarStates();
+        renderMainView();
+      });
+      document.getElementById('filter-hide-done').addEventListener('click', () => {
+        state.filters.hideDone = !state.filters.hideDone;
+        renderToolbarStates();
+        renderMainView();
+      });
+
+      ['filter-category', 'filter-priority', 'filter-requester', 'filter-reportto', 'sort-select'].forEach(id => {
+        document.getElementById(id).addEventListener('change', e => {
+          const map = {
+            'filter-category': 'category',
+            'filter-priority': 'priority',
+            'filter-requester': 'requester',
+            'filter-reportto': 'reportTo',
+            'sort-select': 'sort'
+          };
+          state.filters[map[id]] = e.target.value;
+          renderMainView();
+        });
+      });
+
+      // 詳細ドロワー操作
+      document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+      document.getElementById('btn-nav-back').addEventListener('click', () => {
+        const prevId = state.navHistory.pop();
+        if (prevId && getTicketById(prevId)) openDetail(prevId, false);
+      });
+      document.getElementById('btn-delete-ticket').addEventListener('click', () => {
+        const id = state.selectedId;
+        if (!id) return;
+        showConfirm('チケット削除', `チケット ${id} を削除しますか？（子チケットや関連リンクは自動解除されます）`, () => deleteTicket(id));
+      });
+
+      // 詳細フォームのリアルタイム編集反映
+      const bindField = (elId, field, eventName = 'input') => {
+        document.getElementById(elId).addEventListener(eventName, e => {
+          const t = getTicketById(state.selectedId);
+          if (!t) return;
+          t[field] = e.target.value;
+          t.updatedAt = new Date().toISOString();
+          markDirty();
+          renderAll();
+        });
+      };
+      bindField('edit-title', 'title', 'input');
+      bindField('edit-status', 'status', 'change');
+      bindField('edit-priority', 'priority', 'change');
+      bindField('edit-category', 'categoryId', 'change');
+      bindField('edit-due', 'dueDate', 'change');
+      bindField('edit-remind', 'remindDate', 'change');
+      bindField('edit-requester', 'requester', 'change');
+      bindField('edit-reportto', 'reportTo', 'change');
+      bindField('edit-desc', 'description', 'input');
+
+      // 親子・関連ボタン
+      document.getElementById('btn-pick-parent').addEventListener('click', () => openPicker('parent'));
+      document.getElementById('btn-pick-related').addEventListener('click', () => openPicker('related'));
+      document.getElementById('btn-add-child').addEventListener('click', () => {
+        const parent = getTicketById(state.selectedId);
+        if (!parent) return;
+        createTicket({
+          parentId: parent.id,
+          categoryId: parent.categoryId,
+          requester: parent.requester,
+          reportTo: parent.reportTo
+        });
+      });
+
+      // ピッカーモーダル
+      document.getElementById('btn-close-picker').addEventListener('click', () => document.getElementById('modal-picker').classList.add('hidden'));
+      document.getElementById('picker-search').addEventListener('input', renderPickerList);
+
+      // カテゴリ設定モーダル
+      document.getElementById('btn-open-categories').addEventListener('click', () => {
+        renderCategoryModal();
+        document.getElementById('modal-categories').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-categories').addEventListener('click', () => document.getElementById('modal-categories').classList.add('hidden'));
+      document.getElementById('btn-add-category').addEventListener('click', () => {
+        const nameInp = document.getElementById('new-cat-name');
+        const colorInp = document.getElementById('new-cat-color');
+        const name = nameInp.value.trim();
+        if (!name) return;
+        state.data.categories.push({ id: 'cat-' + Date.now(), name, color: colorInp.value });
+        nameInp.value = '';
+        markDirty();
+        renderCategoryModal();
+        renderAll();
+      });
+
+      // 設定モーダル
+      document.getElementById('btn-open-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('hidden'));
+      document.getElementById('btn-close-settings').addEventListener('click', () => document.getElementById('modal-settings').classList.add('hidden'));
+      document.getElementById('btn-load-sample').addEventListener('click', () => {
+        document.getElementById('modal-settings').classList.add('hidden');
+        showConfirm('サンプルデータ読込', '現在の画面データをサンプルデータで置き換えますか？', () => {
+          state.data = createSampleData();
+          state.selectedId = null;
+          state.navHistory = [];
+          closeDrawer();
+          markDirty();
+          renderAll();
+          showToast('サンプルデータを読み込みました', 'info');
+        });
+      });
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        document.getElementById('modal-settings').classList.add('hidden');
+        showConfirm('全データクリア', 'すべてのチケットを削除して空の状態にしますか？', () => {
+          state.data.tickets = [];
+          state.data.nextId = 1;
+          state.selectedId = null;
+          state.navHistory = [];
+          closeDrawer();
+          markDirty();
+          renderAll();
+          showToast('全チケットデータをクリアしました', 'info');
+        });
+      });
+
+      // キーボードショートカット
+      document.addEventListener('keydown', e => {
+        const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveToFile(false);
+          return;
+        }
+        if (e.key === 'Escape') {
+          document.getElementById('modal-picker').classList.add('hidden');
+          document.getElementById('modal-categories').classList.add('hidden');
+          document.getElementById('modal-settings').classList.add('hidden');
+          document.getElementById('modal-confirm').classList.add('hidden');
+          if (state.selectedId) closeDrawer();
+          return;
+        }
+        if (isTyping) return;
+
+        if (e.key.toLowerCase() === 'n') {
+          e.preventDefault();
+          createTicket();
+        } else if (e.key === '/') {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // アプリ起動
+    // -------------------------------------------------------------------------
+    function boot() {
+      state.data = createSampleData();
+      initEvents();
+      updateFileStatusUI();
+      renderAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>
