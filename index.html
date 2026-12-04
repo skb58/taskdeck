@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v7 — ローカル完結・高密度タスク管理</title>
+  <title>TaskDeck v8a — ローカル完結・高密度タスク管理</title>
   <style>
     /* =========================================================================
        デザインシステム・変数定義（完全オフライン・外部CDN不使用）
@@ -214,6 +214,55 @@
       gap: 10px; font-size: 12px; color: #92400e; z-index: 25;
     }
     .reconnect-bar-left { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+
+    /* プロジェクト切替ピルバー */
+    .project-bar {
+      flex-shrink: 0; background: var(--bg-subtle); border-bottom: 1px solid var(--border);
+      padding: 5px 10px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; z-index: 26;
+    }
+    .project-pills {
+      display: flex; align-items: center; gap: 5px; overflow-x: auto; flex: 1; min-width: 0;
+      padding-bottom: 1px;
+    }
+    .proj-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 25px; padding: 0 9px; border-radius: 99px;
+      border: 1px solid var(--border-strong); background: var(--bg-surface);
+      font-size: 11.5px; font-weight: 600; color: var(--text-sub);
+      white-space: nowrap; flex-shrink: 0; transition: all 0.12s;
+    }
+    .proj-pill:hover { border-color: var(--accent); color: var(--text); }
+    .proj-pill.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+      box-shadow: 0 1px 3px rgba(79, 70, 229, 0.28);
+    }
+    .proj-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .proj-pill.active .proj-dot { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); }
+    .proj-count { font-family: var(--font-mono); font-size: 10px; opacity: 0.75; }
+    .proj-warn-badge {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 0 5px; height: 16px; border-radius: 99px;
+      background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+    }
+    .proj-rem-badge {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 0 5px; height: 16px; border-radius: 99px;
+      background: #ffedd5; color: #c2410c; border: 1px solid #fdba74;
+      font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+    }
+    .proj-bar-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .proj-multi-btn.active {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+    }
+    /* カード・行内のプロジェクトコードタグ */
+    .proj-tag {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 5px; height: 16px; border-radius: 3px;
+      font-size: 10px; font-weight: 700; color: #fff;
+      white-space: nowrap; flex-shrink: 0; letter-spacing: 0.01em;
+    }
 
     /* =========================================================================
        メインワークスペース + 右詳細ドロワー（マスター・ディテール）
@@ -663,6 +712,8 @@
         <div class="menu-item" data-menu="tools">
           <button type="button" class="menu-trigger">ツール(T)</button>
           <div class="menu-dropdown">
+            <button type="button" class="menu-action" data-cmd="tool-projects"><span class="menu-action-left"><span class="menu-check"></span>プロジェクト管理</span></button>
+            <div class="menu-sep"></div>
             <button type="button" class="menu-action" data-cmd="tool-reminders"><span class="menu-action-left"><span class="menu-check"></span>リマインド一覧</span></button>
             <button type="button" class="menu-action" data-cmd="tool-overdue"><span class="menu-action-left"><span class="menu-check" id="chk-overdue"></span>期限超過のみ表示</span></button>
             <div class="menu-sep"></div>
@@ -684,7 +735,7 @@
           </div>
         </div>
       </div>
-      <div class="menu-right-hint" id="menubarHint">TaskDeck v7</div>
+      <div class="menu-right-hint" id="menubarHint">TaskDeck v8a</div>
     </nav>
 
     <!-- ==================== ツールバー ==================== -->
@@ -736,18 +787,18 @@
 
         <button type="button" id="btnNewTicket" class="btn btn-primary" title="新規チケット作成 (N)">＋ 新規チケット</button>
       </div>
-
-      <!-- 右：常時自動保存ステータス＆バージョンバッジ -->
-      <div class="tb-group">
-        <button type="button" id="saveBadge" class="save-badge" title="クリックしてローカルJSONファイルを開く／保存先指定・再接続">
-          <span id="saveDot" class="save-dot"></span>
-          <span id="saveLabel" class="save-label">ブラウザ自動保存中 (JSON未指定)</span>
-          <span id="saveTime" class="save-time"></span>
-        </button>
-
-        <button type="button" id="versionBadge" class="version-badge" title="更新履歴・最新版チェック">v7</button>
+        <button type="button" id="versionBadge" class="version-badge" title="更新履歴・最新版チェック">v8a</button>
       </div>
     </header>
+
+    <!-- ==================== プロジェクト切替ピルバー ==================== -->
+    <div id="projectBar" class="project-bar" aria-label="プロジェクト切替">
+      <div id="projectPills" class="project-pills"></div>
+      <div class="proj-bar-actions">
+        <button type="button" id="btnMultiProject" class="btn btn-sm btn-outline proj-multi-btn" title="ONまたはCtrl/Cmdクリックで複数プロジェクトを同時選択">複数選択</button>
+        <button type="button" id="btnOpenProjects" class="btn btn-sm btn-outline" title="プロジェクトの追加・色・並び順を管理">⚙ プロジェクト管理</button>
+      </div>
+    </div>
 
     <!-- ==================== 1クリック再接続バナー ==================== -->
     <div id="reconnectBar" class="reconnect-bar hidden">
@@ -778,6 +829,11 @@
         <div class="drawer-body">
           <div>
             <input type="text" id="edTitle" class="title-inp" placeholder="チケットのタイトルを入力..." />
+          </div>
+
+          <div>
+            <label class="field-label" for="edProject">プロジェクト（案件・テーマ）</label>
+            <select id="edProject" class="sel" style="width:100%;"></select>
           </div>
 
           <div class="field-grid-3">
@@ -991,6 +1047,32 @@
     </div>
   </div>
 
+  <!-- プロジェクト管理モーダル -->
+  <div id="modalProjects" class="modal-backdrop hidden">
+    <div class="modal-card lg">
+      <div class="modal-head">
+        <h3 class="modal-title">⚙ プロジェクト管理</h3>
+        <button type="button" class="btn btn-sm" data-close-modal="modalProjects">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:11.5px;color:var(--text-sub);line-height:1.5;">
+          案件やテーマ単位の大きな枠を管理します。短縮コード（1〜4文字）は各カードやスケジュールに表示されます。削除したプロジェクトのチケットは自動で「未分類」へ移動します。
+        </div>
+        <div id="projectManageList" style="display:flex;flex-direction:column;gap:6px;max-height:310px;overflow-y:auto;"></div>
+        <hr style="border:none;border-top:1px solid var(--border);width:100%;margin:2px 0;" />
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <input type="color" id="newProjColor" value="#2563eb" style="width:34px;height:28px;border:1px solid var(--border-strong);border-radius:5px;padding:1px;background:#fff;" title="プロジェクト色" />
+          <input type="text" id="newProjName" class="inp" style="flex:1;min-width:140px;" placeholder="新しいプロジェクト名（例: 案件C）" />
+          <input type="text" id="newProjCode" class="inp" style="width:82px;" maxlength="4" placeholder="コード(4字)" />
+          <button type="button" id="btnAddProj" class="btn btn-primary">＋ 追加</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" data-close-modal="modalProjects">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- リマインド一覧モーダル -->
   <div id="modalReminders" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -1121,9 +1203,19 @@
     /* =========================================================================
        バージョン定義 & 全バージョン更新履歴（Audipo2方式・自動更新検知対象）
        ========================================================================= */
-    const APP_VERSION = 'v7';
+    const APP_VERSION = 'v8a';
     const APP_RELEASE_DATE = '2026-12-04';
     const APP_CHANGELOG = [
+      {
+        version: 'v8a',
+        date: '2026-12-04',
+        items: [
+          'プロジェクト概念を導入し、業務カテゴリ（作業種別）と役割を分離（旧v1〜v7データは自動で「未分類」へ移行）',
+          'ツールバー直下に「プロジェクト切替ピルバー」を常設（単一／複数選択、未選択プロジェクトの期限超過⚠＆リマインド🔔警告バッジ常時表示）',
+          '絞り込み中の新規チケット作成時に選択プロジェクトを自動セット、全4ビューへ色付きコードタグを表示',
+          'プロジェクト管理モーダル（追加・名称/短縮コード/色変更・並び順上下・安全削除）を追加'
+        ]
+      },
       {
         version: 'v7',
         date: '2026-12-04',
@@ -1216,6 +1308,14 @@
       { id: 'cat-5', name: '定常業務',     color: '#64748b' }
     ];
 
+    const DEFAULT_PROJECT_OTHER_ID = 'proj-other';
+    const DEFAULT_PROJECTS = [
+      { id: 'proj-a',       name: '案件A',    code: 'A',    color: '#2563eb', order: 0 },
+      { id: 'proj-b',       name: '案件B',    code: 'B',    color: '#7c3aed', order: 1 },
+      { id: 'proj-routine', name: '定常業務', code: '定常', color: '#059669', order: 2 },
+      { id: DEFAULT_PROJECT_OTHER_ID, name: '未分類', code: '他', color: '#64748b', order: 3 }
+    ];
+
     function safeLSGet(key, fallback = null) {
       try {
         const v = window.localStorage.getItem(key);
@@ -1296,8 +1396,9 @@
        ========================================================================= */
     const state = {
       data: {
-        version: 7,
+        version: 8,
         nextId: 1,
+        projects: [],
         categories: [],
         requesters: [],
         reportTos: [],
@@ -1310,7 +1411,9 @@
       selectedId: null,
       navHistory: [],
       collapsedTree: new Set(),
+      multiProjectSelect: false,
       filters: {
+        projectIds: [],
         search: '',
         priority: '',
         category: '',
@@ -1434,6 +1537,23 @@
       else if (raw && raw.data && Array.isArray(raw.data.tickets)) src = raw.data;
       if (!src || !Array.isArray(src.tickets)) throw new Error('有効なチケット配列が見つかりません');
 
+      // プロジェクト正規化（旧v1〜v7データ読込時は初期プロジェクトを生成し未分類を保証）
+      let projects = (Array.isArray(src.projects) && src.projects.length)
+        ? src.projects.map((p, idx) => ({
+            id: String(p.id || `proj-${idx + 1}`),
+            name: String(p.name || '未分類'),
+            code: String(p.code || (p.name || '他').slice(0, 2)).slice(0, 4),
+            color: String(p.color || '#64748b'),
+            order: typeof p.order === 'number' ? p.order : idx
+          }))
+        : JSON.parse(JSON.stringify(DEFAULT_PROJECTS));
+      if (!projects.some(p => p.id === DEFAULT_PROJECT_OTHER_ID)) {
+        projects.push({ id: DEFAULT_PROJECT_OTHER_ID, name: '未分類', code: '他', color: '#64748b', order: projects.length });
+      }
+      projects.sort((a, b) => (a.order || 0) - (b.order || 0));
+      projects.forEach((p, idx) => { p.order = idx; });
+      const validProjIds = new Set(projects.map(p => p.id));
+
       const categories = (Array.isArray(src.categories) && src.categories.length)
         ? src.categories.map((c, idx) => ({
             id: String(c.id || `cat-${idx + 1}`),
@@ -1450,8 +1570,11 @@
         const m = id.match(/(\d+)$/);
         if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
         const prio = PRIORITY_META[t.priority] ? t.priority : 'medium';
+        const rawProj = t.projectId ? String(t.projectId) : '';
+        const projectId = validProjIds.has(rawProj) ? rawProj : DEFAULT_PROJECT_OTHER_ID;
         return {
           id,
+          projectId,
           status: mapLegacyStatus(t.status),
           priority: prio,
           title: String(t.title || ''),
@@ -1489,8 +1612,9 @@
       });
 
       return {
-        version: 7,
+        version: 8,
         nextId: Math.max(Number(src.nextId) || 1, maxNum + 1),
+        projects,
         categories,
         requesters: [...reqSet].filter(Boolean),
         reportTos: [...repSet].filter(Boolean),
@@ -1504,14 +1628,15 @@
       const today = getTodayStr();
       const now = new Date().toISOString();
       return {
-        version: 7,
+        version: 8,
         nextId: 7,
+        projects: JSON.parse(JSON.stringify(DEFAULT_PROJECTS)),
         categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
         requesters: ['経営企画 佐藤', '情報システム部 伊藤', '運用チーム 山本', '人事部 渡辺'],
         reportTos: ['本部長 鈴木', '部長 田中', '開発リーダー 高橋'],
         tickets: [
           {
-            id: 'TK-001', status: 'in_progress', priority: 'high',
+            id: 'TK-001', projectId: 'proj-a', status: 'in_progress', priority: 'high',
             title: '次期地図データ基盤 移行計画の全体策定',
             summary: 'クラウド移行スケジュールと予算試算をまとめ、関係部門へ合意形成を行う。',
             startDate: addDaysStr(today, -2), dueDate: addDaysStr(today, 6), remindDate: today,
@@ -1519,7 +1644,7 @@
             parentId: null, relatedIds: ['TK-005'], order: 0, createdAt: now, updatedAt: now
           },
           {
-            id: 'TK-002', status: 'done', priority: 'medium',
+            id: 'TK-002', projectId: 'proj-a', status: 'done', priority: 'medium',
             title: '現行アップロード処理のボトルネック調査',
             summary: '夜間バッチの実行ログを計測し、遅延箇所を3点特定済み。',
             startDate: addDaysStr(today, -4), dueDate: addDaysStr(today, -1), remindDate: '',
@@ -1527,7 +1652,7 @@
             parentId: 'TK-001', relatedIds: [], order: 1, createdAt: now, updatedAt: now
           },
           {
-            id: 'TK-003', status: 'in_progress', priority: 'urgent',
+            id: 'TK-003', projectId: 'proj-a', status: 'in_progress', priority: 'urgent',
             title: 'ベンダー3社の見積・技術比較シート作成',
             summary: 'コスト・保守性・移行リスクの3軸で比較表を作成し、役員レビュー用資料へ反映する。',
             startDate: today, dueDate: addDaysStr(today, 1), remindDate: today,
@@ -1535,7 +1660,7 @@
             parentId: 'TK-001', relatedIds: ['TK-004'], order: 2, createdAt: now, updatedAt: now
           },
           {
-            id: 'TK-004', status: 'review', priority: 'high',
+            id: 'TK-004', projectId: 'proj-b', status: 'review', priority: 'high',
             title: 'VPC / Transit Gateway 接続仕様書レビュー',
             summary: 'ネットワーク構成案とセキュリティ要件の確認依頼。本日中に回答を回収する。',
             startDate: addDaysStr(today, -3), dueDate: addDaysStr(today, -1), remindDate: today,
@@ -1543,7 +1668,7 @@
             parentId: null, relatedIds: ['TK-003'], order: 3, createdAt: now, updatedAt: now
           },
           {
-            id: 'TK-005', status: 'todo', priority: 'medium',
+            id: 'TK-005', projectId: 'proj-routine', status: 'todo', priority: 'medium',
             title: '月次マネジメント報告会 サマリー資料更新',
             summary: '今月の進捗KPIと要対応リスク3件を1スライドへ集約する。',
             startDate: addDaysStr(today, 1), dueDate: addDaysStr(today, 3), remindDate: addDaysStr(today, 1),
@@ -1551,7 +1676,7 @@
             parentId: null, relatedIds: ['TK-001'], order: 4, createdAt: now, updatedAt: now
           },
           {
-            id: 'TK-006', status: 'todo', priority: 'low',
+            id: 'TK-006', projectId: 'proj-routine', status: 'todo', priority: 'low',
             title: '新メンバー向け環境構築手順書のアップデート',
             summary: '開発ツールの最新バージョンに合わせて手順と画面キャプチャを更新する。',
             startDate: addDaysStr(today, 4), dueDate: addDaysStr(today, 10), remindDate: '',
@@ -1964,15 +2089,16 @@
     }
 
     function exportCsvFile() {
-      const headers = ['ID', 'ステータス', '優先度', 'タイトル', '概要', '業務カテゴリ', '開始日', '期日', 'リマインド日', '依頼元', '報告先', '親ID', '関連ID'];
+      const headers = ['ID', 'プロジェクト', 'ステータス', '優先度', 'タイトル', '概要', '業務カテゴリ', '開始日', '期日', 'リマインド日', '依頼元', '報告先', '親ID', '関連ID'];
       const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
       const rows = [headers.map(escCsv).join(',')];
       state.data.tickets.forEach(t => {
+        const proj = getProject(t.projectId).name;
         const cat = getCategory(t.categoryId).name;
         const st = STATUS_MAP[t.status]?.label || t.status;
         const pr = PRIORITY_META[t.priority]?.label || t.priority;
         rows.push([
-          t.id, st, pr, t.title, t.summary, cat, t.startDate, t.dueDate,
+          t.id, proj, st, pr, t.title, t.summary, cat, t.startDate, t.dueDate,
           t.remindDate, t.requester, t.reportTo, t.parentId || '', (t.relatedIds || []).join(';')
         ].map(escCsv).join(','));
       });
@@ -1984,6 +2110,11 @@
        チケットCRUD・親子/関連リンク
        ========================================================================= */
     function getTicket(id) { return state.data.tickets.find(t => t.id === id) || null; }
+    function getProject(id) {
+      return state.data.projects.find(p => p.id === id)
+        || state.data.projects.find(p => p.id === DEFAULT_PROJECT_OTHER_ID)
+        || { id: DEFAULT_PROJECT_OTHER_ID, name: '未分類', code: '他', color: '#64748b', order: 99 };
+    }
     function getCategory(id) { return state.data.categories.find(c => c.id === id) || { id: '', name: '未分類', color: '#94a3b8' }; }
     function getChildren(pid) { return state.data.tickets.filter(t => t.parentId === pid); }
 
@@ -1992,8 +2123,13 @@
       const now = new Date().toISOString();
       const id = `TK-${String(state.data.nextId++).padStart(3, '0')}`;
       const minOrder = state.data.tickets.reduce((m, t) => Math.min(m, t.order || 0), 0);
+      // 1プロジェクトで絞り込み中なら自動セット
+      const autoProjectId = state.filters.projectIds.length === 1
+        ? state.filters.projectIds[0]
+        : DEFAULT_PROJECT_OTHER_ID;
       const t = {
         id,
+        projectId: autoProjectId,
         status: 'todo',
         priority: 'medium',
         title: '',
@@ -2026,6 +2162,7 @@
       const orig = getTicket(id);
       if (!orig) return;
       createTicket({
+        projectId: orig.projectId,
         status: orig.status,
         priority: orig.priority,
         title: `${orig.title || '無題'} (コピー)`,
@@ -2115,6 +2252,7 @@
       const f = state.filters;
       const q = f.search.trim().toLowerCase();
       return state.data.tickets.filter(t => {
+        if (f.projectIds.length > 0 && !f.projectIds.includes(t.projectId || DEFAULT_PROJECT_OTHER_ID)) return false;
         if (!state.showDone && t.status === 'done' && f.statusOnly !== 'done') return false;
         if (f.statusOnly && t.status !== f.statusOnly) return false;
         if (f.overdueOnly && getDueState(t) !== 'overdue') return false;
@@ -2124,11 +2262,80 @@
         if (f.requester && t.requester !== f.requester) return false;
         if (f.reportTo && t.reportTo !== f.reportTo) return false;
         if (q) {
-          const hay = `${t.id} ${t.title} ${t.summary} ${t.requester} ${t.reportTo} ${getCategory(t.categoryId).name}`.toLowerCase();
+          const hay = `${t.id} ${t.title} ${t.summary} ${t.requester} ${t.reportTo} ${getProject(t.projectId).name} ${getProject(t.projectId).code} ${getCategory(t.categoryId).name}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
+    }
+
+    /* =========================================================================
+       上部プロジェクト切替ピルバー描画（裏の警告バッジ付き）
+       ========================================================================= */
+    function renderProjectBar() {
+      const box = document.getElementById('projectPills');
+      if (!box) return;
+      const all = state.data.tickets;
+      const selIds = state.filters.projectIds;
+      const isAll = selIds.length === 0;
+
+      const totalOverdue = all.filter(t => getDueState(t) === 'overdue').length;
+      const totalRemind = all.filter(isReminding).length;
+
+      let html = `
+        <button type="button" class="proj-pill ${isAll ? 'active' : ''}" data-proj-pill="ALL">
+          <span>すべて</span>
+          <span class="proj-count">${all.length}</span>
+          ${!isAll && totalOverdue > 0 ? `<span class="proj-warn-badge" title="全体の期限超過">⚠${totalOverdue}</span>` : ''}
+          ${!isAll && totalRemind > 0 ? `<span class="proj-rem-badge" title="全体のリマインド">🔔${totalRemind}</span>` : ''}
+        </button>
+      `;
+
+      const sortedProjs = [...state.data.projects].sort((a, b) => (a.order || 0) - (b.order || 0));
+      sortedProjs.forEach(p => {
+        const list = all.filter(t => (t.projectId || DEFAULT_PROJECT_OTHER_ID) === p.id);
+        const overdue = list.filter(t => getDueState(t) === 'overdue').length;
+        const remind = list.filter(isReminding).length;
+        const active = selIds.includes(p.id);
+        html += `
+          <button type="button" class="proj-pill ${active ? 'active' : ''}" data-proj-pill="${escapeHtml(p.id)}" title="${escapeHtml(p.name)} (${list.length}件) / Ctrl+クリックで複数選択">
+            <span class="proj-dot" style="background:${p.color};"></span>
+            <span>${escapeHtml(p.name)}</span>
+            <span class="proj-count">${list.length}</span>
+            ${overdue > 0 ? `<span class="proj-warn-badge" title="${escapeHtml(p.name)}の期限超過: ${overdue}件">⚠${overdue}</span>` : ''}
+            ${remind > 0 ? `<span class="proj-rem-badge" title="${escapeHtml(p.name)}のリマインド: ${remind}件">🔔${remind}</span>` : ''}
+          </button>
+        `;
+      });
+
+      box.innerHTML = html;
+
+      box.querySelectorAll('[data-proj-pill]').forEach(btn => {
+        btn.onclick = (e) => {
+          const pid = btn.dataset.projPill;
+          if (pid === 'ALL') {
+            state.filters.projectIds = [];
+          } else {
+            const multi = state.multiProjectSelect || e.ctrlKey || e.metaKey;
+            if (multi) {
+              if (state.filters.projectIds.includes(pid)) {
+                state.filters.projectIds = state.filters.projectIds.filter(x => x !== pid);
+              } else {
+                state.filters.projectIds = [...state.filters.projectIds, pid];
+              }
+            } else {
+              state.filters.projectIds = (state.filters.projectIds.length === 1 && state.filters.projectIds[0] === pid)
+                ? []
+                : [pid];
+            }
+          }
+          renderProjectBar();
+          renderMainView();
+        };
+      });
+
+      const multiBtn = document.getElementById('btnMultiProject');
+      if (multiBtn) multiBtn.classList.toggle('active', state.multiProjectSelect);
     }
 
     /* =========================================================================
@@ -2179,6 +2386,7 @@
         : '';
 
       document.getElementById('edTitle').value = t.title || '';
+      document.getElementById('edProject').value = t.projectId || DEFAULT_PROJECT_OTHER_ID;
       document.getElementById('edStatus').value = t.status;
       document.getElementById('edPriority').value = t.priority;
       document.getElementById('edCategory').value = t.categoryId || '';
@@ -2243,6 +2451,7 @@
        4ビュー描画（ボード / ツリー / グリッド / スケジュール）
        ========================================================================= */
     function renderCompactCardHtml(t) {
+      const proj = getProject(t.projectId);
       const cat = getCategory(t.categoryId);
       const ds = getDueState(t);
       const rem = isReminding(t);
@@ -2262,6 +2471,7 @@
              data-ticket-open="1" data-ticket-id="${escapeHtml(t.id)}" draggable="true">
           <div class="p-bar ${t.priority}"></div>
           <div class="card-row1">
+            <span class="proj-tag" style="background:${proj.color};" title="プロジェクト: ${escapeHtml(proj.name)}">${escapeHtml(proj.code)}</span>
             <span class="tk-id">${escapeHtml(t.id)}</span>
             ${t.parentId ? `<span style="font-size:10px;color:var(--text-muted);" title="親: ${escapeHtml(t.parentId)}">↑</span>` : ''}
             <span class="tk-title">${escapeHtml(t.title || '(無題)')}</span>
@@ -2452,6 +2662,7 @@
         const allKids = getChildren(node.id);
         const doneKids = allKids.filter(k => k.status === 'done').length;
         const collapsed = state.collapsedTree.has(node.id);
+        const proj = getProject(node.projectId);
         const cat = getCategory(node.categoryId);
         const ds = getDueState(node);
         const rem = isReminding(node);
@@ -2465,6 +2676,7 @@
             <button type="button" class="tree-toggle ${kids.length ? '' : 'invisible'}" data-no-open="1" data-fold-id="${escapeHtml(node.id)}">
               ${collapsed ? '▸' : '▾'}
             </button>
+            <span class="proj-tag" style="background:${proj.color};" title="プロジェクト: ${escapeHtml(proj.name)}">${escapeHtml(proj.code)}</span>
             <span class="tk-id" style="width:52px;">${escapeHtml(node.id)}</span>
             <span class="status-pill status-${node.status}" style="width:62px;">${STATUS_MAP[node.status]?.label}</span>
             <span class="tk-title ${node.status === 'done' ? 'done-text' : ''}">${escapeHtml(node.title || '(無題)')}</span>
@@ -2498,7 +2710,7 @@
       ws.querySelectorAll('[data-add-child-of]').forEach(btn => {
         btn.onclick = () => {
           const p = getTicket(btn.dataset.addChildOf);
-          if (p) createTicket({ parentId: p.id, categoryId: p.categoryId, requester: p.requester, reportTo: p.reportTo });
+          if (p) createTicket({ projectId: p.projectId, parentId: p.id, categoryId: p.categoryId, requester: p.requester, reportTo: p.reportTo });
         };
       });
     }
@@ -2515,6 +2727,11 @@
           vb = PRIORITY_META[b.priority]?.rank || 9;
           return (va - vb) * mult;
         }
+        if (key === 'project') {
+          va = getProject(a.projectId).name;
+          vb = getProject(b.projectId).name;
+          return va.localeCompare(vb) * mult;
+        }
         if (key === 'category') {
           va = getCategory(a.categoryId).name;
           vb = getCategory(b.categoryId).name;
@@ -2527,6 +2744,7 @@
 
       const cols = [
         { k: 'id', lbl: 'ID' },
+        { k: 'project', lbl: 'プロジェクト' },
         { k: 'priority', lbl: '優先度' },
         { k: 'status', lbl: 'ステータス' },
         { k: 'title', lbl: 'タイトル' },
@@ -2544,6 +2762,7 @@
       }).join('');
 
       const rowsHtml = sorted.map(t => {
+        const proj = getProject(t.projectId);
         const p = PRIORITY_META[t.priority] || PRIORITY_META.medium;
         const cat = getCategory(t.categoryId);
         const ds = getDueState(t);
@@ -2555,6 +2774,7 @@
           <tr class="grid-row ${state.selectedId === t.id ? 'selected' : ''} ${rem ? 'reminding' : ''}"
               data-ticket-open="1" data-ticket-id="${escapeHtml(t.id)}" draggable="true">
             <td><span class="tk-id">${escapeHtml(t.id)}</span></td>
+            <td><span class="proj-tag" style="background:${proj.color};margin-right:4px;">${escapeHtml(proj.code)}</span><span style="font-size:11px;color:var(--text-sub);">${escapeHtml(proj.name)}</span></td>
             <td><span style="display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:11px;color:${p.color};"><span style="width:7px;height:7px;border-radius:50%;background:${p.color};"></span>${p.label}</span></td>
             <td><span class="status-pill status-${t.status}">${STATUS_MAP[t.status]?.label}</span></td>
             <td class="grid-title-cell ${t.status === 'done' ? 'done-text' : ''}">${escapeHtml(t.title || '(無題)')}</td>
@@ -2575,7 +2795,7 @@
         <div class="grid-table-wrap">
           <table class="grid-table">
             <thead><tr>${thHtml}</tr></thead>
-            <tbody>${rowsHtml || `<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--text-muted);">条件に一致するチケットがありません</td></tr>`}</tbody>
+            <tbody>${rowsHtml || `<tr><td colspan="11" style="text-align:center;padding:30px;color:var(--text-muted);">条件に一致するチケットがありません</td></tr>`}</tbody>
           </table>
         </div>
       `;
@@ -2701,6 +2921,7 @@
         ).join('');
 
         const rowsHtml = tickets.map(t => {
+          const proj = getProject(t.projectId);
           const cat = getCategory(t.categoryId);
           const sDate = t.startDate || t.dueDate;
           const eDate = t.dueDate || t.startDate;
@@ -2728,6 +2949,7 @@
             <div class="sch-row ${state.selectedId === t.id ? 'selected' : ''}" data-row-ticket-id="${escapeHtml(t.id)}">
               <div class="sch-left" data-ticket-open="1" data-ticket-id="${escapeHtml(t.id)}">
                 <div class="p-bar ${t.priority}"></div>
+                <span class="proj-tag" style="background:${proj.color};" title="プロジェクト: ${escapeHtml(proj.name)}">${escapeHtml(proj.code)}</span>
                 <span class="tk-id">${escapeHtml(t.id)}</span>
                 <span class="tk-title ${t.status === 'done' ? 'done-text' : ''}">${escapeHtml(t.title || '(無題)')}</span>
                 <div class="sch-resizer" data-no-open="1" title="ドラッグで幅変更・ダブルクリックでリセット"></div>
@@ -2769,6 +2991,7 @@
 
         const dayBlocks = state.data.timeBlocks.filter(b => b.date === sch.hourDate);
         const rowsHtml = tickets.map(t => {
+          const proj = getProject(t.projectId);
           const cat = getCategory(t.categoryId);
           const myBlocks = dayBlocks.filter(b => b.ticketId === t.id);
           const bgCells = Array.from({ length: slotCount }, (_, i) => {
@@ -2795,6 +3018,7 @@
             <div class="sch-row ${state.selectedId === t.id ? 'selected' : ''}" data-row-ticket-id="${escapeHtml(t.id)}">
               <div class="sch-left" data-ticket-open="1" data-ticket-id="${escapeHtml(t.id)}">
                 <div class="p-bar ${t.priority}"></div>
+                <span class="proj-tag" style="background:${proj.color};" title="プロジェクト: ${escapeHtml(proj.name)}">${escapeHtml(proj.code)}</span>
                 <span class="tk-id">${escapeHtml(t.id)}</span>
                 <span class="tk-title ${t.status === 'done' ? 'done-text' : ''}">${escapeHtml(t.title || '(無題)')}</span>
                 <div class="sch-resizer" data-no-open="1" title="ドラッグで幅変更・ダブルクリックでリセット"></div>
@@ -3309,6 +3533,72 @@
       renderStrList('masterRepList', state.data.reportTos, 'data-del-rep');
     }
 
+    function renderProjectsModal() {
+      const box = document.getElementById('projectManageList');
+      const sorted = [...state.data.projects].sort((a, b) => (a.order || 0) - (b.order || 0));
+      box.innerHTML = sorted.map((p, idx) => {
+        const isOther = p.id === DEFAULT_PROJECT_OTHER_ID;
+        const cnt = state.data.tickets.filter(t => (t.projectId || DEFAULT_PROJECT_OTHER_ID) === p.id).length;
+        return `
+          <div style="display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--border);border-radius:7px;background:var(--bg-subtle);">
+            <input type="color" value="${p.color}" data-pm-col="${escapeHtml(p.id)}" style="width:28px;height:26px;border:1px solid var(--border-strong);border-radius:4px;padding:1px;background:#fff;flex-shrink:0;" />
+            <input type="text" value="${escapeHtml(p.name)}" data-pm-name="${escapeHtml(p.id)}" class="inp" style="flex:1;height:26px;min-width:110px;" ${isOther ? 'title="既定の未分類プロジェクト"' : ''} />
+            <input type="text" value="${escapeHtml(p.code)}" data-pm-code="${escapeHtml(p.id)}" maxlength="4" class="inp" style="width:68px;height:26px;text-align:center;font-weight:700;" title="短縮コード(1〜4文字)" />
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);width:36px;text-align:right;">${cnt}件</span>
+            <button type="button" class="btn btn-sm btn-outline" data-pm-up="${escapeHtml(p.id)}" ${idx === 0 ? 'disabled' : ''} title="上へ">↑</button>
+            <button type="button" class="btn btn-sm btn-outline" data-pm-down="${escapeHtml(p.id)}" ${idx === sorted.length - 1 ? 'disabled' : ''} title="下へ">↓</button>
+            <button type="button" class="btn btn-sm btn-danger" data-pm-del="${escapeHtml(p.id)}" ${isOther ? 'disabled title="未分類は削除できません"' : 'title="削除（所属チケットは未分類へ移動）"'}>削除</button>
+          </div>`;
+      }).join('');
+
+      box.querySelectorAll('[data-pm-col]').forEach(el => {
+        el.oninput = () => {
+          const p = state.data.projects.find(x => x.id === el.dataset.pmCol);
+          if (p) { p.color = el.value; markDirty(); renderAll(); }
+        };
+      });
+      box.querySelectorAll('[data-pm-name]').forEach(el => {
+        el.onchange = () => {
+          const p = state.data.projects.find(x => x.id === el.dataset.pmName);
+          if (p && el.value.trim()) { pushUndoSnapshot(); p.name = el.value.trim(); markDirty(); renderAll(); }
+        };
+      });
+      box.querySelectorAll('[data-pm-code]').forEach(el => {
+        el.onchange = () => {
+          const p = state.data.projects.find(x => x.id === el.dataset.pmCode);
+          if (p && el.value.trim()) { pushUndoSnapshot(); p.code = el.value.trim().slice(0, 4); markDirty(); renderAll(); }
+        };
+      });
+      const swapOrder = (id, dir) => {
+        const list = [...state.data.projects].sort((a, b) => (a.order || 0) - (b.order || 0));
+        const i = list.findIndex(x => x.id === id);
+        const j = i + dir;
+        if (i < 0 || j < 0 || j >= list.length) return;
+        pushUndoSnapshot();
+        const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+        list.forEach((item, idx) => { item.order = idx; });
+        state.data.projects = list;
+        markDirty(); renderProjectsModal(); renderAll();
+      };
+      box.querySelectorAll('[data-pm-up]').forEach(b => b.onclick = () => swapOrder(b.dataset.pmUp, -1));
+      box.querySelectorAll('[data-pm-down]').forEach(b => b.onclick = () => swapOrder(b.dataset.pmDown, 1));
+      box.querySelectorAll('[data-pm-del]').forEach(b => {
+        b.onclick = () => {
+          const pid = b.dataset.pmDel;
+          if (pid === DEFAULT_PROJECT_OTHER_ID) return;
+          const p = getProject(pid);
+          showConfirm('プロジェクト削除', `「${p.name}」を削除しますか？所属するチケットは自動で「未分類」へ移動します。`, () => {
+            pushUndoSnapshot();
+            state.data.tickets.forEach(t => { if (t.projectId === pid) t.projectId = DEFAULT_PROJECT_OTHER_ID; });
+            state.data.projects = state.data.projects.filter(x => x.id !== pid);
+            state.filters.projectIds = state.filters.projectIds.filter(x => x !== pid);
+            markDirty(); renderProjectsModal(); renderAll();
+            showToast({ title: `プロジェクト「${p.name}」を削除しました`, type: 'info' });
+          }, '削除する');
+        };
+      });
+    }
+
     function openRemindersModal() {
       const today = getTodayStr();
       const list = state.data.tickets
@@ -3359,15 +3649,9 @@
           <div class="stat-kpi"><div class="val" style="color:var(--warn);">${all.filter(isReminding).length}</div><div class="lbl">リマインド中</div></div>
         </div>
         <div>
-          <div class="field-label" style="margin-bottom:6px;">ステータス別</div>
+          <div class="field-label" style="margin-bottom:6px;">プロジェクト別</div>
           <div style="display:flex;flex-direction:column;gap:6px;">
-            ${makeBars(STATUS_META.map(s => ({ label: s.label, color: s.color, count: all.filter(t => t.status === s.id).length })))}
-          </div>
-        </div>
-        <div>
-          <div class="field-label" style="margin-bottom:6px;">優先度別</div>
-          <div style="display:flex;flex-direction:column;gap:6px;">
-            ${makeBars(Object.entries(PRIORITY_META).map(([k, p]) => ({ label: p.label, color: p.color, count: all.filter(t => t.priority === k).length })))}
+            ${makeBars(state.data.projects.map(p => ({ label: p.name, color: p.color, count: all.filter(t => (t.projectId || DEFAULT_PROJECT_OTHER_ID) === p.id).length })))}
           </div>
         </div>
         <div>
@@ -3423,9 +3707,14 @@
     }
 
     function compareVersions(a, b) {
-      const na = parseInt(String(a || '').replace(/\D+/g, ''), 10) || 0;
-      const nb = parseInt(String(b || '').replace(/\D+/g, ''), 10) || 0;
-      return na - nb;
+      const parse = (v) => {
+        const m = String(v || '').match(/(\d+)([a-z]*)/i);
+        return [m ? parseInt(m[1], 10) : 0, m ? (m[2] || '').toLowerCase() : ''];
+      };
+      const [na, sa] = parse(a);
+      const [nb, sb] = parse(b);
+      if (na !== nb) return na - nb;
+      return sa.localeCompare(sb);
     }
 
     async function checkForAppUpdate(manual = false) {
@@ -3504,6 +3793,16 @@
        UI全体同期・メニュー状態更新
        ========================================================================= */
     function renderFilterSelects() {
+      const projs = [...state.data.projects].sort((a, b) => (a.order || 0) - (b.order || 0));
+      const edProj = document.getElementById('edProject');
+      if (edProj) {
+        edProj.innerHTML = projs.map(p => `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.code)}] ${escapeHtml(p.name)}</option>`).join('');
+        if (state.selectedId) {
+          const cur = getTicket(state.selectedId);
+          if (cur) edProj.value = cur.projectId || DEFAULT_PROJECT_OTHER_ID;
+        }
+      }
+
       const cats = state.data.categories;
       const catOpts = cats.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
       const fCat = document.getElementById('filterCategory');
@@ -3561,6 +3860,7 @@
 
     function renderAll() {
       renderFilterSelects();
+      renderProjectBar();
       updateChromeStates();
       updateUndoMenuState();
       renderMainView();
@@ -3615,7 +3915,7 @@
         case 'edit-redo': doRedo(); break;
         case 'edit-search': document.getElementById('searchInput').focus(); break;
         case 'edit-reset-filters':
-          state.filters = { search: '', priority: '', category: '', requester: '', reportTo: '', statusOnly: '', overdueOnly: false, remindOnly: false };
+          state.filters = { projectIds: [], search: '', priority: '', category: '', requester: '', reportTo: '', statusOnly: '', overdueOnly: false, remindOnly: false };
           document.getElementById('searchInput').value = '';
           document.getElementById('filterPriority').value = '';
           renderAll();
@@ -3627,7 +3927,7 @@
         case 'view-schedule': switchView('schedule'); break;
         case 'view-density-compact': state.density = 'compact'; savePrefs(); updateChromeStates(); break;
         case 'view-density-normal': state.density = 'normal'; savePrefs(); updateChromeStates(); break;
-        case 'view-toggle-done': state.showDone = !state.showDone; savePrefs(); renderAll(); break;
+        case 'tool-projects': renderProjectsModal(); document.getElementById('modalProjects').classList.remove('hidden'); break;
         case 'tool-reminders': openRemindersModal(); break;
         case 'tool-overdue': state.filters.overdueOnly = !state.filters.overdueOnly; renderAll(); break;
         case 'tool-masters': renderMastersModal(); document.getElementById('modalMasters').classList.remove('hidden'); break;
@@ -3656,14 +3956,14 @@
         // メニュー外クリックでドロップダウンを閉じる
         if (!e.target.closest('.menu-bar')) closeAllMenus();
 
-        // 明示的な非開封ボタン（折りたたみ、+子追加、スプリッターなど）はここで除外
-        if (e.target.closest('[data-no-open="1"]')) return;
-
-        // チケットクリック → 常に即座に右詳細ドロワーを開く／切り替える
+        // チケットクリック → 同一チケットならトグルで閉じ、別チケットなら即座に開く／切り替える
         const ticketEl = e.target.closest('[data-ticket-open="1"]');
         if (ticketEl) {
           const tid = ticketEl.dataset.ticketId;
-          if (tid) openDetail(tid, true);
+          if (tid) {
+            if (state.selectedId === tid) closeDrawer();
+            else openDetail(tid, true);
+          }
           return;
         }
 
@@ -3731,35 +4031,35 @@
       document.getElementById('filterReportTo').onchange = e => { state.filters.reportTo = e.target.value; renderMainView(); };
 
       document.getElementById('btnNewTicket').onclick = () => createTicket();
-      document.getElementById('saveBadge').onclick = () => {
-        if (state.pendingHandle && !state.fileHandle) reconnectPendingFile();
-        else if (state.fileHandle) saveToFile(false);
-        else saveToFile(true);
+      // プロジェクトバーボタン
+      document.getElementById('btnMultiProject').onclick = () => {
+        state.multiProjectSelect = !state.multiProjectSelect;
+        renderProjectBar();
       };
-      document.getElementById('versionBadge').onclick = () => {
-        if (state.updateInfo) applyDetectedUpdate();
-        else openChangelogModal();
+      document.getElementById('btnOpenProjects').onclick = () => {
+        renderProjectsModal();
+        document.getElementById('modalProjects').classList.remove('hidden');
       };
-
-      // 再接続バナー
-      document.getElementById('btnReconnectNow').onclick = reconnectPendingFile;
-      document.getElementById('btnReconnectDismiss').onclick = hideReconnectBanner;
-
-      // フォールバックファイル入力
-      document.getElementById('fallbackFileInput').addEventListener('change', e => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          parseAndLoadJson(reader.result, file.name, null);
-          e.target.value = '';
-        };
-        reader.onerror = () => {
-          showToast({ title: 'ファイルの読み取りに失敗しました', type: 'error' });
-          e.target.value = '';
-        };
-        reader.readAsText(file, 'utf-8');
-      });
+      document.getElementById('btnAddProj').onclick = () => {
+        const nameInp = document.getElementById('newProjName');
+        const codeInp = document.getElementById('newProjCode');
+        const colInp = document.getElementById('newProjColor');
+        const name = nameInp.value.trim();
+        if (!name) return;
+        const code = (codeInp.value.trim() || name.slice(0, 2)).slice(0, 4);
+        pushUndoSnapshot();
+        const maxOrder = state.data.projects.reduce((m, p) => Math.max(m, p.order || 0), -1);
+        state.data.projects.push({
+          id: 'proj-' + Date.now(),
+          name,
+          code,
+          color: colInp.value,
+          order: maxOrder + 1
+        });
+        nameInp.value = '';
+        codeInp.value = '';
+        markDirty(); renderProjectsModal(); renderAll();
+      };
 
       // 詳細ドロワー操作
       document.getElementById('btnDrawerCloseTop').onclick = closeDrawer;
@@ -3801,6 +4101,7 @@
       };
       bindField('edTitle', 'title', 'input', true);
       bindField('edSummary', 'summary', 'input', true);
+      bindField('edProject', 'projectId', 'change');
       bindField('edStatus', 'status', 'change');
       bindField('edPriority', 'priority', 'change');
       bindField('edCategory', 'categoryId', 'change');
@@ -3816,7 +4117,7 @@
       document.getElementById('btnAddChild').onclick = () => {
         const p = getTicket(state.selectedId);
         if (!p) return;
-        createTicket({ parentId: p.id, categoryId: p.categoryId, requester: p.requester, reportTo: p.reportTo });
+        createTicket({ projectId: p.projectId, parentId: p.id, categoryId: p.categoryId, requester: p.requester, reportTo: p.reportTo });
       };
 
       // ピッカー検索
