@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v10.1 — ローカル完結・高密度タスク管理 &amp; Copilot連携</title>
+  <title>TaskDeck v10.2 — ローカル完結・高密度タスク管理 &amp; Copilot連携</title>
   <style>
     :root {
       --bg:#f8fafc; --sf:#ffffff; --sub:#f1f5f9; --bd:#e2e8f0; --bd2:#cbd5e1;
@@ -97,6 +97,8 @@
     .p-warn{font-size:10px;padding:1px 5px;border-radius:99px;font-weight:700}
     .p-warn.ov{background:var(--er-bg);color:#b91c1c}
     .p-warn.rm{background:var(--wn-bg);color:#92400e}
+    .kbd-cap{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:4px;border:1px solid var(--bd2);background:var(--sub);color:var(--tx3);font-family:var(--mono);font-size:10px;font-weight:700;line-height:1;flex-shrink:0}
+    .v-btn.active .kbd-cap,.p-pill.active .kbd-cap{border-color:#a5b4fc;background:#e0e7ff;color:var(--ac)}
 
     /* 再接続バー */
     .recon-bar{background:#fffbeb;border-bottom:1px solid #fcd34d;padding:5px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#92400e;flex-shrink:0}
@@ -282,35 +284,35 @@
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.1)</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.2)</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v10.1</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v10.2</div>
   </nav>
 
   <!-- ツールバー -->
   <header class="toolbar">
     <div class="tb-g">
       <div class="view-tabs">
-        <button type="button" class="v-btn" data-view="board" title="ボード">
+        <button type="button" class="v-btn" data-view="board" title="ボード [1]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="14" rx="1"/></svg>
-          <span>ボード</span>
+          <span>ボード</span><span class="kbd-cap">1</span>
         </button>
-        <button type="button" class="v-btn" data-view="tree" title="ツリー">
+        <button type="button" class="v-btn" data-view="tree" title="ツリー [2]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M9 18h11"/></svg>
-          <span>ツリー</span>
+          <span>ツリー</span><span class="kbd-cap">2</span>
         </button>
-        <button type="button" class="v-btn" data-view="grid" title="グリッド">
+        <button type="button" class="v-btn" data-view="grid" title="グリッド [3]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>
-          <span>グリッド</span>
+          <span>グリッド</span><span class="kbd-cap">3</span>
         </button>
-        <button type="button" class="v-btn" data-view="schedule" title="スケジュール">
+        <button type="button" class="v-btn" data-view="schedule" title="スケジュール [4]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M8 15h5"/></svg>
-          <span>スケジュール</span>
+          <span>スケジュール</span><span class="kbd-cap">4</span>
         </button>
       </div>
       <input type="text" id="qSearch" class="inp" style="width:165px" placeholder="検索 (ID/件名/人) [/]" />
@@ -330,7 +332,7 @@
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.1</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.2</button>
     </div>
   </header>
 
@@ -590,7 +592,7 @@
 <div id="mStat" class="m-bg hidden"><div class="m-card"><div class="m-hd"><h3 class="m-ttl">データ統計</h3><button type="button" class="btn btn-sm" data-close="mStat">✕</button></div><div class="m-bd" id="statBd"></div></div></div>
 <div id="mRem" class="m-bg hidden"><div class="m-card"><div class="m-hd"><h3 class="m-ttl">🔔 リマインド対象一覧</h3><button type="button" class="btn btn-sm" data-close="mRem">✕</button></div><div class="m-bd" id="remBd"></div></div></div>
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.1)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.2)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd"><input type="text" id="logSearch" class="inp" placeholder="バージョンや内容で絞り込み..." /><div id="logList" style="display:flex;flex-direction:column;gap:8px"></div></div>
 </div></div>
 <div id="mUpdUrl" class="m-bg hidden"><div class="m-card sm">
@@ -600,17 +602,20 @@
 </div></div>
 <div id="mGuide" class="m-bg hidden"><div class="m-card">
   <div class="m-hd"><h3 class="m-ttl">ショートカット＆操作ガイド</h3><button type="button" class="btn btn-sm" data-close="mGuide">✕</button></div>
-  <div class="m-bd" style="font-size:12px;line-height:1.7">
-    <div><b>N</b>: 新規チケット（中央ウインドウ・未入力なら自動破棄） / <b>/</b>: 検索 / <b>Esc</b>: 閉じる</div>
-    <div><b>Ctrl+S</b>: 上書き保存 / <b>Ctrl+Shift+S</b>: 名前を付けて保存 / <b>Ctrl+O</b>: JSONを開く / <b>Ctrl+Z / Y</b>: 元に戻す・やり直す</div>
-    <div><b>ローカルJSON自動保存</b>: ON時は編集ごとに自動上書き（右上「常時保存」）。OFF時はブラウザ内のみ保存し、未保存変更があると右上バッジが「手動保存（未保存）」へ切り替わります。クリックまたは Ctrl+S でローカルJSONへ反映できます。</div>
-    <div><b>Copilot / PA連携</b>: フォルダ連携時は保存ごとに <code>taskdeck_summary.md</code> を自動出力し、同じフォルダの <code>taskdeck_inbox.json</code> を自動検知して「📥 受信箱」で承認・却下できます。</div>
+  <div class="m-bd" style="font-size:12px;line-height:1.75">
+    <div><b>1 / 2 / 3 / 4</b>: ビュー切替（1:ボード / 2:階層ツリー / 3:グリッド / 4:スケジュール）</div>
+    <div><b>Q</b>: すべてのプロジェクトを表示（絞り込み解除）</div>
+    <div><b>W / E / R / T ... (Y,U,I,O,P)</b>: 並び順にプロジェクト切替（<b>Shift併用</b>で複数選択トグル）</div>
+    <div><b>N</b>: 新規チケット作成（中央ウインドウ・未入力なら自動破棄） / <b>/</b>: 検索フォーカス / <b>Esc</b>: 閉じる</div>
+    <div><b>Ctrl+S</b>: 上書き保存 / <b>Ctrl+Shift+S</b>: 名前を付けて保存 / <b>Ctrl+O</b>: JSONを開く</div>
+    <div><b>Ctrl+Z</b>: 元に戻す / <b>Ctrl+Y (Cmd+Shift+Z)</b>: やり直す</div>
+    <div style="margin-top:4px;color:var(--tx2)">※物理キー（<code>e.code</code>）で判定するため、日本語IMEがONの状態でも単一キー操作が動作します（入力欄フォーカス中・モーダル表示中・修飾キー併用時は安全のため無効化）。</div>
   </div>
 </div></div>
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.1</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.2</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
     <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカルPC完結・外部依存ゼロ・日次バックアップ＆Copilot/PA受信箱連携</div>
   </div>
@@ -623,9 +628,10 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v10.1';
+  const APP_VERSION = 'v10.2';
   const APP_RELEASE_DATE = '2026-12-05';
   const APP_CHANGELOG = [
+    { version:'v10.2', date:'2026-12-05', items:['e.codeベースの堅牢なショートカットキー処理へ刷新（日本語IME有効時でも動作、入力欄・モーダル・修飾キー時の誤動作を防止）','1〜4キーでビュー切替（ボード/ツリー/グリッド/スケジュール）、Qですべてのプロジェクト、W/E/R/T/Y/U/I/O/Pで並び順プロジェクト切替（Shift併用で複数選択）を追加','ビュー切替ボタンとプロジェクトピルにキーキャップバッジを表示'] },
     { version:'v10.1', date:'2026-12-05', items:['ローカルJSON自動保存OFF時の右上ステータスバッジを「手動保存」／「手動保存（未保存）」へ即時切替する修正','自動保存OFF時の未保存変更（dirtyLocal）をアンバー系ハイライトで明示し、クリックまたはCtrl+Sで保存後に即座に「手動保存」へ戻るよう改善','未連携時の右上バッジ表示を「未連携（ブラウザ保存）」へ統一'] },
     { version:'v10', date:'2026-12-05', items:['フォルダ連携時に Copilot / Power Automate 向け taskdeck_summary.md を自動出力（ON/OFF切替・手動DL/コピー対応）','taskdeck_inbox.json 自動検知＆承認モーダル（3タブ構成：候補一覧・JSON貼り付け取込・連携設定）と sourceId 重複排除（最大500件FIFO）を追加','Copilot抽出用プロンプト1クリックコピー・projectHint自動推測・既存チケット追記更新(action=update)に対応'] },
     { version:'v9', date:'2026-12-04', items:['単一ファイル運用時の1日1回日付付き自動DL、IndexedDB 30日日次スナップショット復元、フォルダ連携での日付付きJSON自動生成を追加'] },
@@ -1333,18 +1339,21 @@
   function renderProjBar(){
     const wrap=document.getElementById('projPills');
     const allAct=state.filters.projs.length===0;
-    let html=`<button type="button" class="p-pill ${allAct?'active':''}" data-p="ALL">すべて (${state.data.tickets.length})</button>`;
-    for(const p of state.data.projects){
+    const projKeys=['W','E','R','T','Y','U','I','O','P'];
+    let html=`<button type="button" class="p-pill ${allAct?'active':''}" data-p="ALL" title="すべてのプロジェクト [Q]"><span class="kbd-cap">Q</span><span>すべて (${state.data.tickets.length})</span></button>`;
+    state.data.projects.forEach((p,idx)=>{
       const act=state.filters.projs.includes(p.id);
       const pts=state.data.tickets.filter(t=>t.projectId===p.id);
       const ov=pts.filter(isOverdue).length, rm=pts.filter(isRemind).length;
-      html+=`<button type="button" class="p-pill ${act?'active':''}" data-p="${esc(p.id)}">
+      const kcap=projKeys[idx]?`<span class="kbd-cap">${projKeys[idx]}</span>`:'';
+      html+=`<button type="button" class="p-pill ${act?'active':''}" data-p="${esc(p.id)}" title="${esc(p.name)}${projKeys[idx]?` [${projKeys[idx]} / Shift+${projKeys[idx]}で複数選択]`:''}">
+        ${kcap}
         <span class="p-dot" style="background:${esc(p.color)}"></span>
         <span>${esc(p.name)}</span>
         ${ov?`<span class="p-warn ov" title="期限超過">⚠${ov}</span>`:''}
         ${rm?`<span class="p-warn rm" title="リマインド">🔔${rm}</span>`:''}
       </button>`;
-    }
+    });
     wrap.innerHTML=html;
     wrap.querySelectorAll('.p-pill').forEach(b=>b.onclick=e=>{
       const pid=b.dataset.p;
@@ -2235,15 +2244,80 @@
     document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).classList.add('hidden'));
 
     document.addEventListener('keydown',e=>{
-      const typ=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
-      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveToFile(e.shiftKey);return;}
-      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='o'){e.preventDefault();openLocalFile();return;}
-      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typ){e.preventDefault();doUndo();return;}
-      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'&&!typ){e.preventDefault();doRedo();return;}
-      if(e.key==='Escape'){document.querySelectorAll('.m-bg').forEach(m=>m.classList.add('hidden'));if(state.selectedId||state.draftTicket)closeDrawer();return;}
-      if(typ) return;
-      if(e.key.toLowerCase()==='n'){e.preventDefault();createTicket();}
-      else if(e.key==='/'){e.preventDefault();document.getElementById('qSearch').focus();}
+      const ae=document.activeElement;
+      const typ=Boolean(ae&&(['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)||ae.isContentEditable));
+      const code=e.code||'', key=(e.key||'').toLowerCase();
+
+      // 常に有効: Ctrl/Cmd+S（保存）
+      if((e.ctrlKey||e.metaKey)&&(code==='KeyS'||key==='s')){
+        e.preventDefault(); saveToFile(e.shiftKey); return;
+      }
+      // 常に有効: Escape（メニュー・モーダル・ドロワーを閉じる）
+      if(code==='Escape'||e.key==='Escape'){
+        document.querySelectorAll('.m-item.open').forEach(x=>x.classList.remove('open'));
+        const openModals=document.querySelectorAll('.m-bg:not(.hidden)');
+        if(openModals.length){openModals.forEach(m=>m.classList.add('hidden'));return;}
+        if(state.selectedId||state.draftTicket){closeDrawer();return;}
+        return;
+      }
+      // 常に有効: Ctrl/Cmd+O（JSONを開く）
+      if((e.ctrlKey||e.metaKey)&&(code==='KeyO'||key==='o')){
+        e.preventDefault(); openLocalFile(); return;
+      }
+
+      // IME変換中・テキスト入力中はこれ以降のショートカットを無効化
+      if(e.isComposing||e.keyCode===229||typ) return;
+
+      // Undo / Redo
+      if((e.ctrlKey||e.metaKey)&&!e.altKey){
+        if((code==='KeyZ'||key==='z')&&!e.shiftKey){e.preventDefault();doUndo();return;}
+        if(code==='KeyY'||key==='y'||((code==='KeyZ'||key==='z')&&e.shiftKey)){e.preventDefault();doRedo();return;}
+      }
+
+      // 修飾キー（Ctrl/Meta/Alt）併用時はブラウザショートカット保護のため単一キーを無効化
+      if(e.ctrlKey||e.metaKey||e.altKey) return;
+
+      // モーダル表示中は単一キーのビュー・プロジェクト切替を無効化
+      if(document.querySelector('.m-bg:not(.hidden)')) return;
+
+      // 1〜4: ビュー切替（左上タブの表示順に一致）
+      const viewMap={Digit1:'board',Digit2:'tree',Digit3:'grid',Digit4:'schedule'};
+      const nextView=viewMap[code]||({'1':'board','2':'tree','3':'grid','4':'schedule'}[e.key]);
+      if(nextView){
+        e.preventDefault();
+        state.view=nextView; savePrefs(); renderAll();
+        return;
+      }
+
+      // Q: すべてのプロジェクト
+      if(code==='KeyQ'||key==='q'){
+        e.preventDefault();
+        state.filters.projs=[]; renderAll();
+        return;
+      }
+
+      // W, E, R, T, Y, U, I, O, P: 並び順プロジェクト切替（Shift併用で複数選択トグル）
+      const projCodeMap={KeyW:0,KeyE:1,KeyR:2,KeyT:3,KeyY:4,KeyU:5,KeyI:6,KeyO:7,KeyP:8};
+      const projKeyMap={w:0,e:1,r:2,t:3,y:4,u:5,i:6,o:7,p:8};
+      const pIdx=(code in projCodeMap)?projCodeMap[code]:((key in projKeyMap)?projKeyMap[key]:-1);
+      if(pIdx>=0){
+        const targetProj=state.data.projects[pIdx];
+        if(targetProj){
+          e.preventDefault();
+          if(e.shiftKey){
+            const i=state.filters.projs.indexOf(targetProj.id);
+            if(i>=0) state.filters.projs.splice(i,1); else state.filters.projs.push(targetProj.id);
+          }else{
+            state.filters.projs=[targetProj.id];
+          }
+          renderAll();
+        }
+        return;
+      }
+
+      // N: 新規チケット作成 / /: 検索フォーカス
+      if(code==='KeyN'||key==='n'){e.preventDefault();createTicket();return;}
+      if(code==='Slash'||e.key==='/'){e.preventDefault();document.getElementById('qSearch').focus();return;}
     });
     document.addEventListener('visibilitychange',()=>{
       if(!document.hidden){checkUpdate(false);checkInboxFromFolder(false);}
