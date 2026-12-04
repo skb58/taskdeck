@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v9 — ローカル完結・高密度タスク管理</title>
+  <title>TaskDeck v10 — ローカル完結・高密度タスク管理 &amp; Copilot連携</title>
   <style>
     :root {
       --bg:#f8fafc; --sf:#ffffff; --sub:#f1f5f9; --bd:#e2e8f0; --bd2:#cbd5e1;
@@ -22,7 +22,6 @@
     ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:99px}
     ::-webkit-scrollbar-thumb:hover{background:#94a3b8}
 
-    /* レイアウト */
     .app{display:flex;flex-direction:column;height:100vh}
     /* メニューバー */
     .menubar{height:28px;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:12px;flex-shrink:0;z-index:40}
@@ -30,7 +29,7 @@
     .m-item{position:relative}
     .m-trig{padding:4px 9px;border-radius:4px;color:#e2e8f0;font-size:12px}
     .m-trig:hover,.m-item.open .m-trig{background:#334155;color:#fff}
-    .m-drop{display:none;position:absolute;top:100%;left:0;min-width:250px;background:#fff;color:var(--tx);border:1px solid var(--bd2);border-radius:7px;box-shadow:0 10px 25px rgba(15,23,42,.18);padding:4px;z-index:60}
+    .m-drop{display:none;position:absolute;top:100%;left:0;min-width:265px;background:#fff;color:var(--tx);border:1px solid var(--bd2);border-radius:7px;box-shadow:0 10px 25px rgba(15,23,42,.18);padding:4px;z-index:60}
     .m-item.open .m-drop{display:block}
     .m-act{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:5px;font-size:12px;text-align:left;color:var(--tx)}
     .m-act:hover:not(:disabled){background:var(--ac-bg);color:var(--ac)}
@@ -59,6 +58,9 @@
     .btn-dng{background:var(--er-bg);color:#b91c1c;border-color:#fecaca}
     .btn-dng:hover{background:#fecaca}
     .btn-tog.on{background:var(--ac-bg);border-color:#a5b4fc;color:var(--ac)}
+    .inbox-btn{position:relative}
+    .inbox-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--er);color:#fff;font-size:10.5px;font-weight:800;font-family:var(--mono);animation:pulseRed 1.8s infinite}
+    @keyframes pulseRed{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
     .save-badge{height:28px;padding:0 9px;border-radius:6px;border:1px solid var(--bd);background:var(--sub);display:inline-flex;align-items:center;gap:6px;font-size:11.5px;max-width:290px}
     .save-badge:hover{border-color:var(--bd2);background:#e2e8f0}
     .s-dot{width:8px;height:8px;border-radius:99px;background:var(--ok);flex-shrink:0}
@@ -90,7 +92,8 @@
     /* カンバン・スイムレーン */
     .kb-ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
     .kb-summary{display:flex;gap:6px;flex-wrap:wrap}
-    .sum-chip{padding:3px 8px;border-radius:6px;background:#fff;border:1px solid var(--bd);font-size:11.5px;display:inline-flex;align-items:center;gap:5px}
+    .sum-chip{padding:3px 8px;border-radius:6px;background:#fff;border:1px solid var(--bd);font-size:11.5px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+    .sum-chip:hover{background:var(--sub)}
     .kb-cols{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:8px;align-items:start}
     .kb-col{background:var(--sub);border:1px solid var(--bd);border-radius:9px;display:flex;flex-direction:column;min-height:140px}
     .kb-col.drag-over{outline:2px dashed var(--ac);background:var(--ac-bg)}
@@ -129,11 +132,11 @@
 
     /* スケジュール */
     .sch-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
-    .sch-wrap{border:1px solid var(--bd);border-radius:8px;background:#fff;overflow:auto;position:relative;max-height:calc(100vh - 200px)}
+    .sch-wrap{border:1px solid var(--bd);border-radius:8px;background:#fff;overflow:auto;position:relative;max-height:calc(100vh - 205px)}
     .sch-row{display:flex;border-bottom:1px solid var(--bd);min-height:32px;position:relative}
     .sch-hd{position:sticky;top:0;z-index:5;background:var(--sub);font-weight:700;font-size:11px}
-    .sch-lbl{flex-shrink:0;border-right:2px solid var(--bd2);padding:4px 8px;display:flex;align-items:center;gap:5px;position:sticky;left:0;z-index:3;background:inherit;overflow:hidden}
-    .sch-hd .sch-lbl{z-index:6}
+    .sch-lbl{flex-shrink:0;border-right:2px solid var(--bd2);padding:4px 8px;display:flex;align-items:center;gap:5px;position:sticky;left:0;z-index:3;background:#fff;overflow:hidden}
+    .sch-hd .sch-lbl{z-index:6;background:var(--sub)}
     .sch-resizer{position:absolute;right:-3px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:8}
     .sch-resizer:hover{background:rgba(79,70,229,.35)}
     .sch-grid{position:relative;display:flex;flex:1}
@@ -160,23 +163,32 @@
     .rel-box{border-top:1px solid var(--bd);padding-top:8px;display:flex;flex-direction:column;gap:6px}
     .rel-chip{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--sub);font-size:11.5px}
 
-    /* モーダル & トースト */
+    /* モーダル・タブ・受信箱カード・トースト */
     .m-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:14px;z-index:70}
-    .m-card{background:#fff;border:1px solid var(--bd2);border-radius:11px;box-shadow:0 20px 45px rgba(15,23,42,.25);width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;user-select:text}
-    .m-card.lg{max-width:720px} .m-card.sm{max-width:380px}
+    .m-card{background:#fff;border:1px solid var(--bd2);border-radius:11px;box-shadow:0 20px 45px rgba(15,23,42,.25);width:100%;max-width:520px;max-height:88vh;display:flex;flex-direction:column;user-select:text}
+    .m-card.lg{max-width:760px} .m-card.xl{max-width:860px} .m-card.sm{max-width:380px}
     .m-hd{padding:10px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
     .m-ttl{font-size:14px;font-weight:700}
     .m-bd{padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
     .m-ft{padding:9px 14px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:8px;background:var(--sub);border-radius:0 0 11px 11px}
+    .tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);padding:0 14px;background:var(--sub)}
+    .tab-btn{padding:8px 12px;font-size:12px;font-weight:700;color:var(--tx2);border-bottom:2px solid transparent}
+    .tab-btn.active{color:var(--ac);border-bottom-color:var(--ac);background:#fff}
+    .ib-card{border:1px solid var(--bd);border-radius:8px;padding:9px 11px;background:#fff;display:flex;flex-direction:column;gap:6px}
+    .ib-card:hover{border-color:var(--bd2)}
+    .ib-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .ib-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:var(--tx2)}
+    .code-pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:7px;font-family:var(--mono);font-size:11px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
     .cl-it{border:1px solid var(--bd);border-radius:8px;padding:9px 11px;background:#fff}
     .cl-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
     .cl-v{font-weight:800;color:var(--ac);font-family:var(--mono)}
     .cl-d{font-size:11px;color:var(--tx3);font-family:var(--mono)}
     .cl-ul{padding-left:18px;font-size:12px;line-height:1.55;color:var(--tx2)}
-    .toast-box{position:fixed;right:14px;bottom:14px;z-index:95;display:flex;flex-direction:column;gap:7px;pointer-events:none;max-width:360px}
+    .toast-box{position:fixed;right:14px;bottom:14px;z-index:95;display:flex;flex-direction:column;gap:7px;pointer-events:none;max-width:380px}
     .toast{pointer-events:auto;background:#0f172a;color:#fff;padding:9px 12px;border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.22);font-size:12px}
     .toast.success{background:#065f46} .toast.warn{background:#92400e} .toast.error{background:#991b1b}
-    .toast-t{font-weight:700} .toast-d{font-size:11px;opacity:.9;margin-top:2px}
+    .toast-t{font-weight:700} .toast-d{font-size:11px;opacity:.92;margin-top:2px}
+    .toast-lnk{display:inline-block;margin-top:5px;color:#93c5fd;text-decoration:underline;font-size:11px;cursor:pointer}
   </style>
 </head>
 <body>
@@ -193,12 +205,15 @@
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="file-save"><span class="m-act-l"><span class="m-chk"></span>上書き保存</span><span class="m-key">Ctrl+S</span></button>
           <button type="button" class="m-act" data-cmd="file-save-as"><span class="m-act-l"><span class="m-chk"></span>名前を付けて保存...</span><span class="m-key">Ctrl+Shift+S</span></button>
-          <button type="button" class="m-act" data-cmd="file-backup"><span class="m-act-l"><span class="m-chk"></span>🛡 バックアップ管理・復元...</span></button>
-          <button type="button" class="m-act" data-cmd="file-dir"><span class="m-act-l"><span class="m-chk"></span>📁 フォルダ連携（オプション）...</span></button>
-          <button type="button" class="m-act" data-cmd="file-csv"><span class="m-act-l"><span class="m-chk"></span>CSV出力（UTF-8 BOM付）</span></button>
+          <button type="button" class="m-act" data-cmd="file-dir"><span class="m-act-l"><span class="m-chk"></span>📁 保存フォルダを連携...</span></button>
           <div class="m-sep"></div>
-          <button type="button" class="m-act" data-cmd="file-autodl"><span class="m-act-l"><span class="m-chk" id="chk-autodl"></span>日次自動DL（単一ファイル時）</span></button>
           <button type="button" class="m-act" data-cmd="file-autosave"><span class="m-act-l"><span class="m-chk" id="chk-auto"></span>ローカルJSON自動保存</span></button>
+          <button type="button" class="m-act" data-cmd="file-autodl"><span class="m-act-l"><span class="m-chk" id="chk-autodl"></span>日次自動DL（単一ファイル時）</span></button>
+          <button type="button" class="m-act" data-cmd="file-backup"><span class="m-act-l"><span class="m-chk"></span>🛡 バックアップ管理・復元...</span></button>
+          <div class="m-sep"></div>
+          <button type="button" class="m-act" data-cmd="t-inbox"><span class="m-act-l"><span class="m-chk"></span>📥 受信箱・Copilot連携...</span></button>
+          <button type="button" class="m-act" data-cmd="file-summary"><span class="m-act-l"><span class="m-chk"></span>summary.md 出力（DL）</span></button>
+          <button type="button" class="m-act" data-cmd="file-csv"><span class="m-act-l"><span class="m-chk"></span>CSV出力（UTF-8 BOM付）</span></button>
           <button type="button" class="m-act" data-cmd="file-sample"><span class="m-act-l"><span class="m-chk"></span>サンプル読込</span></button>
         </div>
       </div>
@@ -211,53 +226,54 @@
           <button type="button" class="m-act" data-cmd="ed-redo"><span class="m-act-l"><span class="m-chk"></span>やり直す</span><span class="m-key">Ctrl+Y</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="ed-find"><span class="m-act-l"><span class="m-chk"></span>検索フォーカス</span><span class="m-key">/</span></button>
-          <button type="button" class="m-act" data-cmd="ed-clr"><span class="m-act-l"><span class="m-chk"></span>フィルタをすべて解除</span></button>
+          <button type="button" class="m-act" data-cmd="ed-clr"><span class="m-act-l"><span class="m-chk"></span>フィルタ解除</span></button>
         </div>
       </div>
       <div class="m-item">
         <button type="button" class="m-trig">表示(V)</button>
         <div class="m-drop">
-          <button type="button" class="m-act" data-cmd="v-board"><span class="m-act-l"><span class="m-chk" id="chk-vb"></span>ボード（ダッシュボード）</span></button>
+          <button type="button" class="m-act" data-cmd="v-board"><span class="m-act-l"><span class="m-chk" id="chk-vb"></span>ボード</span></button>
           <button type="button" class="m-act" data-cmd="v-tree"><span class="m-act-l"><span class="m-chk" id="chk-vt"></span>階層ツリー</span></button>
           <button type="button" class="m-act" data-cmd="v-grid"><span class="m-act-l"><span class="m-chk" id="chk-vg"></span>コンパクトグリッド</span></button>
           <button type="button" class="m-act" data-cmd="v-sch"><span class="m-act-l"><span class="m-chk" id="chk-vs"></span>スケジュール</span></button>
           <div class="m-sep"></div>
-          <button type="button" class="m-act" data-cmd="v-swim"><span class="m-act-l"><span class="m-chk" id="chk-sw"></span>スイムレーン表示（ボード）</span></button>
-          <button type="button" class="m-act" data-cmd="v-dens"><span class="m-act-l"><span class="m-chk" id="chk-dn"></span>超高密度モード</span></button>
+          <button type="button" class="m-act" data-cmd="v-swim"><span class="m-act-l"><span class="m-chk" id="chk-sw"></span>カンバンスイムレーン</span></button>
+          <button type="button" class="m-act" data-cmd="v-dens"><span class="m-act-l"><span class="m-chk" id="chk-dn"></span>高密度モード</span></button>
           <button type="button" class="m-act" data-cmd="v-done"><span class="m-act-l"><span class="m-chk" id="chk-do"></span>完了チケットを表示</span></button>
         </div>
       </div>
       <div class="m-item">
         <button type="button" class="m-trig">ツール(T)</button>
         <div class="m-drop">
-          <button type="button" class="m-act" data-cmd="t-proj"><span class="m-act-l"><span class="m-chk"></span>プロジェクト管理...</span></button>
-          <button type="button" class="m-act" data-cmd="t-mast"><span class="m-act-l"><span class="m-chk"></span>カテゴリ・マスタ管理...</span></button>
-          <div class="m-sep"></div>
+          <button type="button" class="m-act" data-cmd="t-inbox"><span class="m-act-l"><span class="m-chk"></span>📥 受信箱・Copilot連携...</span></button>
           <button type="button" class="m-act" data-cmd="t-rem"><span class="m-act-l"><span class="m-chk"></span>リマインド一覧</span></button>
           <button type="button" class="m-act" data-cmd="t-over"><span class="m-act-l"><span class="m-chk"></span>期限超過フィルタ</span></button>
-          <button type="button" class="m-act" data-cmd="t-backup"><span class="m-act-l"><span class="m-chk"></span>🛡 バックアップ管理・復元...</span></button>
+          <div class="m-sep"></div>
+          <button type="button" class="m-act" data-cmd="t-proj"><span class="m-act-l"><span class="m-chk"></span>プロジェクト管理...</span></button>
+          <button type="button" class="m-act" data-cmd="t-mast"><span class="m-act-l"><span class="m-chk"></span>マスタ管理...</span></button>
           <button type="button" class="m-act" data-cmd="t-stat"><span class="m-act-l"><span class="m-chk"></span>データ統計</span></button>
+          <button type="button" class="m-act" data-cmd="t-backup"><span class="m-act-l"><span class="m-chk"></span>🛡 バックアップ管理・復元...</span></button>
         </div>
       </div>
       <div class="m-item">
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v9)</span></button>
-          <button type="button" class="m-act" data-cmd="h-upd"><span class="m-act-l"><span class="m-chk"></span>最新版を手動チェック</span></button>
-          <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新チェックURL設定</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10)</span></button>
+          <button type="button" class="m-act" data-cmd="h-upd"><span class="m-act-l"><span class="m-chk"></span>最新版チェック</span></button>
+          <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
-          <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>操作ガイド＆ショートカット</span></button>
+          <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカットガイド</span></button>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v9</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v10</div>
   </nav>
 
   <!-- ツールバー -->
   <header class="toolbar">
     <div class="tb-g">
-      <div class="view-tabs" id="viewTabs">
+      <div class="view-tabs">
         <button type="button" class="v-btn" data-view="board" title="ボード">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="14" rx="1"/></svg>
           <span>ボード</span>
@@ -275,7 +291,7 @@
           <span>スケジュール</span>
         </button>
       </div>
-      <input type="text" id="qSearch" class="inp" style="width:170px" placeholder="検索 (ID/件名/人) [/]" />
+      <input type="text" id="qSearch" class="inp" style="width:165px" placeholder="検索 (ID/件名/人) [/]" />
       <select id="fCat" class="sel"><option value="">全カテゴリ</option></select>
       <select id="fPrio" class="sel"><option value="">全優先度</option><option value="urgent">緊急</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select>
       <button type="button" id="fRemBtn" class="btn btn-out btn-tog">🔔 リマインド</button>
@@ -283,12 +299,16 @@
     </div>
     <div class="tb-g">
       <button type="button" id="btnNewTk" class="btn btn-pri">＋ 新規チケット</button>
-      <button type="button" id="saveBadge" class="save-badge" title="クリックでローカルJSONファイルを指定・保存・再接続">
+      <button type="button" id="btnInbox" class="btn btn-out inbox-btn" title="受信箱・Copilot / Power Automate 連携">
+        <span>📥 受信箱</span>
+        <span id="inboxCnt" class="inbox-cnt hidden">0</span>
+      </button>
+      <button type="button" id="saveBadge" class="save-badge" title="クリックで保存・ファイル指定・再接続">
         <span id="sDot" class="s-dot"></span>
         <span id="sLbl" class="s-lbl">ブラウザ自動保存中</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v9</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10</button>
     </div>
   </header>
 
@@ -296,7 +316,7 @@
   <div class="projbar">
     <div class="proj-pills" id="projPills"></div>
     <div class="tb-g" style="flex-shrink:0">
-      <button type="button" id="btnMultiProj" class="btn btn-sm btn-out btn-tog" title="複数プロジェクトを同時選択">複数選択</button>
+      <button type="button" id="btnMultiProj" class="btn btn-sm btn-out btn-tog" title="複数プロジェクト同時選択">複数選択</button>
       <button type="button" id="btnOpenProj" class="btn btn-sm btn-out">⚙ プロジェクト管理</button>
     </div>
   </div>
@@ -335,56 +355,26 @@
           <input type="text" id="edTitle" class="inp" placeholder="チケットのタイトルを入力..." />
         </div>
         <div class="f-grid3">
-          <div>
-            <label class="f-lbl" for="edStatus">ステータス</label>
-            <select id="edStatus" class="sel"></select>
-          </div>
-          <div>
-            <label class="f-lbl" for="edPrio">優先度</label>
-            <select id="edPrio" class="sel">
-              <option value="urgent">緊急</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option>
-            </select>
-          </div>
-          <div>
-            <label class="f-lbl" for="edProj">プロジェクト</label>
-            <select id="edProj" class="sel"></select>
-          </div>
+          <div><label class="f-lbl" for="edStatus">ステータス</label><select id="edStatus" class="sel"></select></div>
+          <div><label class="f-lbl" for="edPrio">優先度</label><select id="edPrio" class="sel"><option value="urgent">緊急</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select></div>
+          <div><label class="f-lbl" for="edProj">プロジェクト</label><select id="edProj" class="sel"></select></div>
         </div>
         <div class="f-grid2">
-          <div>
-            <label class="f-lbl" for="edCat">業務カテゴリ</label>
-            <select id="edCat" class="sel"></select>
-          </div>
-          <div>
-            <label class="f-lbl" for="edRem">🔔 リマインド日</label>
-            <input type="date" id="edRem" class="inp" />
-          </div>
+          <div><label class="f-lbl" for="edCat">業務カテゴリ</label><select id="edCat" class="sel"></select></div>
+          <div><label class="f-lbl" for="edRem">🔔 リマインド日</label><input type="date" id="edRem" class="inp" /></div>
         </div>
         <div class="f-grid2">
-          <div>
-            <label class="f-lbl" for="edStart">開始日</label>
-            <input type="date" id="edStart" class="inp" />
-          </div>
-          <div>
-            <label class="f-lbl" for="edDue">期日</label>
-            <input type="date" id="edDue" class="inp" />
-          </div>
+          <div><label class="f-lbl" for="edStart">開始日</label><input type="date" id="edStart" class="inp" /></div>
+          <div><label class="f-lbl" for="edDue">期日</label><input type="date" id="edDue" class="inp" /></div>
         </div>
         <div class="f-grid2">
-          <div>
-            <label class="f-lbl" for="edReq">依頼元</label>
-            <input type="text" id="edReq" class="inp" list="dlReq" placeholder="例: 営業部 佐藤" />
-          </div>
-          <div>
-            <label class="f-lbl" for="edRep">報告先</label>
-            <input type="text" id="edRep" class="inp" list="dlRep" placeholder="例: 部長 田中" />
-          </div>
+          <div><label class="f-lbl" for="edReq">依頼元</label><input type="text" id="edReq" class="inp" list="dlReq" placeholder="例: 営業部 佐藤" /></div>
+          <div><label class="f-lbl" for="edRep">報告先</label><input type="text" id="edRep" class="inp" list="dlRep" placeholder="例: 部長 田中" /></div>
         </div>
         <div>
           <label class="f-lbl" for="edSum">概要・メモ</label>
           <textarea id="edSum" placeholder="背景・手順・確認事項など..."></textarea>
         </div>
-
         <div class="rel-box">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span class="f-lbl" style="margin:0">親チケット</span>
@@ -417,7 +407,82 @@
 <div id="schTip" class="sch-tip hidden"></div>
 <div id="toastBox" class="toast-box"></div>
 
-<!-- モーダル群 -->
+<!-- モーダル：受信箱・Copilot / Power Automate 連携（3タブ構成） -->
+<div id="mInbox" class="m-bg hidden"><div class="m-card xl">
+  <div class="m-hd">
+    <h3 class="m-ttl">📥 受信箱・Copilot / Power Automate 連携</h3>
+    <div class="tb-g">
+      <button type="button" id="btnIbReload" class="btn btn-sm btn-out">🔄 フォルダを再確認</button>
+      <button type="button" class="btn btn-sm" data-close="mInbox">✕</button>
+    </div>
+  </div>
+  <div class="tabs" id="ibTabs">
+    <button type="button" class="tab-btn active" data-ibtab="list">📥 候補一覧 (<span id="ibTabCnt">0</span>)</button>
+    <button type="button" class="tab-btn" data-ibtab="paste">📋 JSON貼り付け取込</button>
+    <button type="button" class="tab-btn" data-ibtab="cfg">⚙ Copilot / PA連携設定</button>
+  </div>
+  <div class="m-bd">
+    <!-- タブ1: 候補一覧 -->
+    <div id="ibPaneList" style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;background:var(--sub);padding:7px 10px;border-radius:7px;border:1px solid var(--bd)">
+        <div class="tb-g">
+          <button type="button" id="btnIbApproveSel" class="btn btn-sm btn-pri">✓ チェック済みを正式チケット化</button>
+          <button type="button" id="btnIbRejectAll" class="btn btn-sm btn-dng">すべて却下</button>
+        </div>
+        <div class="tb-g">
+          <button type="button" id="btnIbClearFile" class="btn btn-sm btn-out hidden">🗑 inbox.jsonを空にする</button>
+          <span id="ibMetaInfo" style="font-size:11px;color:var(--tx3)"></span>
+        </div>
+      </div>
+      <div id="ibListWrap" style="display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+
+    <!-- タブ2: JSON貼り付け取込 -->
+    <div id="ibPanePaste" class="hidden" style="display:flex;flex-direction:column;gap:9px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;background:var(--ac-bg);border:1px solid #c7d2fe;padding:8px 10px;border-radius:7px">
+        <span style="font-size:12px;color:#312e81">Copilotチャットにメールや議事録を渡してJSONを生成し、下へ貼り付けて取り込めます。</span>
+        <button type="button" id="btnCopyPrompt" class="btn btn-sm btn-pri">📋 抽出用プロンプトを1クリックコピー</button>
+      </div>
+      <div>
+        <label class="f-lbl" for="ibPasteTxt">Copilot出力JSON（```json 囲みや配列単体も自動対応）</label>
+        <textarea id="ibPasteTxt" class="inp" style="height:190px;padding:8px;font-family:var(--mono);font-size:11.5px;width:100%" placeholder='{"items":[{"action":"new","title":"〇〇仕様確認","summary":"...","priority":"high","due":"2026-12-10","requester":"田中","projectHint":"ERP"}]}'></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:6px">
+        <button type="button" id="btnIbParsePaste" class="btn btn-pri">候補を解析して確認（タブ1へ）</button>
+      </div>
+    </div>
+
+    <!-- タブ3: Copilot / PA連携設定 -->
+    <div id="ibPaneCfg" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;flex-direction:column;gap:7px;background:var(--sub);border:1px solid var(--bd);border-radius:8px;padding:10px">
+        <label style="display:flex;align-items:center;gap:7px;font-weight:600;cursor:pointer">
+          <input type="checkbox" id="chkAutoSummary" />
+          <span>フォルダ連携時、保存ごとに <code style="font-family:var(--mono)">taskdeck_summary.md</code> を自動出力する</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:7px;font-weight:600;cursor:pointer">
+          <input type="checkbox" id="chkAutoInbox" />
+          <span>フォルダ連携時、起動・再接続・タブ復帰時に <code style="font-family:var(--mono)">taskdeck_inbox.json</code> を自動チェックする</span>
+        </label>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding-top:7px;font-size:12px">
+          <span>処理済み・却下済み <code style="font-family:var(--mono)">sourceId</code> 記録数: <b id="ibProcCnt">0</b> / 500件</span>
+          <button type="button" id="btnResetIbProc" class="btn btn-sm btn-dng">履歴をリセット</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <button type="button" id="btnCopySummary" class="btn btn-sm btn-pri">📋 summary.md をコピー</button>
+        <button type="button" id="btnDlSummary" class="btn btn-sm btn-out">💾 summary.md をダウンロード</button>
+        <button type="button" id="btnDlSampleInbox" class="btn btn-sm btn-out">🧪 サンプル taskdeck_inbox.json をDL</button>
+      </div>
+      <div>
+        <div class="f-lbl">taskdeck_summary.md プレビュー</div>
+        <pre id="ibSummaryPre" class="code-pre"></pre>
+      </div>
+    </div>
+  </div>
+  <div class="m-ft"><button type="button" class="btn btn-pri" data-close="mInbox">閉じる</button></div>
+</div></div>
+
+<!-- その他モーダル群 -->
 <div id="mPick" class="m-bg hidden"><div class="m-card">
   <div class="m-hd"><h3 class="m-ttl" id="pickTtl">チケット選択</h3><button type="button" class="btn btn-sm" data-close="mPick">✕</button></div>
   <div class="m-bd"><input type="text" id="pickQ" class="inp" placeholder="IDまたはタイトルで絞り込み..." /><div id="pickList" style="display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow:auto"></div></div>
@@ -462,12 +527,12 @@
     <div style="display:flex;flex-wrap:wrap;gap:6px">
       <button type="button" id="btnBkNow" class="btn btn-pri">💾 今すぐ日付付きJSONをバックアップ</button>
       <button type="button" id="btnBkSnapNow" class="btn btn-out">📸 今すぐスナップショット保存</button>
-      <button type="button" id="btnBkDir" class="btn btn-out">📁 フォルダ連携（オプション）</button>
+      <button type="button" id="btnBkDir" class="btn btn-out">📁 保存フォルダを連携</button>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--sub);border:1px solid var(--bd);border-radius:7px;padding:7px 10px;font-size:12px">
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600">
         <input type="checkbox" id="chkBkAutoDl" />
-        <span>単一ファイル運用時に1日1回 <code style="font-family:var(--mono)">ベース名_YYYYMMDD.json</code> を自動ダウンロード</span>
+        <span>単一ファイル運用時に1日1回 <code style="font-family:var(--mono)">ベース名_YYYYMMDD.json</code> を自動DL</span>
       </label>
       <div style="display:inline-flex;align-items:center;gap:5px">
         <span style="font-size:11px;color:var(--tx3)">フォルダ保存名:</span>
@@ -497,16 +562,13 @@
     </div>
     <div><label class="f-lbl">メモ</label><input type="text" id="seMemo" class="inp" placeholder="作業メモ..." /></div>
   </div>
-  <div class="m-ft">
-    <button type="button" id="btnSeDel" class="btn btn-dng">削除</button>
-    <button type="button" id="btnSeSave" class="btn btn-pri">保存</button>
-  </div>
+  <div class="m-ft"><button type="button" id="btnSeDel" class="btn btn-dng">削除</button><button type="button" id="btnSeSave" class="btn btn-pri">保存</button></div>
 </div></div>
 
 <div id="mStat" class="m-bg hidden"><div class="m-card"><div class="m-hd"><h3 class="m-ttl">データ統計</h3><button type="button" class="btn btn-sm" data-close="mStat">✕</button></div><div class="m-bd" id="statBd"></div></div></div>
 <div id="mRem" class="m-bg hidden"><div class="m-card"><div class="m-hd"><h3 class="m-ttl">🔔 リマインド対象一覧</h3><button type="button" class="btn btn-sm" data-close="mRem">✕</button></div><div class="m-bd" id="remBd"></div></div></div>
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v9)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd"><input type="text" id="logSearch" class="inp" placeholder="バージョンや内容で絞り込み..." /><div id="logList" style="display:flex;flex-direction:column;gap:8px"></div></div>
 </div></div>
 <div id="mUpdUrl" class="m-bg hidden"><div class="m-card sm">
@@ -519,16 +581,15 @@
   <div class="m-bd" style="font-size:12px;line-height:1.7">
     <div><b>N</b>: 新規チケット（中央ウインドウ・未入力なら自動破棄） / <b>/</b>: 検索 / <b>Esc</b>: 閉じる</div>
     <div><b>Ctrl+S</b>: 上書き保存 / <b>Ctrl+Shift+S</b>: 名前を付けて保存 / <b>Ctrl+Z / Y</b>: 元に戻す・やり直す</div>
-    <div><b>ボード</b>: ドラッグでステータス・プロジェクト変更。スイムレーンON/OFF＆折りたたみ可。</div>
-    <div><b>スケジュール</b>: 空きセルをドラッグで新規枠作成、バー中央で移動、左右端でリサイズ、ダブルクリックで時刻編集。左列右端ドラッグで幅調整（ダブルクリックで240pxリセット）。</div>
+    <div><b>Copilot / PA連携</b>: フォルダ連携時は保存ごとに <code>taskdeck_summary.md</code> を自動出力し、同じフォルダの <code>taskdeck_inbox.json</code> を自動検知して「📥 受信箱」で承認・却下できます。</div>
   </div>
 </div></div>
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v9</div>
-    <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-04</div>
-    <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカルPC完結・外部依存ゼロ・単一JSON常時保存＆日次バックアップ対応</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10</div>
+    <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
+    <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカルPC完結・外部依存ゼロ・日次バックアップ＆Copilot/PA受信箱連携</div>
   </div>
 </div></div>
 <div id="mConfirm" class="m-bg hidden"><div class="m-card sm">
@@ -539,10 +600,11 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v9';
-  const APP_DATE = '2026-12-04';
-  const APP_HISTORY = [
-    { version:'v9', date:'2026-12-04', items:['単一JSONファイル運用を標準維持しつつ、1日1回「ベース名_YYYYMMDD.json」自動ダウンロード（初期ON・切替可）を追加','IndexedDB 過去30日分の日次スナップショット自動保存と復元・JSON書き出し・削除モーダルを追加','オプションのフォルダ連携（同フォルダへ日付付きJSON自動生成）と当日バックアップ済🛡バッジを追加'] },
+  const APP_VERSION = 'v10';
+  const APP_RELEASE_DATE = '2026-12-05';
+  const APP_CHANGELOG = [
+    { version:'v10', date:'2026-12-05', items:['フォルダ連携時に Copilot / Power Automate 向け taskdeck_summary.md を自動出力（ON/OFF切替・手動DL/コピー対応）','taskdeck_inbox.json 自動検知＆承認モーダル（3タブ構成：候補一覧・JSON貼り付け取込・連携設定）と sourceId 重複排除（最大500件FIFO）を追加','Copilot抽出用プロンプト1クリックコピー・projectHint自動推測・既存チケット追記更新(action=update)に対応'] },
+    { version:'v9', date:'2026-12-04', items:['単一ファイル運用時の1日1回日付付き自動DL、IndexedDB 30日日次スナップショット復元、フォルダ連携での日付付きJSON自動生成を追加'] },
     { version:'v8c', date:'2026-12-04', items:['新規チケットのドラフト作成（未入力なら破棄）と中央フローティングウインドウ化⇔右パネル切替を追加'] },
     { version:'v8b', date:'2026-12-04', items:['カンバンのプロジェクト別スイムレーン（ON/OFF・折りたたみ・レーン間D&D）と全プロジェクト横断スケジュールを追加'] },
     { version:'v8a', date:'2026-12-04', items:['プロジェクト概念・上部切替ピル（期限超過/リマインド警告バッジ付）・プロジェクト管理モーダルを追加'] },
@@ -562,9 +624,9 @@
     medium:{l:'中',r:3,c:'#3b82f6',bg:'#dbeafe'},
     low:{l:'低',r:4,c:'#94a3b8',bg:'#f1f5f9'}
   };
-  const LS_MIRROR='taskdeck_mirror_v9', LS_PREFS='taskdeck_prefs_v9', LS_VER='taskdeck_last_ver', LS_UPDURL='taskdeck_upd_url';
-  const LS_DAILY_DL='taskdeck_daily_dl_v9', LS_DAILY_DIR='taskdeck_daily_dir_v9';
-  const IDB_NAME='TaskDeckFileHandleDB', IDB_VER=2, IDB_HANDLES='handles', IDB_SNAPS='dailySnapshots';
+  const LS_MIRROR='taskdeck_mirror_v10', LS_PREFS='taskdeck_prefs_v10', LS_VER='taskdeck_last_ver', LS_UPDURL='taskdeck_upd_url';
+  const LS_DAILY_DL='taskdeck_daily_dl_v10', LS_DAILY_DIR='taskdeck_daily_dir_v10';
+  const IDB_NAME='TaskDeckDB', IDB_VER=1, IDB_HANDLES='handles', IDB_SNAPS='dailySnapshots';
   const UNASSIGNED_ID='proj_unassigned';
 
   const lsGet=(k,d=null)=>{try{const v=localStorage.getItem(k);return v===null?d:v;}catch(_){return d;}};
@@ -572,20 +634,41 @@
   const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const fmtDate=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
   const todayStr=()=>fmtDate(0);
+  const todayCompact=()=>todayStr().replace(/-/g,'');
   const minToHHMM=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
   const hhmmToMin=s=>{const[h,m]=String(s||'09:00').split(':').map(Number);return (h||0)*60+(m||0);};
 
+  /* 決定論的ハッシュ（sourceId未指定時 & 更新チェック用） */
+  function simpleHash(str){
+    let h=2166136261;
+    for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+    return 'h'+(h>>>0).toString(16);
+  }
+  function copyText(txt){
+    try{
+      const ta=document.createElement('textarea');
+      ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      const ok=document.execCommand('copy'); ta.remove();
+      if(ok) return true;
+    }catch(_){}
+    try{if(navigator.clipboard) navigator.clipboard.writeText(txt); return true;}catch(_){return false;}
+  }
   function dlBlob(text,name,mime='application/json'){
     const blob=new Blob([text],{type:mime});
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  function showToast({title,desc='',type='info',duration=2800}){
+  function showToast({title,desc='',type='info',duration=2800,linkText='',onLink=null}){
     const box=document.getElementById('toastBox');
     const el=document.createElement('div');
     el.className=`toast ${type}`;
     el.innerHTML=`<div class="toast-t">${esc(title)}</div>${desc?`<div class="toast-d">${esc(desc)}</div>`:''}`;
+    if(linkText&&onLink){
+      const a=document.createElement('button');a.type='button';a.className='toast-lnk';a.textContent=linkText;
+      a.onclick=()=>{el.remove();onLink();}; el.appendChild(a);
+    }
     box.appendChild(el);
     setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),200);},duration);
   }
@@ -599,7 +682,7 @@
     y.onclick=()=>{done();onYes();}; n.onclick=done;
   }
 
-  /* IndexedDB (ファイルハンドル & 日次スナップショット30日分) */
+  /* IndexedDB */
   function idbOpen(){
     return new Promise(res=>{
       try{
@@ -643,24 +726,26 @@
     await new Promise(res=>{try{const tx=db.transaction(IDB_SNAPS,'readwrite');tx.objectStore(IDB_SNAPS).delete(date);tx.oncomplete=tx.onerror=()=>res();}catch(_){res();}});
   }
 
-  /* 状態 */
+  /* アプリ状態 */
   const state = {
     data:null, view:'board', density:'normal', showDone:true, swimlane:true, collapsedLanes:new Set(), collapsedTree:new Set(),
-    autoSaveFile:true, autoDailyDl:true,
-    fileHandle:null, pendingHandle:null, pendingFileName:'', fileName:'taskdeck.json', isBound:false,
+    autoSaveFile:true, autoDailyDl:true, autoSummaryMd:true, autoCheckInbox:true,
+    fileHandle:null, pendingHandle:null, pendingFileName:'', fileName:'taskdeck.json',
     dirHandle:null, pendingDirHandle:null, pendingDirName:'', dirName:'', dirFileName:'taskdeck.json',
     isWriting:false, pendingWrite:false, hasUnsynced:false, lastSavedAt:'', dailyBackupDoneDate:'',
     selectedId:null, draftTicket:null, drawerFloating:false, navHist:[],
     filters:{q:'',cat:'',prio:'',remOnly:false,ovOnly:false,projs:[],multiProj:false},
-    sch:{mode:'time',gran:30,date:todayStr(),crossProj:true,sort:'proj',labelW:240},
-    undo:[], redo:[], dragId:null, justDraggedAt:0, pickMode:null, editSchId:null, updateInfo:null, lastUpdCheck:0
+    sch:{mode:'time',gran:30,range:'07-22',date:todayStr(),crossProj:true,sort:'proj',labelW:250},
+    inboxItems:[], inboxGeneratedAt:'', lastInboxCheck:0, ibTab:'list',
+    undo:[], redo:[], dragId:null, justDraggedAt:0, pickMode:null, editSchId:null,
+    updateInfo:null, lastUpdCheck:0, selfHash:''
   };
   let autoSaveTimer=null, snapTimer=null;
 
   function makeSample(){
     const now=new Date().toISOString();
     return {
-      version:9, nextId:7,
+      version:10, nextId:7,
       projects:[
         {id:UNASSIGNED_ID,name:'未分類',code:'GEN',color:'#64748b',order:0},
         {id:'proj_a',name:'基幹刷新PJ',code:'ERP',color:'#4f46e5',order:1},
@@ -668,20 +753,21 @@
       ],
       categories:[
         {id:'c1',name:'企画・調整',color:'#6366f1'},{id:'c2',name:'開発・技術',color:'#0ea5e9'},
-        {id:'c3',name:'資料作成',color:'#10b981'},{id:'c4',name:'定常業務',color:'#64748b'}
+        {id:'c3',name:'資料作成',color:'#10b981'},{id:'c4',name:'確認',color:'#f59e0b'},{id:'c5',name:'定常業務',color:'#64748b'}
       ],
       masters:{requesters:['経営企画 佐藤','情シス 伊藤','営業部 鈴木'],reportTos:['本部長 鈴木','部長 田中','開発リーダー 高橋']},
       tickets:[
-        {id:'T-001',status:'進行中',priority:'high',projectId:'proj_a',categoryId:'c1',title:'Q3 基幹システム刷新 全体計画策定',description:'スケジュールと予算案をまとめる。',startDate:fmtDate(-1),dueDate:fmtDate(4),remindDate:todayStr(),requester:'経営企画 佐藤',reportTo:'本部長 鈴木',parentId:null,relatedIds:['T-004'],createdAt:now,updatedAt:now},
-        {id:'T-002',status:'進行中',priority:'urgent',projectId:'proj_a',categoryId:'c3',title:'ベンダー3社 見積比較表作成',description:'コスト・保守性・移行リスクを比較。',startDate:todayStr(),dueDate:fmtDate(1),remindDate:fmtDate(-1),requester:'経営企画 佐藤',reportTo:'本部長 鈴木',parentId:'T-001',relatedIds:[],createdAt:now,updatedAt:now},
-        {id:'T-003',status:'確認待ち',priority:'high',projectId:'proj_a',categoryId:'c2',title:'SSO認証API連携仕様レビュー',description:'OAuth2.0連携仕様書のセキュリティ確認。',startDate:fmtDate(-2),dueDate:fmtDate(-1),remindDate:todayStr(),requester:'情シス 伊藤',reportTo:'開発リーダー 高橋',parentId:'T-001',relatedIds:[],createdAt:now,updatedAt:now},
-        {id:'T-004',status:'未着手',priority:'medium',projectId:'proj_b',categoryId:'c4',title:'月次定例 進捗サマリー更新',description:'KPI数値転記とリスク3点整理。',startDate:todayStr(),dueDate:fmtDate(2),remindDate:fmtDate(1),requester:'営業部 鈴木',reportTo:'部長 田中',parentId:null,relatedIds:['T-001'],createdAt:now,updatedAt:now},
-        {id:'T-005',status:'完了',priority:'low',projectId:'proj_b',categoryId:'c2',title:'本番DBバックアップ手順確認',description:'ステージングでリストア検証済み。',startDate:fmtDate(-3),dueDate:fmtDate(-1),remindDate:'',requester:'情シス 伊藤',reportTo:'開発リーダー 高橋',parentId:null,relatedIds:[],createdAt:now,updatedAt:now}
+        {id:'TD-001',status:'進行中',priority:'high',projectId:'proj_a',categoryId:'c1',title:'Q3 基幹システム刷新 全体計画策定',description:'スケジュールと予算案をまとめる。',startDate:fmtDate(-1),dueDate:fmtDate(4),remindDate:todayStr(),requester:'経営企画 佐藤',reportTo:'本部長 鈴木',parentId:null,relatedIds:['TD-004'],createdAt:now,updatedAt:now},
+        {id:'TD-002',status:'進行中',priority:'urgent',projectId:'proj_a',categoryId:'c3',title:'ベンダー3社 見積比較表作成',description:'コスト・保守性・移行リスクを比較。',startDate:todayStr(),dueDate:fmtDate(1),remindDate:fmtDate(-1),requester:'経営企画 佐藤',reportTo:'本部長 鈴木',parentId:'TD-001',relatedIds:[],createdAt:now,updatedAt:now},
+        {id:'TD-003',status:'確認待ち',priority:'high',projectId:'proj_a',categoryId:'c2',title:'SSO認証API連携仕様レビュー',description:'OAuth2.0連携仕様書のセキュリティ確認。',startDate:fmtDate(-2),dueDate:fmtDate(-1),remindDate:todayStr(),requester:'情シス 伊藤',reportTo:'開発リーダー 高橋',parentId:'TD-001',relatedIds:[],createdAt:now,updatedAt:now},
+        {id:'TD-004',status:'未着手',priority:'medium',projectId:'proj_b',categoryId:'c5',title:'月次定例 進捗サマリー更新',description:'KPI数値転記とリスク3点整理。',startDate:todayStr(),dueDate:fmtDate(2),remindDate:fmtDate(1),requester:'営業部 鈴木',reportTo:'部長 田中',parentId:null,relatedIds:['TD-001'],createdAt:now,updatedAt:now},
+        {id:'TD-005',status:'完了',priority:'low',projectId:'proj_b',categoryId:'c2',title:'本番DBバックアップ手順確認',description:'ステージングでリストア検証済み。',startDate:fmtDate(-3),dueDate:fmtDate(-1),remindDate:'',requester:'情シス 伊藤',reportTo:'開発リーダー 高橋',parentId:null,relatedIds:[],createdAt:now,updatedAt:now}
       ],
       schedules:[
-        {id:'S-1',ticketId:'T-002',date:todayStr(),startMin:540,endMin:630,memo:'見積比較'},
-        {id:'S-2',ticketId:'T-004',date:todayStr(),startMin:840,endMin:900,memo:'定例資料'}
-      ]
+        {id:'S-1',ticketId:'TD-002',date:todayStr(),startMin:540,endMin:630,memo:'見積比較'},
+        {id:'S-2',ticketId:'TD-004',date:todayStr(),startMin:840,endMin:900,memo:'定例資料'}
+      ],
+      inboxProcessed:[]
     };
   }
 
@@ -693,7 +779,7 @@
     const projSet=new Set(projs.map(p=>p.id));
     const cats=Array.isArray(raw.categories)&&raw.categories.length?raw.categories.map(c=>({id:String(c.id),name:String(c.name||'未分類'),color:c.color||'#64748b'})):base.categories;
     const tks=Array.isArray(raw.tickets)?raw.tickets.map(t=>({
-      id:String(t.id||'T-000'), status:STATUSES.includes(t.status)?t.status:'未着手',
+      id:String(t.id||'TD-000'), status:STATUSES.includes(t.status)?t.status:'未着手',
       priority:PRIOS[t.priority]?t.priority:'medium',
       projectId:projSet.has(t.projectId)?t.projectId:UNASSIGNED_ID,
       categoryId:t.categoryId||cats[0].id,
@@ -704,13 +790,15 @@
       createdAt:t.createdAt||new Date().toISOString(), updatedAt:t.updatedAt||new Date().toISOString()
     })):[];
     let maxId=0; tks.forEach(t=>{const m=t.id.match(/(\d+)$/);if(m)maxId=Math.max(maxId,+m[1]);});
+    const proc=Array.isArray(raw.inboxProcessed)?raw.inboxProcessed.map(String).slice(-500):[];
     return {
-      version:9, nextId:Math.max(Number(raw.nextId)||1,maxId+1),
+      version:10, nextId:Math.max(Number(raw.nextId)||1,maxId+1),
       projects:projs.sort((a,b)=>a.order-b.order),
       categories:cats,
       masters:{requesters:Array.isArray(raw.masters?.requesters)?raw.masters.requesters:[],reportTos:Array.isArray(raw.masters?.reportTos)?raw.masters.reportTos:[]},
       tickets:tks,
-      schedules:Array.isArray(raw.schedules)?raw.schedules:[]
+      schedules:Array.isArray(raw.schedules)?raw.schedules:[],
+      inboxProcessed:proc
     };
   }
 
@@ -743,18 +831,233 @@
     showToast({title:'やり直しました',duration:1500});
   }
 
-  /* 保存・日次バックアップ3方式 */
+  /* ==================== v10: summary.md & inbox.json 連携 ==================== */
+  function buildSummaryMd(){
+    const now=new Date().toLocaleString('ja-JP');
+    const lines=[
+      `# TaskDeck 未完了タスク一覧 (Copilot / Power Automate 参照用)`,
+      `- 最終更新: ${now}`,
+      '',
+      `## プロジェクト一覧`,
+      ...state.data.projects.map(p=>`- \`${p.code}\`: ${p.name}`),
+      '',
+      `## 未完了チケット一覧`,
+      `| ID | PJ | ステータス | 優先度 | タイトル | 期日 | 依頼元 | 報告先 | 概要要約 |`,
+      `|---|---|---|---|---|---|---|---|---|`
+    ];
+    const openTks=state.data.tickets.filter(t=>t.status!=='完了');
+    for(const t of openTks){
+      const pr=getProj(t.projectId), p=PRIOS[t.priority]?.l||'中';
+      const sum1=String(t.description||'').replace(/\r?\n/g,' ').slice(0,60).replace(/\|/g,'/');
+      lines.push(`| ${t.id} | ${pr.code} | ${t.status} | ${p} | ${String(t.title||'').replace(/\|/g,'/')} | ${t.dueDate||'-'} | ${t.requester||'-'} | ${t.reportTo||'-'} | ${sum1} |`);
+    }
+    return lines.join('\n')+'\n';
+  }
+
+  function guessProjectId(hint){
+    if(!hint) return UNASSIGNED_ID;
+    const h=String(hint).trim().toLowerCase();
+    const hit=state.data.projects.find(p=>p.code.toLowerCase()===h||p.name.toLowerCase()===h)
+      || state.data.projects.find(p=>p.name.toLowerCase().includes(h)||h.includes(p.name.toLowerCase())||h.includes(p.code.toLowerCase()));
+    return hit?hit.id:UNASSIGNED_ID;
+  }
+  function guessCategoryId(catName){
+    if(!catName) return state.data.categories[0]?.id||'';
+    const c=String(catName).trim().toLowerCase();
+    const hit=state.data.categories.find(x=>x.name.toLowerCase()===c||x.name.toLowerCase().includes(c)||c.includes(x.name.toLowerCase()));
+    return hit?hit.id:(state.data.categories[0]?.id||'');
+  }
+  function recordProcessed(sourceId){
+    if(!sourceId) return;
+    if(!state.data.inboxProcessed.includes(sourceId)){
+      state.data.inboxProcessed.push(sourceId);
+      if(state.data.inboxProcessed.length>500) state.data.inboxProcessed=state.data.inboxProcessed.slice(-500);
+    }
+  }
+  function parseInboxRaw(rawText, fromFolder=false){
+    let cleaned=String(rawText||'').replace(/^\uFEFF/,'').trim();
+    const fenced=cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if(fenced) cleaned=fenced[1].trim();
+    const parsed=JSON.parse(cleaned);
+    const arr=Array.isArray(parsed)?parsed:(Array.isArray(parsed?.items)?parsed.items:[]);
+    if(parsed&&parsed.generatedAt) state.inboxGeneratedAt=String(parsed.generatedAt);
+    const procSet=new Set(state.data.inboxProcessed||[]);
+    const existIds=new Set(state.inboxItems.map(x=>x.sourceId));
+    let added=0;
+    for(const it of arr){
+      if(!it||typeof it!=='object') continue;
+      const title=String(it.title||'').trim();
+      const summary=String(it.summary||it.description||'').trim();
+      if(!title&&!summary) continue;
+      const req=String(it.requester||'').trim();
+      const due=String(it.due||it.dueDate||'').trim();
+      const sid=String(it.sourceId||'').trim()||simpleHash(`${title}|${req}|${due}`);
+      if(procSet.has(sid)||existIds.has(sid)) continue;
+      existIds.add(sid);
+      state.inboxItems.push({
+        sourceId:sid,
+        checked:true,
+        action:it.action==='update'?'update':'new',
+        targetTicketId:String(it.targetTicketId||'').trim(),
+        title:title||'(無題)',
+        summary,
+        priority:PRIOS[it.priority]?it.priority:'medium',
+        due,
+        start:String(it.start||it.startDate||'').trim(),
+        reminder:String(it.reminder||it.remindDate||'').trim(),
+        requester:req,
+        reporter:String(it.reporter||it.reportTo||'').trim(),
+        projectHint:String(it.projectHint||'').trim(),
+        projectId:guessProjectId(it.projectHint),
+        categoryId:guessCategoryId(it.category),
+        fromFolder
+      });
+      added++;
+    }
+    updateInboxBadge();
+    return added;
+  }
+
+  async function checkInboxFromFolder(manual=false){
+    if(!state.dirHandle) return;
+    const now=Date.now();
+    if(!manual&&(!state.autoCheckInbox||now-state.lastInboxCheck<30000)) return;
+    state.lastInboxCheck=now;
+    try{
+      const fh=await state.dirHandle.getFileHandle('taskdeck_inbox.json',{create:false});
+      const f=await fh.getFile();
+      const txt=await f.text();
+      if(!txt.trim()){if(manual)showToast({title:'taskdeck_inbox.json は空です'});return;}
+      const added=parseInboxRaw(txt,true);
+      if(added>0){
+        showToast({title:`📥 新着タスク候補が ${added}件 あります`,desc:'受信箱から確認・承認できます',type:'warn',duration:4500,linkText:'受信箱を開く',onLink:()=>openInboxModal('list')});
+      }else if(manual){
+        showToast({title:'新しい未処理候補はありません',duration:1800});
+      }
+      if(!document.getElementById('mInbox').classList.contains('hidden')) renderInboxModal();
+    }catch(e){
+      if(manual) showToast({title:'taskdeck_inbox.json が見つかりません',desc:'フォルダ内に配置されると自動検知します',duration:2500});
+    }
+  }
+
+  function updateInboxBadge(){
+    const n=state.inboxItems.length;
+    const b=document.getElementById('inboxCnt');
+    b.textContent=String(n);
+    b.classList.toggle('hidden',n===0);
+    const tc=document.getElementById('ibTabCnt');
+    if(tc) tc.textContent=String(n);
+  }
+
+  function applyInboxItem(item){
+    const now=new Date().toISOString();
+    if(item.action==='update'&&item.targetTicketId){
+      const tk=getTk(item.targetTicketId);
+      if(tk){
+        const stamp=`\n[${todayStr()} 受信箱追記] ${item.summary||item.title}`;
+        tk.description=(tk.description||'')+stamp;
+        if(item.due) tk.dueDate=item.due;
+        if(item.reminder) tk.remindDate=item.reminder;
+        tk.updatedAt=now;
+        recordProcessed(item.sourceId);
+        return;
+      }
+    }
+    const id=`TD-${String(state.data.nextId++).padStart(3,'0')}`;
+    state.data.tickets.unshift({
+      id, status:'未着手', priority:PRIOS[item.priority]?item.priority:'medium',
+      projectId:item.projectId||UNASSIGNED_ID, categoryId:item.categoryId||(state.data.categories[0]?.id||''),
+      title:item.title, description:item.summary, startDate:item.start||'', dueDate:item.due||'',
+      remindDate:item.reminder||'', requester:item.requester||'', reportTo:item.reporter||'',
+      parentId:null, relatedIds:[], createdAt:now, updatedAt:now
+    });
+    recordProcessed(item.sourceId);
+  }
+
+  function openInboxModal(tab='list'){
+    state.ibTab=tab;
+    document.getElementById('mInbox').classList.remove('hidden');
+    renderInboxModal();
+  }
+  function renderInboxModal(){
+    updateInboxBadge();
+    document.querySelectorAll('#ibTabs .tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.ibtab===state.ibTab));
+    document.getElementById('ibPaneList').classList.toggle('hidden',state.ibTab!=='list');
+    document.getElementById('ibPanePaste').classList.toggle('hidden',state.ibTab!=='paste');
+    document.getElementById('ibPaneCfg').classList.toggle('hidden',state.ibTab!=='cfg');
+
+    // タブ1
+    document.getElementById('btnIbClearFile').classList.toggle('hidden',!state.dirHandle);
+    document.getElementById('ibMetaInfo').textContent=state.inboxGeneratedAt?`生成: ${state.inboxGeneratedAt}`:'';
+    const wrap=document.getElementById('ibListWrap');
+    if(!state.inboxItems.length){
+      wrap.innerHTML=`<div style="padding:26px;text-align:center;color:var(--tx3);font-size:12px">未処理の候補はありません。<br>フォルダ連携時の <code>taskdeck_inbox.json</code> 自動検知、または「JSON貼り付け取込」タブから追加できます。</div>`;
+    }else{
+      const pOpts=state.data.projects.map(p=>`<option value="${esc(p.id)}">[${esc(p.code)}] ${esc(p.name)}</option>`).join('');
+      const cOpts=state.data.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+      wrap.innerHTML=state.inboxItems.map((it,idx)=>{
+        const p=PRIOS[it.priority]||PRIOS.medium;
+        const isUpd=it.action==='update'&&it.targetTicketId&&getTk(it.targetTicketId);
+        return `<div class="ib-card">
+          <div class="ib-hd">
+            <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;flex:1;min-width:0">
+              <input type="checkbox" data-ib-chk="${idx}" ${it.checked?'checked':''} />
+              <span class="tag" style="background:${isUpd?'#fef3c7':'#eef2ff'};color:${isUpd?'#92400e':'#4338ca'}">${isUpd?'既存更新 '+esc(it.targetTicketId):'新規'}</span>
+              <span class="tag" style="background:${p.bg};color:${p.c}">${p.l}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.title)}</span>
+            </label>
+            <div class="tb-g">
+              <button type="button" class="btn btn-sm btn-pri" data-ib-ok="${idx}">取り込み</button>
+              <button type="button" class="btn btn-sm btn-out" data-ib-ng="${idx}">却下</button>
+            </div>
+          </div>
+          ${it.summary?`<div style="font-size:12px;color:var(--tx2);white-space:pre-wrap">${esc(it.summary)}</div>`:''}
+          <div class="ib-meta">
+            <span>PJ: <select class="sel" style="height:22px;font-size:11px" data-ib-pj="${idx}">${pOpts}</select></span>
+            <span>カテゴリ: <select class="sel" style="height:22px;font-size:11px" data-ib-cat="${idx}">${cOpts}</select></span>
+            ${it.due?`<span>期日: <b>${esc(it.due)}</b></span>`:''}
+            ${it.requester?`<span>依頼元: ${esc(it.requester)}</span>`:''}
+            ${it.reporter?`<span>報告先: ${esc(it.reporter)}</span>`:''}
+          </div>
+        </div>`;
+      }).join('');
+      state.inboxItems.forEach((it,idx)=>{
+        const pjSel=wrap.querySelector(`[data-ib-pj="${idx}"]`); if(pjSel){pjSel.value=it.projectId;pjSel.onchange=e=>{it.projectId=e.target.value;};}
+        const catSel=wrap.querySelector(`[data-ib-cat="${idx}"]`); if(catSel){catSel.value=it.categoryId;catSel.onchange=e=>{it.categoryId=e.target.value;};}
+      });
+      wrap.querySelectorAll('[data-ib-chk]').forEach(c=>c.onchange=()=>{state.inboxItems[+c.dataset.ibChk].checked=c.checked;});
+      wrap.querySelectorAll('[data-ib-ok]').forEach(b=>b.onclick=()=>{
+        const i=+b.dataset.ibOk, it=state.inboxItems[i]; if(!it) return;
+        pushUndo(); applyInboxItem(it); state.inboxItems.splice(i,1);
+        markDirty(); renderAll(); renderInboxModal();
+        showToast({title:`「${it.title}」を取り込みました`,type:'success'});
+      });
+      wrap.querySelectorAll('[data-ib-ng]').forEach(b=>b.onclick=()=>{
+        const i=+b.dataset.ibNg, it=state.inboxItems[i]; if(!it) return;
+        recordProcessed(it.sourceId); state.inboxItems.splice(i,1);
+        markDirty(); renderInboxModal();
+      });
+    }
+
+    // タブ3
+    document.getElementById('chkAutoSummary').checked=state.autoSummaryMd;
+    document.getElementById('chkAutoInbox').checked=state.autoCheckInbox;
+    document.getElementById('ibProcCnt').textContent=String(state.data.inboxProcessed.length);
+    document.getElementById('ibSummaryPre').textContent=buildSummaryMd();
+  }
+
+  /* ==================== 保存・日次バックアップ3方式 ==================== */
   function savePrefs(){
     lsSet(LS_PREFS,JSON.stringify({
       view:state.view,density:state.density,showDone:state.showDone,swimlane:state.swimlane,
       collapsedLanes:[...state.collapsedLanes],autoSaveFile:state.autoSaveFile,autoDailyDl:state.autoDailyDl,
+      autoSummaryMd:state.autoSummaryMd,autoCheckInbox:state.autoCheckInbox,
       dirFileName:state.dirFileName,sch:state.sch
     }));
   }
   function saveMirror(){
     lsSet(LS_MIRROR,JSON.stringify({data:state.data,fileName:state.fileName,hasUnsynced:state.hasUnsynced,savedAt:new Date().toISOString()}));
   }
-  const todayCompact=()=>todayStr().replace(/-/g,'');
   const getBaseName=()=>(state.dirHandle?(state.dirFileName||'taskdeck.json'):(state.fileName||'taskdeck.json')).replace(/\.json$/i,'').replace(/_\d{8}$/,'')||'taskdeck';
   const getDailyBkName=()=>`${getBaseName()}_${todayCompact()}.json`;
   const isTodayBkDone=()=>{const y=todayCompact();return state.dailyBackupDoneDate===y||lsGet(LS_DAILY_DL,'')===y||lsGet(LS_DAILY_DIR,'')===y;};
@@ -781,6 +1084,13 @@
     dlBlob(jsonStr,bn,'application/json');
     lsSet(LS_DAILY_DL,y); state.dailyBackupDoneDate=y;
     showToast({title:'本日の日次バックアップを自動DLしました',desc:bn,type:'success'});
+  }
+  async function writeSummaryMdToDir(){
+    if(!state.dirHandle||!state.autoSummaryMd) return;
+    try{
+      const fh=await state.dirHandle.getFileHandle('taskdeck_summary.md',{create:true});
+      const w=await fh.createWritable(); await w.write(buildSummaryMd()); await w.close();
+    }catch(_){}
   }
 
   function updateFileUI(){
@@ -827,6 +1137,7 @@
       }else if(state.dirHandle){
         const fh=await state.dirHandle.getFileHandle(state.dirFileName||'taskdeck.json',{create:true});
         const w=await fh.createWritable(); await w.write(jsonStr); await w.close();
+        await writeSummaryMdToDir();
         await maybeDailyDirBk(jsonStr);
       }
       state.hasUnsynced=false;
@@ -865,7 +1176,7 @@
   async function loadJsonText(txt,name,handle=null){
     try{
       const parsed=normalizeData(JSON.parse(txt.replace(/^\uFEFF/,'')));
-      pushUndo(); state.data=parsed; state.fileName=name; state.fileHandle=handle; state.isBound=Boolean(handle);
+      pushUndo(); state.data=parsed; state.fileName=name; state.fileHandle=handle;
       state.dirHandle=null; state.pendingHandle=null; state.pendingDirHandle=null; state.hasUnsynced=false;
       document.getElementById('reconBar').classList.add('hidden');
       if(handle){await idbSaveHandle(handle,name,'fileHandle');await idbDelHandle('dirHandle');}
@@ -880,7 +1191,7 @@
       try{
         const h=await window.showSaveFilePicker({suggestedName:state.fileName.endsWith('.json')?state.fileName:'taskdeck.json',types:[{description:'JSON',accept:{'application/json':['.json']}}]});
         const w=await h.createWritable(); await w.write(jsonStr); await w.close();
-        state.fileHandle=h; state.fileName=h.name; state.isBound=true; state.dirHandle=null; state.hasUnsynced=false;
+        state.fileHandle=h; state.fileName=h.name; state.dirHandle=null; state.hasUnsynced=false;
         await idbSaveHandle(h,h.name,'fileHandle'); await idbDelHandle('dirHandle');
         maybeDailyAutoDl(jsonStr); saveMirror(); scheduleSnap(true); updateFileUI();
         showToast({title:`「${h.name}」に保存しました`,type:'success'}); return;
@@ -891,16 +1202,17 @@
     showToast({title:'JSONをダウンロード保存しました',type:'success'});
   }
   async function connectDir(){
-    if(typeof window.showDirectoryPicker!=='function') return showToast({title:'フォルダ連携非対応環境です',desc:'単一ファイル運用＋自動DL・IndexedDBスナップショットをご利用ください',type:'warn',duration:4000});
+    if(typeof window.showDirectoryPicker!=='function') return showToast({title:'フォルダ連携非対応環境です',desc:'単一ファイル運用＋JSON貼り付け取込をご利用ください',type:'warn',duration:4000});
     try{
       const dh=await window.showDirectoryPicker({mode:'readwrite'});
-      state.dirHandle=dh; state.dirName=dh.name||'フォルダ'; state.fileHandle=null; state.isBound=false;
+      state.dirHandle=dh; state.dirName=dh.name||'フォルダ'; state.fileHandle=null;
       state.pendingHandle=null; state.pendingDirHandle=null;
       document.getElementById('reconBar').classList.add('hidden');
       await idbSaveHandle(dh,state.dirName,'dirHandle'); await idbDelHandle('fileHandle');
       await flushFile(true);
+      await checkInboxFromFolder(false);
       if(!document.getElementById('mBackup').classList.contains('hidden')) renderBackupModal();
-      showToast({title:`フォルダ「${state.dirName}」を連携しました`,type:'success'});
+      showToast({title:`フォルダ「${state.dirName}」を連携しました`,desc:'summary.md自動出力・inbox.json監視が有効です',type:'success'});
     }catch(e){if(e&&e.name!=='AbortError')showToast({title:'フォルダ連携エラー',desc:e.message,type:'error'});}
   }
   async function reconnectPending(){
@@ -908,7 +1220,7 @@
       try{
         if((await state.pendingHandle.requestPermission({mode:'readwrite'}))!=='granted') return;
         const h=state.pendingHandle, fn=state.pendingFileName;
-        state.fileHandle=h; state.fileName=fn; state.isBound=true; state.pendingHandle=null;
+        state.fileHandle=h; state.fileName=fn; state.pendingHandle=null;
         document.getElementById('reconBar').classList.add('hidden');
         if(state.hasUnsynced) await flushFile(false);
         else{const f=await h.getFile(); await loadJsonText(await f.text(),fn,h);}
@@ -919,23 +1231,24 @@
         state.dirHandle=state.pendingDirHandle; state.dirName=state.pendingDirName; state.pendingDirHandle=null;
         document.getElementById('reconBar').classList.add('hidden');
         await flushFile(false);
+        await checkInboxFromFolder(false);
       }catch(e){showToast({title:'フォルダ再接続エラー',desc:e.message,type:'warn'});}
     }
   }
   async function restoreHandleOnBoot(){
-    const fh=await idbLoadHandle('fileHandle');
-    if(fh&&fh.handle){
-      try{if(await fh.handle.queryPermission({mode:'readwrite'})==='granted'){state.fileHandle=fh.handle;state.fileName=fh.fileName;state.isBound=true;updateFileUI();return;}}catch(_){}
-      state.pendingHandle=fh.handle; state.pendingFileName=fh.fileName||'taskdeck.json'; updateFileUI(); showReconBar(); return;
-    }
     const dh=await idbLoadHandle('dirHandle');
     if(dh&&dh.handle){
-      try{if(await dh.handle.queryPermission({mode:'readwrite'})==='granted'){state.dirHandle=dh.handle;state.dirName=dh.fileName;updateFileUI();return;}}catch(_){}
-      state.pendingDirHandle=dh.handle; state.pendingDirName=dh.fileName||'フォルダ'; updateFileUI(); showReconBar();
+      try{if(await dh.handle.queryPermission({mode:'readwrite'})==='granted'){state.dirHandle=dh.handle;state.dirName=dh.fileName;updateFileUI();checkInboxFromFolder(false);return;}}catch(_){}
+      state.pendingDirHandle=dh.handle; state.pendingDirName=dh.fileName||'フォルダ'; updateFileUI(); showReconBar(); return;
+    }
+    const fh=await idbLoadHandle('fileHandle');
+    if(fh&&fh.handle){
+      try{if(await fh.handle.queryPermission({mode:'readwrite'})==='granted'){state.fileHandle=fh.handle;state.fileName=fh.fileName;updateFileUI();return;}}catch(_){}
+      state.pendingHandle=fh.handle; state.pendingFileName=fh.fileName||'taskdeck.json'; updateFileUI(); showReconBar();
     }
   }
 
-  /* フィルタ */
+  /* ==================== フィルタ＆4ビュー描画 ==================== */
   function getFiltered(ignoreProj=false){
     const f=state.filters, q=f.q.trim().toLowerCase();
     return state.data.tickets.filter(t=>{
@@ -950,7 +1263,6 @@
     });
   }
 
-  /* 描画：プロジェクト切替ピル */
   function renderProjBar(){
     const wrap=document.getElementById('projPills');
     const allAct=state.filters.projs.length===0;
@@ -981,7 +1293,6 @@
     document.getElementById('btnMultiProj').classList.toggle('on',state.filters.multiProj);
   }
 
-  /* 共通カード */
   function cardHtml(t){
     const p=PRIOS[t.priority]||PRIOS.medium, pr=getProj(t.projectId), cat=getCat(t.categoryId);
     const ov=isOverdue(t), rm=isRemind(t), ch=getChildren(t.id), chD=ch.filter(c=>c.status==='完了').length;
@@ -1004,15 +1315,14 @@
     </div>`;
   }
 
-  /* ボードビュー */
   function renderBoard(tks){
     const vp=document.getElementById('mainVp');
     const ovCnt=tks.filter(isOverdue).length, rmCnt=tks.filter(isRemind).length;
     let html=`<div class="kb-ctrl">
       <div class="kb-summary">
-        <span class="sum-chip">表示: <b>${tks.length}</b>件</span>
-        <span class="sum-chip" style="color:#b91c1c">⚠ 超過: <b>${ovCnt}</b></span>
-        <span class="sum-chip" style="color:#92400e">🔔 リマインド: <b>${rmCnt}</b></span>
+        <button type="button" class="sum-chip" id="sumAll">表示: <b>${tks.length}</b>件</button>
+        <button type="button" class="sum-chip" id="sumOv" style="color:#b91c1c">⚠ 超過: <b>${ovCnt}</b></button>
+        <button type="button" class="sum-chip" id="sumRm" style="color:#92400e">🔔 リマインド: <b>${rmCnt}</b></button>
       </div>
       <div class="tb-g">
         <button type="button" id="btnToggleSwim" class="btn btn-sm btn-out ${state.swimlane?'btn-tog on':''}">☰ スイムレーン: ${state.swimlane?'ON':'OFF'}</button>
@@ -1056,6 +1366,9 @@
     }
     vp.innerHTML=html;
 
+    document.getElementById('sumAll').onclick=()=>{state.filters.ovOnly=false;state.filters.remOnly=false;renderAll();};
+    document.getElementById('sumOv').onclick=()=>{state.filters.ovOnly=!state.filters.ovOnly;renderAll();};
+    document.getElementById('sumRm').onclick=()=>{state.filters.remOnly=!state.filters.remOnly;renderAll();};
     document.getElementById('btnToggleSwim').onclick=()=>{state.swimlane=!state.swimlane;savePrefs();renderAll();};
     const ea=document.getElementById('btnExpandAll'), ca=document.getElementById('btnCollapseAll');
     if(ea) ea.onclick=()=>{state.collapsedLanes.clear();savePrefs();renderAll();};
@@ -1085,7 +1398,6 @@
     });
   }
 
-  /* ツリービュー */
   function renderTree(tks){
     const vp=document.getElementById('mainVp');
     const map=new Map(tks.map(t=>[t.id,t])), kids=new Map(), roots=[];
@@ -1094,6 +1406,7 @@
     const walk=(n,d,vis=new Set())=>{
       if(vis.has(n.id)) return; vis.add(n.id);
       const ks=kids.get(n.id)||[], col=state.collapsedTree.has(n.id), p=PRIOS[n.priority]||PRIOS.medium, pr=getProj(n.projectId);
+      const doneK=ks.filter(k=>k.status==='完了').length;
       out.push(`<div class="tree-row ${state.selectedId===n.id?'sel':''}" style="margin-left:${d*22}px" data-ticket-open="1" data-id="${esc(n.id)}">
         <div class="t-bar" style="background:${p.c}"></div>
         <button type="button" class="btn btn-sm" data-ttog="${esc(n.id)}" style="${ks.length?'':'visibility:hidden'}">${col?'▸':'▾'}</button>
@@ -1101,6 +1414,7 @@
         <span class="tag" style="background:${pr.color}1a;color:${pr.color}">${esc(pr.code)}</span>
         <span class="tag" style="background:var(--sub)">${esc(n.status)}</span>
         <span class="t-ttl">${esc(n.title||'(無題)')}</span>
+        ${ks.length?`<span class="t-id">↳${doneK}/${ks.length}</span>`:''}
         <span style="font-size:11px;color:var(--tx3)">${n.dueDate||'--'}</span>
       </div>`);
       if(!col) ks.forEach(k=>walk(k,d+1,vis));
@@ -1114,7 +1428,6 @@
     });
   }
 
-  /* グリッドビュー */
   function renderGrid(tks){
     const vp=document.getElementById('mainVp');
     vp.innerHTML=`<div id="gDrop" class="g-dropbar hidden">${STATUSES.map(s=>`<div class="g-dropzone" data-gst="${s}">${s}へ移動</div>`).join('')}</div>
@@ -1164,7 +1477,6 @@
     });
   }
 
-  /* スケジュールビュー（日単位ガント / 時間単位 2h,1h,30m,15m 厳密スナップ＆列幅リサイズ） */
   function renderSchedule(){
     const vp=document.getElementById('mainVp'), s=state.sch;
     let tks=getFiltered(s.crossProj);
@@ -1177,9 +1489,10 @@
 
     const barHtml=`<div class="sch-bar">
       <div class="tb-g">
-        <button type="button" class="btn btn-sm ${s.mode==='day'?'btn-pri':'btn-out'}" id="schMDay">日単位(ガント)</button>
+        <button type="button" class="btn btn-sm ${s.mode==='day'?'btn-pri':'btn-out'}" id="schMDay">日単位(ガント28日)</button>
         <button type="button" class="btn btn-sm ${s.mode==='time'?'btn-pri':'btn-out'}" id="schMTime">時間単位</button>
         ${s.mode==='time'?`<select id="schGran" class="sel" style="height:24px"><option value="120" ${s.gran===120?'selected':''}>2時間</option><option value="60" ${s.gran===60?'selected':''}>1時間</option><option value="30" ${s.gran===30?'selected':''}>30分</option><option value="15" ${s.gran===15?'selected':''}>15分</option></select>
+        <select id="schRange" class="sel" style="height:24px"><option value="07-22" ${s.range==='07-22'?'selected':''}>07-22時</option><option value="0-24" ${s.range==='0-24'?'selected':''}>0-24時</option></select>
         <input type="date" id="schDate" class="inp" style="height:24px" value="${esc(s.date)}" />
         <button type="button" id="schToday" class="btn btn-sm btn-out">今日</button>`:''}
       </div>
@@ -1196,7 +1509,7 @@
 
     const lw=s.labelW;
     if(s.mode==='day'){
-      const days=Array.from({length:21},(_,i)=>fmtDate(i-3)), cw=44;
+      const days=Array.from({length:28},(_,i)=>fmtDate(i-4)), cw=40;
       const hdCells=days.map(d=>{const wd=new Date(d).getDay();return `<div class="sch-cell ${wd===0||wd===6?'wknd':''} ${d===todayStr()?'today':''}" style="width:${cw}px;text-align:center;line-height:30px">${d.slice(5)}</div>`;}).join('');
       const rows=tks.map(t=>{
         const pr=getProj(t.projectId);
@@ -1213,14 +1526,15 @@
           <div class="sch-grid">${days.map(d=>`<div class="sch-cell ${d===todayStr()?'today':''}" style="width:${cw}px" data-day-cell="${d}" data-tid="${esc(t.id)}"></div>`).join('')}${bar}</div>
         </div>`;
       }).join('');
-      vp.innerHTML=barHtml+`<div class="sch-wrap"><div class="sch-row sch-hd"><div class="sch-lbl" style="width:${lw}px">チケット<div class="sch-resizer" id="schResizer"></div></div><div class="sch-grid">${hdCells}</div></div>${rows}</div>`;
+      vp.innerHTML=barHtml+`<div class="sch-wrap"><div class="sch-row sch-hd"><div class="sch-lbl" style="width:${lw}px">チケット（幅ドラッグ可）<div class="sch-resizer" id="schResizer"></div></div><div class="sch-grid">${hdCells}</div></div>${rows}</div>`;
       vp.querySelectorAll('[data-day-cell]').forEach(c=>c.onclick=()=>{
         const t=getTk(c.dataset.tid); if(!t) return;
         pushUndo(); t.startDate=c.dataset.dayCell; if(!t.dueDate||t.dueDate<t.startDate) t.dueDate=t.startDate;
         markDirty(); renderAll();
       });
     }else{
-      const startM=7*60, endM=22*60, step=s.gran, slots=(endM-startM)/step, cw=step===15?28:step===30?40:step===60?62:96;
+      const startM=s.range==='0-24'?0:7*60, endM=s.range==='0-24'?24*60:22*60;
+      const step=s.gran, slots=(endM-startM)/step, cw=step===15?28:step===30?40:step===60?62:96;
       const hdCells=Array.from({length:slots},(_,i)=>`<div class="sch-cell" style="width:${cw}px;padding-left:3px;line-height:30px;font-family:var(--mono);font-size:10px">${minToHHMM(startM+i*step)}</div>`).join('');
       const rows=tks.map(t=>{
         const pr=getProj(t.projectId);
@@ -1247,6 +1561,7 @@
     document.getElementById('schMDay').onclick=()=>{s.mode='day';savePrefs();renderMain();};
     document.getElementById('schMTime').onclick=()=>{s.mode='time';savePrefs();renderMain();};
     const gEl=document.getElementById('schGran'); if(gEl) gEl.onchange=e=>{s.gran=+e.target.value;savePrefs();renderMain();};
+    const rEl=document.getElementById('schRange'); if(rEl) rEl.onchange=e=>{s.range=e.target.value;savePrefs();renderMain();};
     const dEl=document.getElementById('schDate'); if(dEl) dEl.onchange=e=>{s.date=e.target.value;savePrefs();renderMain();};
     const tEl=document.getElementById('schToday'); if(tEl) tEl.onclick=()=>{s.date=todayStr();savePrefs();renderMain();};
     document.getElementById('schCross').onclick=()=>{s.crossProj=!s.crossProj;savePrefs();renderMain();};
@@ -1254,7 +1569,7 @@
 
     const resizer=document.getElementById('schResizer');
     if(resizer){
-      resizer.ondblclick=()=>{s.labelW=240;savePrefs();renderMain();};
+      resizer.ondblclick=()=>{s.labelW=250;savePrefs();renderMain();};
       resizer.onmousedown=e=>{
         e.preventDefault(); const sx=e.clientX, sw=s.labelW;
         const mm=ev=>{s.labelW=Math.max(140,Math.min(560,sw+(ev.clientX-sx)));vp.querySelectorAll('.sch-lbl').forEach(el=>el.style.width=s.labelW+'px');};
@@ -1307,6 +1622,8 @@
           if(edge==='move'){
             const dur=oE-oS, ns=Math.max(startM,Math.min(endM-dur,oS+dm));
             it.startMin=ns; it.endMin=ns+dur;
+            const under=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.sch-grid[data-trow]');
+            if(under&&under.dataset.trow!==it.ticketId){it.ticketId=under.dataset.trow;moved=true;}
           }else if(edge==='l'){
             it.startMin=Math.max(startM,Math.min(oE-step,oS+dm));
           }else{
@@ -1325,7 +1642,7 @@
     });
   }
 
-  /* 詳細ドロワー・ドラフト・フローティングウインドウ */
+  /* ==================== 詳細ドロワー・ドラフト・フローティング ==================== */
   function setDrawerFloating(flag){
     state.drawerFloating=flag;
     const dr=document.getElementById('drawer'), ov=document.getElementById('drawerOverlay');
@@ -1354,7 +1671,7 @@
     const d=state.draftTicket;
     if(!d.title.trim()&&!d.description.trim()) return null;
     pushUndo();
-    const id=`T-${String(state.data.nextId++).padStart(3,'0')}`;
+    const id=`TD-${String(state.data.nextId++).padStart(3,'0')}`;
     const tk={...d,id,updatedAt:new Date().toISOString()};
     state.data.tickets.unshift(tk);
     state.draftTicket=null; state.selectedId=id;
@@ -1384,7 +1701,7 @@
   }
   function fillDrawer(t){
     const isDraft=Boolean(state.draftTicket);
-    document.getElementById('drId').textContent=isDraft?'NEW (ドラフト)':t.id;
+    document.getElementById('drId').textContent=isDraft?'NEW (未保存ドラフト)':t.id;
     document.getElementById('btnDraftCommit').classList.toggle('hidden',!isDraft);
     document.getElementById('btnDelTk').classList.toggle('hidden',isDraft);
     document.getElementById('btnBackHist').classList.toggle('hidden',!state.navHist.length);
@@ -1425,7 +1742,7 @@
     markDirty(); renderAll(); fillDrawer(a);
   }
 
-  /* モーダル群描画 */
+  /* ==================== モーダル群 ==================== */
   function openPicker(mode){
     if(state.draftTicket&&!commitDraftIfNeeded()) return showToast({title:'先にタイトルか概要を入力してください',type:'warn'});
     state.pickMode=mode;
@@ -1490,7 +1807,7 @@
   }
   async function renderBackupModal(){
     const stBox=document.getElementById('bkStatusBox');
-    const mode=state.fileHandle?`📄 <b>単一JSONファイル連携中（標準）</b>: <code>${esc(state.fileName)}</code>`:state.dirHandle?`📁 <b>フォルダ連携中</b>: <code>${esc(state.dirName)}/${esc(state.dirFileName)}</code>`:`🌐 <b>ブラウザ自動保存中</b>`;
+    const mode=state.fileHandle?`📄 <b>単一JSONファイル連携中</b>: <code>${esc(state.fileName)}</code>`:state.dirHandle?`📁 <b>フォルダ連携中</b>: <code>${esc(state.dirName)}/${esc(state.dirFileName)}</code>`:`🌐 <b>ブラウザ自動保存中</b>`;
     stBox.innerHTML=`<div>${mode}</div><div>本日の日付付きバックアップ (${esc(getDailyBkName())}): ${isTodayBkDone()?'<b style="color:var(--ok)">🛡 作成済み</b>':'<span style="color:var(--tx3)">未作成</span>'}</div>`;
     document.getElementById('chkBkAutoDl').checked=state.autoDailyDl;
     document.getElementById('bkDirFileInp').value=state.dirFileName;
@@ -1525,7 +1842,7 @@
   }
   function renderLogList(){
     const q=document.getElementById('logSearch').value.trim().toLowerCase();
-    document.getElementById('logList').innerHTML=APP_HISTORY.filter(e=>!q||`${e.version} ${e.date} ${e.items.join(' ')}`.toLowerCase().includes(q)).map(e=>`<div class="cl-it"><div class="cl-hd"><span class="cl-v">${esc(e.version)}${e.version===APP_VERSION?' (現在)':''}</span><span class="cl-d">${esc(e.date)}</span></div><ul class="cl-ul">${e.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
+    document.getElementById('logList').innerHTML=APP_CHANGELOG.filter(e=>!q||`${e.version} ${e.date} ${e.items.join(' ')}`.toLowerCase().includes(q)).map(e=>`<div class="cl-it"><div class="cl-hd"><span class="cl-v">${esc(e.version)}${e.version===APP_VERSION?' (現在)':''}</span><span class="cl-d">${esc(e.date)}</span></div><ul class="cl-ul">${e.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
   }
 
   /* Audipo2方式 自動更新チェック */
@@ -1539,15 +1856,17 @@
       const txt=await res.text();
       const m=txt.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
       const remoteVer=m?m[1]:'';
-      if(remoteVer&&remoteVer!==APP_VERSION){
-        state.updateInfo={version:remoteVer,url};
+      const remoteHash=simpleHash(txt);
+      if(!state.selfHash) state.selfHash=remoteHash;
+      if((remoteVer&&remoteVer!==APP_VERSION)||(state.selfHash&&remoteHash!==state.selfHash)){
+        state.updateInfo={version:remoteVer||'新版',url};
         const vb=document.getElementById('verBadge');
-        vb.textContent=`🔄 ${remoteVer} あり`; vb.classList.add('has-upd');
-        if(manual) showToast({title:`最新版 ${remoteVer} が利用可能です`,desc:'ページ再読み込みで反映されます',type:'warn',duration:4000});
+        vb.textContent=`🔄 更新あり`; vb.classList.add('has-upd');
+        if(manual) showToast({title:`最新版 (${state.updateInfo.version}) が利用可能です`,desc:'ページ再読み込みで反映されます',type:'warn',duration:4000});
       }else if(manual){
         showToast({title:`最新版 (${APP_VERSION}) です`,type:'success'});
       }
-    }catch(e){if(manual) showToast({title:'更新チェックできませんでした',desc:'ローカル(file://)起動時はURL設定が必要です',type:'warn'});}
+    }catch(_){if(manual) showToast({title:'更新チェックできませんでした',desc:'ローカル(file://)起動時はURL設定が必要です',type:'warn'});}
   }
 
   /* 全体描画 */
@@ -1582,7 +1901,7 @@
       else renderSchedule();
     }catch(e){showToast({title:'描画エラー',desc:e.message||String(e),type:'error'});}
   }
-  function renderAll(){renderSelects();renderProjBar();updateChrome();renderMain();}
+  function renderAll(){renderSelects();renderProjBar();updateChrome();updateInboxBadge();renderMain();}
 
   /* コマンド＆イベント */
   function runCmd(cmd){
@@ -1593,16 +1912,18 @@
       case 'file-recon': reconnectPending(); break;
       case 'file-save': saveToFile(false); break;
       case 'file-save-as': saveToFile(true); break;
-      case 'file-backup': case 't-backup': document.getElementById('mBackup').classList.remove('hidden'); renderBackupModal(); break;
       case 'file-dir': connectDir(); break;
+      case 'file-autosave': state.autoSaveFile=!state.autoSaveFile; savePrefs(); updateChrome(); showToast({title:`ローカルJSON自動保存: ${state.autoSaveFile?'ON':'OFF'}`}); break;
+      case 'file-autodl': state.autoDailyDl=!state.autoDailyDl; savePrefs(); updateChrome(); showToast({title:`日次自動DL: ${state.autoDailyDl?'ON':'OFF'}`}); break;
+      case 'file-backup': case 't-backup': document.getElementById('mBackup').classList.remove('hidden'); renderBackupModal(); break;
+      case 't-inbox': openInboxModal('list'); break;
+      case 'file-summary': dlBlob(buildSummaryMd(),'taskdeck_summary.md','text/markdown'); showToast({title:'taskdeck_summary.md をダウンロードしました',type:'success'}); break;
       case 'file-csv': {
         const rows=[['ID','プロジェクト','ステータス','優先度','タイトル','カテゴリ','開始日','期日','リマインド日','依頼元','報告先','概要']];
         state.data.tickets.forEach(t=>rows.push([t.id,getProj(t.projectId).name,t.status,PRIOS[t.priority]?.l||'',t.title,getCat(t.categoryId).name,t.startDate,t.dueDate,t.remindDate,t.requester,t.reportTo,t.description]));
         const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
         dlBlob(csv,`taskdeck_${todayCompact()}.csv`,'text/csv'); break;
       }
-      case 'file-autodl': state.autoDailyDl=!state.autoDailyDl; savePrefs(); updateChrome(); showToast({title:`日次自動DL: ${state.autoDailyDl?'ON':'OFF'}`}); break;
-      case 'file-autosave': state.autoSaveFile=!state.autoSaveFile; savePrefs(); updateChrome(); showToast({title:`ローカルJSON自動保存: ${state.autoSaveFile?'ON':'OFF'}`}); break;
       case 'file-sample': showConfirm('サンプル読込','サンプルデータで置き換えますか？',()=>{pushUndo();state.data=makeSample();closeDrawer(true);markDirty();renderAll();}); break;
       case 'ed-new': createTicket(); break;
       case 'ed-undo': doUndo(); break;
@@ -1635,7 +1956,6 @@
   }
 
   function initEvents(){
-    // メニューバー
     document.querySelectorAll('.m-item').forEach(it=>{
       it.querySelector('.m-trig').onclick=e=>{e.stopPropagation();const open=it.classList.contains('open');document.querySelectorAll('.m-item.open').forEach(x=>x.classList.remove('open'));if(!open)it.classList.add('open');};
       it.onmouseenter=()=>{if(document.querySelector('.m-item.open')){document.querySelectorAll('.m-item.open').forEach(x=>x.classList.remove('open'));it.classList.add('open');}};
@@ -1643,7 +1963,6 @@
     document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>runCmd(b.dataset.cmd));
     document.addEventListener('click',()=>document.querySelectorAll('.m-item.open').forEach(x=>x.classList.remove('open')));
 
-    // ビュー・ツールバー
     document.querySelectorAll('.v-btn').forEach(b=>b.onclick=()=>{state.view=b.dataset.view;savePrefs();renderAll();});
     document.getElementById('qSearch').oninput=e=>{state.filters.q=e.target.value;renderMain();};
     document.getElementById('fCat').onchange=e=>{state.filters.cat=e.target.value;renderMain();};
@@ -1651,6 +1970,7 @@
     document.getElementById('fRemBtn').onclick=()=>{state.filters.remOnly=!state.filters.remOnly;updateChrome();renderMain();};
     document.getElementById('fOvBtn').onclick=()=>{state.filters.ovOnly=!state.filters.ovOnly;updateChrome();renderMain();};
     document.getElementById('btnNewTk').onclick=()=>createTicket();
+    document.getElementById('btnInbox').onclick=()=>openInboxModal('list');
     document.getElementById('btnMultiProj').onclick=()=>{state.filters.multiProj=!state.filters.multiProj;renderProjBar();};
     document.getElementById('btnOpenProj').onclick=()=>runCmd('t-proj');
     document.getElementById('saveBadge').onclick=()=>{
@@ -1663,7 +1983,63 @@
     document.getElementById('btnReconHide').onclick=()=>document.getElementById('reconBar').classList.add('hidden');
     document.getElementById('fileInp').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>loadJsonText(r.result,f.name,null);r.readAsText(f);e.target.value='';};
 
-    // メイン領域の単一クリック判定（チケット開閉＆左画面クリックで右ドロワー自動閉鎖）
+    // 受信箱モーダル操作
+    document.querySelectorAll('#ibTabs .tab-btn').forEach(b=>b.onclick=()=>{state.ibTab=b.dataset.ibtab;renderInboxModal();});
+    document.getElementById('btnIbReload').onclick=()=>checkInboxFromFolder(true);
+    document.getElementById('btnIbApproveSel').onclick=()=>{
+      const targets=state.inboxItems.filter(x=>x.checked);
+      if(!targets.length) return showToast({title:'チェックされた候補がありません',type:'warn'});
+      pushUndo();
+      targets.forEach(applyInboxItem);
+      state.inboxItems=state.inboxItems.filter(x=>!x.checked);
+      markDirty(); renderAll(); renderInboxModal();
+      showToast({title:`${targets.length}件を正式チケット化しました`,type:'success'});
+    };
+    document.getElementById('btnIbRejectAll').onclick=()=>{
+      if(!state.inboxItems.length) return;
+      showConfirm('すべて却下',`${state.inboxItems.length}件の候補をすべて却下（今後非表示）にしますか？`,()=>{
+        state.inboxItems.forEach(x=>recordProcessed(x.sourceId));
+        state.inboxItems=[]; markDirty(); renderInboxModal();
+        showToast({title:'すべての候補を却下しました'});
+      },'却下');
+    };
+    document.getElementById('btnIbClearFile').onclick=async()=>{
+      if(!state.dirHandle) return;
+      try{
+        const fh=await state.dirHandle.getFileHandle('taskdeck_inbox.json',{create:true});
+        const w=await fh.createWritable(); await w.write(JSON.stringify({generatedAt:new Date().toISOString(),items:[]},null,2)); await w.close();
+        showToast({title:'taskdeck_inbox.json を空にしました',type:'success'});
+      }catch(e){showToast({title:'クリアに失敗しました',desc:e.message,type:'error'});}
+    };
+    document.getElementById('btnCopyPrompt').onclick=()=>{
+      const pList=state.data.projects.map(p=>`${p.code}(${p.name})`).join(', ');
+      const cList=state.data.categories.map(c=>c.name).join(', ');
+      const prompt=`以下のメールや議事録から、対応が必要なタスクを抽出し、次のJSON形式のみで出力してください。\n既存のプロジェクト候補: [${pList}]\nカテゴリ候補: [${cList}]\n\n{\n  "generatedAt": "${new Date().toISOString()}",\n  "items": [\n    {\n      "sourceId": "メールID等(任意)",\n      "action": "new",\n      "targetTicketId": "",\n      "title": "簡潔なタスク件名",\n      "summary": "背景と具体的な対応内容",\n      "priority": "urgent|high|medium|low",\n      "due": "YYYY-MM-DD",\n      "requester": "依頼元",\n      "reporter": "報告先",\n      "projectHint": "該当プロジェクト名またはコード",\n      "category": "該当カテゴリ名"\n    }\n  ]\n}`;
+      copyText(prompt);
+      showToast({title:'Copilot抽出用プロンプトをコピーしました',type:'success'});
+    };
+    document.getElementById('btnIbParsePaste').onclick=()=>{
+      const txt=document.getElementById('ibPasteTxt').value.trim();
+      if(!txt) return showToast({title:'JSONを貼り付けてください',type:'warn'});
+      try{
+        const n=parseInboxRaw(txt,false);
+        document.getElementById('ibPasteTxt').value='';
+        state.ibTab='list'; renderInboxModal();
+        showToast({title:n>0?`${n}件の候補を解析しました`:'新規の未処理候補はありませんでした（処理済み除外）',type:n>0?'success':'info'});
+      }catch(e){showToast({title:'JSON解析エラー',desc:e.message,type:'error'});}
+    };
+    document.getElementById('chkAutoSummary').onchange=e=>{state.autoSummaryMd=e.target.checked;savePrefs();};
+    document.getElementById('chkAutoInbox').onchange=e=>{state.autoCheckInbox=e.target.checked;savePrefs();};
+    document.getElementById('btnResetIbProc').onclick=()=>showConfirm('履歴リセット','処理済み・却下済みの sourceId 履歴をリセットしますか？',()=>{state.data.inboxProcessed=[];markDirty();renderInboxModal();showToast({title:'履歴をリセットしました'});});
+    document.getElementById('btnCopySummary').onclick=()=>{copyText(buildSummaryMd());showToast({title:'summary.md をコピーしました',type:'success'});};
+    document.getElementById('btnDlSummary').onclick=()=>{dlBlob(buildSummaryMd(),'taskdeck_summary.md','text/markdown');};
+    document.getElementById('btnDlSampleInbox').onclick=()=>{
+      const sample={generatedAt:new Date().toISOString(),items:[{sourceId:'sample-'+Date.now(),action:'new',title:'【テスト】〇〇仕様書レビュー回答',summary:'田中様よりメール依頼。第3章の数値確認とコメント返却。',priority:'high',due:fmtDate(3),requester:'営業部 田中',reporter:'部長 佐藤',projectHint:state.data.projects[1]?.code||'ERP',category:'確認'}]};
+      dlBlob(JSON.stringify(sample,null,2),'taskdeck_inbox.json','application/json');
+      showToast({title:'サンプル taskdeck_inbox.json をDLしました',type:'success'});
+    };
+
+    // メイン領域クリック（チケット開閉＆左余白クリックで自動閉鎖）
     document.getElementById('mainVp').addEventListener('click',e=>{
       if(Date.now()-state.justDraggedAt<220) return;
       const tkEl=e.target.closest('[data-ticket-open="1"]');
@@ -1677,7 +2053,7 @@
     });
     document.getElementById('drawerOverlay').onclick=()=>closeDrawer();
 
-    // ドロワーヘッダー操作＆フローティングドラッグ
+    // ドロワー操作
     document.getElementById('btnCloseDr').onclick=()=>closeDrawer();
     document.getElementById('btnFloatToggle').onclick=()=>setDrawerFloating(!state.drawerFloating);
     document.getElementById('btnBackHist').onclick=()=>{const prev=state.navHist.pop();if(prev&&getTk(prev))openDetail(prev,false);};
@@ -1701,7 +2077,6 @@
       window.addEventListener('mousemove',mm); window.addEventListener('mouseup',mu);
     };
 
-    // 詳細フォーム編集バインド（18要素）
     const bind=(id,field,ev='input')=>document.getElementById(id).addEventListener(ev,e=>{
       const t=state.draftTicket||getTk(state.selectedId); if(!t) return;
       t[field]=e.target.value; t.updatedAt=new Date().toISOString();
@@ -1723,7 +2098,7 @@
     };
     document.getElementById('pickQ').oninput=renderPicker;
 
-    // モーダルボタン
+    // その他モーダルボタン
     document.getElementById('btnAddProj').onclick=()=>{
       const n=document.getElementById('newProjName').value.trim(); if(!n) return;
       const c=document.getElementById('newProjCode').value.trim()||n.slice(0,3).toUpperCase();
@@ -1763,10 +2138,10 @@
     document.getElementById('btnSaveUrl').onclick=()=>{lsSet(LS_UPDURL,document.getElementById('updUrlInp').value.trim());document.getElementById('mUpdUrl').classList.add('hidden');checkUpdate(true);};
     document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).classList.add('hidden'));
 
-    // ショートカット
     document.addEventListener('keydown',e=>{
       const typ=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveToFile(e.shiftKey);return;}
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='o'){e.preventDefault();openLocalFile();return;}
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typ){e.preventDefault();doUndo();return;}
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'&&!typ){e.preventDefault();doRedo();return;}
       if(e.key==='Escape'){document.querySelectorAll('.m-bg').forEach(m=>m.classList.add('hidden'));if(state.selectedId||state.draftTicket)closeDrawer();return;}
@@ -1774,7 +2149,9 @@
       if(e.key.toLowerCase()==='n'){e.preventDefault();createTicket();}
       else if(e.key==='/'){e.preventDefault();document.getElementById('qSearch').focus();}
     });
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate(false);});
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden){checkUpdate(false);checkInboxFromFolder(false);}
+    });
   }
 
   /* 起動 */
@@ -1788,10 +2165,12 @@
         if(Array.isArray(p.collapsedLanes)) state.collapsedLanes=new Set(p.collapsedLanes);
         if(typeof p.autoSaveFile==='boolean') state.autoSaveFile=p.autoSaveFile;
         if(typeof p.autoDailyDl==='boolean') state.autoDailyDl=p.autoDailyDl;
+        if(typeof p.autoSummaryMd==='boolean') state.autoSummaryMd=p.autoSummaryMd;
+        if(typeof p.autoCheckInbox==='boolean') state.autoCheckInbox=p.autoCheckInbox;
         if(p.dirFileName) state.dirFileName=p.dirFileName;
         if(p.sch) Object.assign(state.sch,p.sch);
       }
-      const m=JSON.parse(lsGet(LS_MIRROR,'null'));
+      const m=JSON.parse(lsGet(LS_MIRROR,'null'))||JSON.parse(lsGet('taskdeck_mirror_v9','null'));
       if(m&&m.data){state.data=normalizeData(m.data);state.fileName=m.fileName||'taskdeck.json';state.hasUnsynced=Boolean(m.hasUnsynced);}
       else state.data=makeSample();
     }catch(_){state.data=makeSample();}
@@ -1802,7 +2181,13 @@
     const lastVer=lsGet(LS_VER,'');
     if(lastVer!==APP_VERSION){
       lsSet(LS_VER,APP_VERSION);
-      showToast({title:`TaskDeck ${APP_VERSION} (${APP_DATE}) へ更新されました`,desc:APP_HISTORY[0].items[0],type:'success',duration:4500});
+      showToast({
+        title:`TaskDeck ${APP_VERSION} (${APP_RELEASE_DATE}) へ更新されました`,
+        desc:APP_CHANGELOG[0].items[0],
+        type:'success', duration:5500,
+        linkText:'過去の更新履歴を見る',
+        onLink:()=>runCmd('h-log')
+      });
     }
     setTimeout(()=>checkUpdate(false),1800);
     setInterval(()=>checkUpdate(false),5*60*1000);
