@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v6</title>
+  <title>TaskDeck v5</title>
   <style>
     :root {
       --bg-app: #f8fafc;
@@ -617,7 +617,7 @@
             <button class="menu-action" data-cmd="file-save-as"><span class="menu-action-left"><span class="menu-check"></span>名前を付けて保存 / JSON出力</span><span class="menu-shortcut">Ctrl+Shift+S</span></button>
             <button class="menu-action" data-cmd="file-export-csv"><span class="menu-action-left"><span class="menu-check"></span>CSVエクスポート（Excel対応）</span></button>
             <div class="menu-sep"></div>
-            <button class="menu-action" data-cmd="file-toggle-autosave"><span class="menu-action-left"><span class="menu-check" id="chk-autosave"></span>自動保存（常にON）</span></button>
+            <button class="menu-action" data-cmd="file-toggle-autosave"><span class="menu-action-left"><span class="menu-check" id="chk-autosave"></span>自動保存を有効にする</span></button>
             <div class="menu-sep"></div>
             <button class="menu-action" data-cmd="file-load-sample"><span class="menu-action-left"><span class="menu-check"></span>サンプルデータを読み込む</span></button>
           </div>
@@ -1145,17 +1145,9 @@
     /* =========================================================================
        バージョン定義 & 全バージョン更新履歴（Audipo2方式・自動更新チェック対象）
        ========================================================================= */
-    const APP_VERSION = 'v6';
+    const APP_VERSION = 'v5';
     const APP_RELEASE_DATE = '2026-12-04';
     const APP_CHANGELOG_HISTORY = [
-      {
-        version: 'v6',
-        date: '2026-12-04',
-        items: [
-          '常時保存に対応：ファイル連携中は変更のたびに自動でファイルへ保存し（自動保存トグル廃止）、ローカルミラーへの保存も常時行うため、アプリ更新やリロードでも作業内容が失われません',
-          'チケット編集中に左側のメイン画面の何もない場所をクリックすると、右の詳細画面が閉じるようにしました'
-        ]
-      },
       {
         version: 'v5',
         date: '2026-12-04',
@@ -1354,7 +1346,7 @@
       fileName: '未連携 (サンプル)',
       isBound: false,
       isDirty: false,
-      autoSave: true,
+      autoSave: false,
       pickerMode: null,
       draggedTicketId: null,
       editingTimeBlock: null,
@@ -2039,7 +2031,7 @@
       state.isDirty = true;
       saveLocalCacheMirror();
       updateFileStatusUI();
-      if (state.fileHandle) {
+      if (state.autoSave && state.fileHandle) {
         clearTimeout(autoSaveTimer);
         autoSaveTimer = setTimeout(() => saveToFile(false), 700);
       }
@@ -3615,9 +3607,9 @@
         case 'file-save-as': saveToFile(true); break;
         case 'file-export-csv': exportCsvFile(); break;
         case 'file-toggle-autosave':
-          state.autoSave = true;
+          state.autoSave = !state.autoSave;
           updateFileStatusUI();
-          showToast({ title: '自動保存は常にONです（連携中のファイルへ常時保存します）', type: 'info', duration: 1800 });
+          showToast({ title: `自動保存を ${state.autoSave ? 'ON' : 'OFF'} にしました`, type: 'info', duration: 1800 });
           break;
         case 'file-load-sample':
           showConfirm('サンプルデータ読込', '現在のデータをサンプルデータで置き換えますか？', () => {
@@ -3797,12 +3789,6 @@
 
       // 詳細ドロワー
       document.getElementById('btn-close-drawer').onclick = closeDrawer;
-      // 左側メイン画面の何もない場所をクリックしたら詳細ドロワーを閉じる
-      document.getElementById('main-viewport').addEventListener('click', e => {
-        if (!state.selectedId) return;
-        if (e.target.closest('[data-ticket-id], button, a, input, select, textarea, label, .sched-bar, [data-time-track]')) return;
-        closeDrawer();
-      });
       document.getElementById('btn-nav-back').onclick = () => {
         const prev = state.navHistory.pop();
         if (prev && getTicketById(prev)) openDetail(prev, false);
