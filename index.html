@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v8b — ローカル完結・高密度タスク管理</title>
+  <title>TaskDeck v8c — ローカル完結・高密度タスク管理</title>
   <style>
     :root {
       --mb-bg: #0f172a; --mb-fg: #e2e8f0; --mb-hv: #1e293b;
@@ -14,7 +14,7 @@
       --dg: #dc2626; --dg-bg: #fef2f2;
       --wn: #d97706; --wn-bg: #fffbeb;
       --ok: #059669; --ok-bg: #ecfdf5;
-      --p-urgent: #ef4444; --p-high: #f97316; --p-medium: #3b82f6; --p-low: #94a3b8;
+      --p-urgent: #ef4444; --p-high: #f97316; --p-mid: #3b82f6; --p-low: #94a3b8;
       --rad: 8px; --rad-sm: 5px;
       --sh1: 0 1px 2px rgba(15,23,42,.06);
       --sh2: 0 4px 12px rgba(15,23,42,.10);
@@ -55,7 +55,7 @@
     .m-trig { background: transparent; border: none; color: var(--mb-fg); padding: 0 9px; height: 24px; border-radius: 4px; font-size: 12px; }
     .m-trig:hover, .m-item.open .m-trig { background: var(--mb-hv); color: #fff; }
     .m-drop {
-      position: absolute; top: 29px; left: 0; min-width: 235px; background: var(--sf); color: var(--tx);
+      position: absolute; top: 29px; left: 0; min-width: 240px; background: var(--sf); color: var(--tx);
       border: 1px solid var(--bd2); border-radius: var(--rad); box-shadow: var(--sh3);
       padding: 4px; z-index: 100; display: none;
     }
@@ -94,26 +94,27 @@
     .inp:focus, .sel:focus, .txa:focus { border-color: var(--ac); box-shadow: 0 0 0 2px rgba(79,70,229,.15); }
     .search-box { position: relative; display: inline-flex; align-items: center; }
     .search-box svg { position: absolute; left: 8px; width: 13px; height: 13px; color: var(--tx3); pointer-events: none; }
-    .search-box .inp { padding-left: 26px; width: 175px; }
+    .search-box .inp { padding-left: 26px; width: 180px; }
 
     .btn {
       height: 28px; padding: 0 10px; border-radius: var(--rad-sm); border: 1px solid transparent;
       font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
       gap: 5px; background: transparent; color: var(--tx2); white-space: nowrap;
     }
-    .btn:hover { background: var(--bg); color: var(--tx); }
+    .btn:hover:not(:disabled) { background: var(--bg); color: var(--tx); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
     .btn-sm { height: 24px; padding: 0 8px; font-size: 11px; }
     .btn-pri { background: var(--ac); color: #fff; }
-    .btn-pri:hover { background: var(--ac-hv); color: #fff; }
+    .btn-pri:hover:not(:disabled) { background: var(--ac-hv); color: #fff; }
     .btn-out { background: var(--sf); border-color: var(--bd2); color: var(--tx); }
-    .btn-out:hover { background: var(--sub); border-color: #94a3b8; }
+    .btn-out:hover:not(:disabled) { background: var(--sub); border-color: #94a3b8; }
     .btn-dng { background: var(--dg-bg); border-color: #fecaca; color: var(--dg); }
-    .btn-dng:hover { background: #fee2e2; color: #b91c1c; }
+    .btn-dng:hover:not(:disabled) { background: #fee2e2; color: #b91c1c; }
 
     .save-badge {
       display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px;
       border-radius: 6px; border: 1px solid var(--bd2); background: var(--sub);
-      font-size: 11.5px; max-width: 255px;
+      font-size: 11.5px; max-width: 260px;
     }
     .save-badge:hover { border-color: var(--ac); background: var(--ac-bg); }
     .s-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--ok); }
@@ -223,7 +224,7 @@
     .p-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px; }
     .p-bar.urgent { background: var(--p-urgent); }
     .p-bar.high { background: var(--p-high); }
-    .p-bar.medium { background: var(--p-medium); }
+    .p-bar.mid { background: var(--p-mid); }
     .p-bar.low { background: var(--p-low); }
 
     .c-r1 { display: flex; align-items: center; gap: 5px; min-width: 0; }
@@ -242,7 +243,7 @@
     .ppl-mini { font-size: 10px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 105px; }
     .st-pill { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; display: inline-block; text-align: center; }
     .st-todo { background: #e2e8f0; color: #334155; }
-    .st-in_progress { background: #dbeafe; color: #1d4ed8; }
+    .st-doing { background: #dbeafe; color: #1d4ed8; }
     .st-review { background: #fef3c7; color: #b45309; }
     .st-done { background: #d1fae5; color: #047857; }
 
@@ -321,18 +322,35 @@
     .sch-draft { position: absolute; top: 4px; bottom: 4px; border-radius: 5px; background: rgba(79,70,229,.28); border: 1.5px dashed var(--ac); pointer-events: none; z-index: 7; }
     .sch-tip { position: fixed; z-index: 200; pointer-events: none; background: #0f172a; color: #fff; font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 5px; box-shadow: var(--sh2); white-space: nowrap; }
 
-    /* 詳細ドロワー */
-    #detailDrawer {
+    /* 詳細ドロワー & フローティングウインドウ */
+    #drawerOverlay {
+      position: fixed; inset: 0; z-index: 44;
+      background: rgba(15, 23, 42, .38); backdrop-filter: blur(1px);
+    }
+    #drawer {
       width: 440px; max-width: 100vw; flex-shrink: 0; background: var(--sf); border-left: 1px solid var(--bd2);
       box-shadow: -6px 0 24px rgba(15,23,42,.08); display: flex; flex-direction: column; z-index: 40;
     }
+    #drawer.window-mode {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: min(680px, 92vw); max-width: 92vw; max-height: 86vh; height: auto;
+      border: 1px solid var(--bd2); border-radius: 12px; box-shadow: var(--sh3);
+      z-index: 45; overflow: hidden;
+    }
+    #drawer.window-mode.window-moved { transform: none; }
+    #drawer.window-mode .dr-head { cursor: move; user-select: none; }
+    .draft-badge {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;
+      padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+    }
     @media (max-width: 900px) {
-      #detailDrawer { position: fixed; top: 30px; right: 0; bottom: 0; width: 100vw; max-width: 460px; }
+      #drawer:not(.window-mode) { position: fixed; top: 30px; right: 0; bottom: 0; width: 100vw; max-width: 460px; }
       .board-grid { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
     }
     @media (max-width: 560px) { .board-grid { grid-template-columns: 1fr; } }
     .dr-head { height: 42px; padding: 0 12px; border-bottom: 1px solid var(--bd); background: var(--sub); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
-    .dr-body { flex: 1; overflow-y: auto; padding: 12px 14px 24px; display: flex; flex-direction: column; gap: 10px; }
+    .dr-body { flex: 1; overflow-y: auto; padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 10px; }
     .dr-foot { padding: 8px 12px; border-top: 1px solid var(--bd); background: var(--sub); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; font-size: 11px; }
     .f-lbl { display: block; font-size: 11px; font-weight: 700; color: var(--tx2); margin-bottom: 3px; }
     .fg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -340,7 +358,7 @@
     .ttl-inp { width: 100%; border: 1px solid transparent; border-bottom: 1px solid var(--bd); padding: 5px 6px; font-size: 14px; font-weight: 700; border-radius: 5px; background: transparent; }
     .ttl-inp:hover { border-color: var(--bd2); background: var(--sub); }
     .ttl-inp:focus { outline: none; border-color: var(--ac); background: #fff; }
-    .txa { width: 100%; padding: 7px 9px; border: 1px solid var(--bd2); border-radius: 6px; background: var(--sub); font-size: 12px; line-height: 1.5; resize: vertical; min-height: 74px; }
+    .txa { width: 100%; padding: 7px 9px; border: 1px solid var(--bd2); border-radius: 6px; background: var(--sub); font-size: 12px; line-height: 1.5; resize: vertical; min-height: 76px; }
     .txa:focus { background: #fff; outline: none; }
     .rel-box { border-top: 1px solid var(--bd); padding-top: 9px; display: flex; flex-direction: column; gap: 6px; }
     .rel-hd { display: flex; align-items: center; justify-content: space-between; }
@@ -406,7 +424,7 @@
             <button type="button" class="m-act" data-cmd="file-save-as"><span class="m-act-l"><span class="m-chk"></span>名前を付けて保存...</span><span class="m-key">Ctrl+Shift+S</span></button>
             <button type="button" class="m-act" data-cmd="file-csv"><span class="m-act-l"><span class="m-chk"></span>CSV出力（UTF-8 BOM付）</span></button>
             <div class="m-sep"></div>
-            <button type="button" class="m-act" data-cmd="file-autosave"><span class="m-act-l"><span class="m-chk" id="chk-auto"></span>自動保存 ON/OFF</span></button>
+            <button type="button" class="m-act" data-cmd="file-autosave"><span class="m-act-l"><span class="m-chk" id="chk-auto"></span>ローカルJSON自動保存 ON/OFF</span></button>
             <button type="button" class="m-act" data-cmd="file-sample"><span class="m-act-l"><span class="m-chk"></span>サンプル読込</span></button>
           </div>
         </div>
@@ -419,7 +437,7 @@
             <button type="button" class="m-act" id="menuUndo" data-cmd="edit-undo"><span class="m-act-l"><span class="m-chk"></span>元に戻す</span><span class="m-key">Ctrl+Z</span></button>
             <button type="button" class="m-act" id="menuRedo" data-cmd="edit-redo"><span class="m-act-l"><span class="m-chk"></span>やり直す</span><span class="m-key">Ctrl+Y</span></button>
             <div class="m-sep"></div>
-            <button type="button" class="m-act" data-cmd="edit-search"><span class="m-act-l"><span class="m-chk"></span>検索</span><span class="m-key">Ctrl+F</span></button>
+            <button type="button" class="m-act" data-cmd="edit-search"><span class="m-act-l"><span class="m-chk"></span>検索フォーカス</span><span class="m-key">/</span></button>
             <button type="button" class="m-act" data-cmd="edit-reset"><span class="m-act-l"><span class="m-chk"></span>フィルタ解除</span></button>
           </div>
         </div>
@@ -433,7 +451,7 @@
             <button type="button" class="m-act" data-cmd="v-schedule"><span class="m-act-l"><span class="m-chk" id="chk-vs"></span>スケジュール</span><span class="m-key">4</span></button>
             <div class="m-sep"></div>
             <button type="button" class="m-act" data-cmd="v-swim"><span class="m-act-l"><span class="m-chk" id="chk-sw"></span>スイムレーン ON/OFF</span></button>
-            <button type="button" class="m-act" data-cmd="v-den"><span class="m-act-l"><span class="m-chk" id="chk-dn"></span>高密度表示</span></button>
+            <button type="button" class="m-act" data-cmd="v-den"><span class="m-act-l"><span class="m-chk" id="chk-dn"></span>超高密度表示</span></button>
             <button type="button" class="m-act" data-cmd="v-done"><span class="m-act-l"><span class="m-chk" id="chk-do"></span>完了チケットを表示</span></button>
           </div>
         </div>
@@ -444,24 +462,25 @@
             <button type="button" class="m-act" data-cmd="t-proj"><span class="m-act-l"><span class="m-chk"></span>プロジェクト管理</span></button>
             <button type="button" class="m-act" data-cmd="t-mast"><span class="m-act-l"><span class="m-chk"></span>マスタ管理（カテゴリ・人）</span></button>
             <div class="m-sep"></div>
-            <button type="button" class="m-act" data-cmd="t-stat"><span class="m-act-l"><span class="m-chk"></span>データ統計</span></button>
             <button type="button" class="m-act" data-cmd="t-rem"><span class="m-act-l"><span class="m-chk"></span>リマインド一覧</span></button>
+            <button type="button" class="m-act" data-cmd="t-over"><span class="m-act-l"><span class="m-chk"></span>期限超過フィルタ</span></button>
+            <button type="button" class="m-act" data-cmd="t-stat"><span class="m-act-l"><span class="m-chk"></span>データ統計</span></button>
           </div>
         </div>
 
         <div class="m-item">
           <button type="button" class="m-trig">ヘルプ(H)</button>
           <div class="m-drop">
-            <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v8b)</span></button>
-            <button type="button" class="m-act" data-cmd="h-upd"><span class="m-act-l"><span class="m-chk"></span>最新版チェック</span></button>
+            <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v8c)</span></button>
+            <button type="button" class="m-act" data-cmd="h-upd"><span class="m-act-l"><span class="m-chk"></span>最新版を手動チェック</span></button>
             <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新チェックURL設定</span></button>
             <div class="m-sep"></div>
-            <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>操作ガイド</span></button>
+            <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>操作ガイド＆ショートカット</span></button>
             <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
           </div>
         </div>
       </div>
-      <div class="mb-hint" id="mbHint">TaskDeck v8b</div>
+      <div class="mb-hint" id="mbHint">TaskDeck v8c</div>
     </nav>
 
     <!-- ==================== ツールバー ==================== -->
@@ -488,10 +507,10 @@
 
         <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="text" id="searchInp" class="inp" placeholder="検索 (ID・タイトル・人)..." />
+          <input type="text" id="searchInp" class="inp" placeholder="検索 (ID・タイトル・人) [/]" />
         </div>
 
-        <select id="fPrio" class="sel"><option value="">全優先度</option><option value="urgent">緊急</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select>
+        <select id="fPrio" class="sel"><option value="">全優先度</option><option value="urgent">緊急</option><option value="high">高</option><option value="mid">中</option><option value="low">低</option></select>
         <select id="fCat" class="sel"><option value="">全カテゴリ</option></select>
         <select id="fReq" class="sel" style="max-width:110px;"><option value="">全依頼元</option></select>
         <select id="fRep" class="sel" style="max-width:110px;"><option value="">全報告先</option></select>
@@ -504,7 +523,7 @@
           <span id="sLbl" class="s-lbl">ブラウザ自動保存中</span>
           <span id="sTm" class="s-tm"></span>
         </button>
-        <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v8b</button>
+        <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v8c</button>
       </div>
     </header>
 
@@ -528,34 +547,48 @@
       </div>
     </div>
 
-    <!-- ==================== メインワークスペース + 右詳細ドロワー ==================== -->
+    <!-- ==================== メインワークスペース + 詳細ドロワー/フローティングウインドウ ==================== -->
     <div class="main-wrap">
       <main id="workspace" class="workspace"></main>
 
-      <aside id="detailDrawer" class="hidden">
-        <div class="dr-head">
+      <div id="drawerOverlay" class="hidden"></div>
+
+      <aside id="drawer" class="hidden">
+        <div class="dr-head" id="drHead">
           <div style="display:flex;align-items:center;gap:6px;min-width:0;">
             <button type="button" id="btnBack" class="btn btn-sm btn-out hidden">← 戻る</button>
-            <span id="edIdBadge" class="tk-id" style="font-size:12px;background:#e2e8f0;color:#1e293b;padding:2px 7px;border-radius:4px;">TK-001</span>
+            <span id="edIdBadge" class="tk-id" style="font-size:12px;background:#e2e8f0;color:#1e293b;padding:2px 7px;border-radius:4px;">T-001</span>
             <span id="edUpdTxt" style="font-size:10.5px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
           </div>
-          <button type="button" id="btnDrClose1" class="btn btn-sm" title="閉じる (Esc)">✕</button>
+          <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;">
+            <button type="button" id="btnToggleWin" class="btn btn-sm btn-out" title="ウインドウ化（画面中央で表示）">🗖 ウインドウ化</button>
+            <button type="button" id="btnDrClose1" class="btn btn-sm" title="閉じる (Esc)">✕</button>
+          </div>
         </div>
 
+        <!-- 編集フォーム本体（必須18個のIDをすべて完備） -->
         <div class="dr-body">
-          <input type="text" id="edTitle" class="ttl-inp" placeholder="チケットのタイトルを入力..." />
-
           <div>
-            <label class="f-lbl" for="edProj">プロジェクト（案件枠）</label>
-            <select id="edProj" class="sel" style="width:100%;"></select>
+            <input type="text" id="edTitle" class="ttl-inp" placeholder="チケットのタイトルを入力..." />
           </div>
 
-          <div class="fg3">
+          <div class="fg2">
+            <div>
+              <label class="f-lbl" for="edProj">プロジェクト</label>
+              <select id="edProj" class="sel" style="width:100%;"></select>
+            </div>
+            <div>
+              <label class="f-lbl" for="edCat">業務カテゴリ</label>
+              <select id="edCat" class="sel" style="width:100%;"></select>
+            </div>
+          </div>
+
+          <div class="fg2">
             <div>
               <label class="f-lbl" for="edStatus">ステータス</label>
               <select id="edStatus" class="sel" style="width:100%;">
                 <option value="todo">未着手</option>
-                <option value="in_progress">進行中</option>
+                <option value="doing">進行中</option>
                 <option value="review">確認待ち</option>
                 <option value="done">完了</option>
               </select>
@@ -565,51 +598,75 @@
               <select id="edPrio" class="sel" style="width:100%;">
                 <option value="urgent">🔴 緊急</option>
                 <option value="high">🟠 高</option>
-                <option value="medium">🔵 中</option>
+                <option value="mid">🔵 中</option>
                 <option value="low">⚪ 低</option>
               </select>
-            </div>
-            <div>
-              <label class="f-lbl" for="edCat">業務カテゴリ</label>
-              <select id="edCat" class="sel" style="width:100%;"></select>
             </div>
           </div>
 
           <div class="fg3">
-            <div><label class="f-lbl" for="edStart">開始日</label><input type="date" id="edStart" class="inp" style="width:100%;" /></div>
-            <div><label class="f-lbl" for="edDue">期日</label><input type="date" id="edDue" class="inp" style="width:100%;" /></div>
-            <div><label class="f-lbl" for="edRem">🔔 リマインド日</label><input type="date" id="edRem" class="inp" style="width:100%;" /></div>
+            <div>
+              <label class="f-lbl" for="edStart">開始日</label>
+              <input type="date" id="edStart" class="inp" style="width:100%;" />
+            </div>
+            <div>
+              <label class="f-lbl" for="edDue">期日</label>
+              <input type="date" id="edDue" class="inp" style="width:100%;" />
+            </div>
+            <div>
+              <label class="f-lbl" for="edRem">🔔 リマインド日</label>
+              <input type="date" id="edRem" class="inp" style="width:100%;" />
+            </div>
           </div>
 
           <div class="fg2">
-            <div><label class="f-lbl" for="edReq">依頼元</label><input type="text" id="edReq" list="dlReq" class="inp" style="width:100%;" placeholder="例: 営業部 佐藤" /></div>
-            <div><label class="f-lbl" for="edRep">報告先</label><input type="text" id="edRep" list="dlRep" class="inp" style="width:100%;" placeholder="例: 部長 田中" /></div>
+            <div>
+              <label class="f-lbl" for="edReq">依頼元</label>
+              <input type="text" id="edReq" class="inp" list="dlReq" style="width:100%;" placeholder="例: 営業部 佐藤" />
+            </div>
+            <div>
+              <label class="f-lbl" for="edRep">報告先</label>
+              <input type="text" id="edRep" class="inp" list="dlRep" style="width:100%;" placeholder="例: 部長 田中" />
+            </div>
           </div>
 
           <div>
             <label class="f-lbl" for="edSum">概要・メモ</label>
-            <textarea id="edSum" class="txa" placeholder="背景・手順・確認ポイントなどを記入..."></textarea>
+            <textarea id="edSum" class="txa" rows="4" placeholder="背景・手順・確認事項などを記入..."></textarea>
           </div>
 
+          <!-- 親チケット -->
           <div class="rel-box">
-            <div class="rel-hd"><span class="f-lbl" style="margin:0;">親チケット</span><button type="button" id="btnPickP" class="btn btn-sm btn-out">設定 / 変更</button></div>
+            <div class="rel-hd">
+              <span class="f-lbl" style="margin:0;">親チケット</span>
+              <button type="button" id="btnPickP" class="btn btn-sm btn-out">設定 / 変更</button>
+            </div>
             <div id="relParent"></div>
           </div>
 
+          <!-- 子チケット -->
           <div class="rel-box">
-            <div class="rel-hd"><span class="f-lbl" style="margin:0;">子チケット <span id="relChProg" style="font-family:var(--mono);font-weight:400;"></span></span><button type="button" id="btnAddCh" class="btn btn-sm btn-pri">＋ 子チケット追加</button></div>
-            <div id="relChildren" style="display:flex;flex-direction:column;gap:5px;"></div>
+            <div class="rel-hd">
+              <span class="f-lbl" style="margin:0;">子チケット <span id="relChProg" style="font-family:var(--mono);font-weight:600;color:var(--tx3);margin-left:4px;"></span></span>
+              <button type="button" id="btnAddCh" class="btn btn-sm btn-out">＋ 子チケット追加</button>
+            </div>
+            <div id="relChildren" style="display:flex;flex-direction:column;gap:4px;"></div>
           </div>
 
+          <!-- 関連チケット -->
           <div class="rel-box">
-            <div class="rel-hd"><span class="f-lbl" style="margin:0;">関連チケット（双方向）</span><button type="button" id="btnPickR" class="btn btn-sm btn-out">＋ 関連を追加</button></div>
-            <div id="relRelated" style="display:flex;flex-direction:column;gap:5px;"></div>
+            <div class="rel-hd">
+              <span class="f-lbl" style="margin:0;">関連チケット（双方向リンク）</span>
+              <button type="button" id="btnPickR" class="btn btn-sm btn-out">＋ 関連チケット追加</button>
+            </div>
+            <div id="relRelated" style="display:flex;flex-direction:column;gap:4px;"></div>
           </div>
         </div>
 
         <div class="dr-foot">
           <span id="drSaveInd" style="color:var(--ok);font-weight:600;">✓ 自動保存済</span>
           <div style="display:flex;gap:6px;">
+            <button type="button" id="btnCommitDraft" class="btn btn-sm btn-pri hidden">作成して保存</button>
             <button type="button" id="btnDup" class="btn btn-sm btn-out">複製</button>
             <button type="button" id="btnDel" class="btn btn-sm btn-dng">削除</button>
             <button type="button" id="btnDrClose2" class="btn btn-sm btn-out">閉じる</button>
@@ -723,7 +780,7 @@
 
   <div id="mLog" class="m-bg hidden">
     <div class="m-card lg">
-      <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v8b)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+      <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v8c)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
       <div class="m-bd">
         <input type="text" id="logSearch" class="inp" style="width:100%;" placeholder="キーワードやバージョンで絞り込み..." />
         <div id="logList" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -749,12 +806,13 @@
         <div class="fg2" style="background:var(--sub);padding:10px;border-radius:7px;border:1px solid var(--bd);">
           <div><code>N</code> : 新規チケット</div><div><code>Ctrl+S</code> : 上書き保存</div>
           <div><code>Ctrl+O</code> : JSONを開く</div><div><code>Ctrl+Shift+S</code> : 別名保存</div>
-          <div><code>Ctrl+Z / Y</code> : Undo / Redo</div><div><code>Ctrl+F</code> : 検索</div>
+          <div><code>Ctrl+Z / Y</code> : Undo / Redo</div><div><code>/</code> : 検索フォーカス</div>
           <div><code>1〜4</code> : ビュー切替</div><div><code>Esc</code> : 閉じる</div>
         </div>
         <ul style="margin:0;padding-left:18px;color:var(--tx2);">
+          <li><b>ドラフト作成</b>：新規チケットはタイトル・概要が未入力のまま閉じると空チケットを作らず自動破棄されます。</li>
+          <li><b>ウインドウ化</b>：編集ヘッダーの「🗖 ウインドウ化 / ◧ 右パネルに戻す」で画面中央フローティングウインドウと右パネルを切り替えられます。</li>
           <li><b>スイムレーン</b>：別プロジェクトのレーンへカードをドラッグすると、プロジェクトとステータスを同時に変更できます。</li>
-          <li><b>右ドロワー</b>：左画面の余白クリックで自動保存しながら閉じます。別チケットをクリックすると即切り替わります。</li>
           <li><b>スケジュール</b>：空きセルをドラッグして粒度スナップ付き枠を作成。バーの横移動・縦移動（別チケット付替）・端リサイズ・ダブルクリック編集に対応。</li>
         </ul>
       </div>
@@ -765,7 +823,7 @@
     <div class="m-card sm">
       <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
       <div class="m-bd" style="text-align:center;padding:18px;">
-        <div style="font-size:18px;font-weight:800;color:var(--ac);">TaskDeck <span id="abVer">v8b</span></div>
+        <div style="font-size:18px;font-weight:800;color:var(--ac);">TaskDeck <span id="abVer">v8c</span></div>
         <div style="font-size:12px;color:var(--tx3);" id="abDate">リリース日: 2026-12-04</div>
         <div style="font-size:12px;color:var(--tx2);margin-top:6px;">ローカルPC完結・外部依存ゼロ・常時自動保存対応の<br/>高密度タスク管理＆スケジュールアプリ</div>
       </div>
@@ -782,20 +840,27 @@
   </div>
 
   <script>
-  (function () {
+  (() => {
     'use strict';
 
     /* =========================================================================
        バージョン定義 & 全履歴（Audipo2方式自動更新チェック対象）
        ========================================================================= */
-    const APP_VERSION = 'v8b';
-    const APP_RELEASE_DATE = '2026-12-04';
-    const APP_CHANGELOG = [
+    const APP_VERSION = 'v8c';
+    const APP_DATE = '2026-12-04';
+    const APP_HISTORY = [
+      {
+        version: 'v8c', date: '2026-12-04',
+        items: [
+          '新規チケット作成をドラフト方式に変更：タイトル・概要が未入力のまま閉じると空チケットを作らず自動破棄',
+          '編集画面ヘッダーの「✕」左隣に「🗖 ウインドウ化 / ◧ 右パネルに戻す」切替ボタンを追加',
+          '新規チケット作成時はデフォルトで画面中央のドラッグ移動可能なフローティングウインドウとして表示'
+        ]
+      },
       {
         version: 'v8b', date: '2026-12-04',
         items: [
-          'v8aの旧データ移行エラーとv8bの構文エラーを完全修正し、堅牢なデータ正規化と詳細エラー表示を実装',
-          'ボードに「プロジェクト別スイムレーン（ON/OFF・折りたたみ・一括展開/折畳・レーン間D&D）」を追加',
+          'ボードにプロジェクト別スイムレーン（ON/OFF・折りたたみ・一括展開/折畳・レーン間D&D）を追加',
           'スケジュールに「全プロジェクト横断 / 選択中のみ」切替・並び替え（プロジェクト/期日/優先度/ID）・4px左色帯を追加'
         ]
       },
@@ -826,7 +891,7 @@
 
     const STATUSES = [
       { id: 'todo', label: '未着手', color: '#64748b' },
-      { id: 'in_progress', label: '進行中', color: '#2563eb' },
+      { id: 'doing', label: '進行中', color: '#2563eb' },
       { id: 'review', label: '確認待ち', color: '#d97706' },
       { id: 'done', label: '完了', color: '#059669' }
     ];
@@ -834,7 +899,7 @@
     const PRIO = {
       urgent: { label: '緊急', rank: 1, color: '#ef4444' },
       high:   { label: '高',   rank: 2, color: '#f97316' },
-      medium: { label: '中',   rank: 3, color: '#3b82f6' },
+      mid:    { label: '中',   rank: 3, color: '#3b82f6' },
       low:    { label: '低',   rank: 4, color: '#94a3b8' }
     };
     const DEF_CATS = [
@@ -912,6 +977,8 @@
       collapsedLanes: new Set(),
       autoSaveFile: true,
       selectedId: null,
+      draftTicket: null,
+      editorMode: 'drawer', // 'drawer' | 'window'
       navHistory: [],
       collapsedTree: new Set(),
       multiProj: false,
@@ -958,11 +1025,15 @@
     function isRemind(t) { return Boolean(t && t.remindDate && t.status !== 'done' && t.remindDate <= todayStr()); }
 
     /* =========================================================================
-       堅牢なデータ正規化（旧v1〜v7データ完全互換） & 安全Getter
+       データ正規化（v1〜v8b完全互換） & 安全Getter
        ========================================================================= */
     function mapStatus(s) {
       if (STATUS_MAP[s]) return s;
-      return ({ '未着手': 'todo', '進行中': 'in_progress', '確認待ち': 'review', '保留': 'todo', '完了': 'done' })[s] || 'todo';
+      return ({ 'in_progress': 'doing', '未着手': 'todo', '進行中': 'doing', '確認待ち': 'review', '保留': 'todo', '完了': 'done' })[s] || 'todo';
+    }
+    function mapPriority(p) {
+      if (PRIO[p]) return p;
+      return ({ 'medium': 'mid', '緊急': 'urgent', '高': 'high', '中': 'mid', '低': 'low' })[p] || 'mid';
     }
 
     function normalizeData(raw) {
@@ -972,7 +1043,6 @@
       if (!src || typeof src !== 'object') throw new Error('JSONデータがオブジェクト形式ではありません');
       const rawTickets = Array.isArray(src.tickets) ? src.tickets : [];
 
-      // プロジェクト正規化（未分類 proj_unassigned を必ず保証）
       let projects = (Array.isArray(src.projects) && src.projects.length)
         ? src.projects.filter(p => p && typeof p === 'object').map((p, i) => ({
             id: (p.id === 'proj-other' || p.id === UNASSIGNED_PROJ_ID) ? UNASSIGNED_PROJ_ID : String(p.id || `proj_${i + 1}`),
@@ -983,7 +1053,6 @@
           }))
         : JSON.parse(JSON.stringify(DEF_PROJS));
 
-      // 重複ID除去
       const seenP = new Set();
       projects = projects.filter(p => { if (seenP.has(p.id)) return false; seenP.add(p.id); return true; });
       if (!seenP.has(UNASSIGNED_PROJ_ID)) {
@@ -993,7 +1062,6 @@
       projects.forEach((p, i) => { p.order = i; });
       const validPids = new Set(projects.map(p => p.id));
 
-      // カテゴリ正規化
       const rawCats = Array.isArray(src.categories) ? src.categories : (Array.isArray(src.masters?.categories) ? src.masters.categories : null);
       const categories = (rawCats && rawCats.length)
         ? rawCats.filter(c => c && typeof c === 'object').map((c, i) => ({
@@ -1006,7 +1074,7 @@
 
       let maxNum = 0;
       const tickets = rawTickets.filter(t => t && typeof t === 'object').map((t, i) => {
-        const id = String(t.id || `TK-${String(i + 1).padStart(3, '0')}`);
+        const id = String(t.id || `T-${String(i + 1).padStart(3, '0')}`);
         const m = id.match(/(\d+)$/);
         if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
         let pid = t.projectId ? String(t.projectId) : UNASSIGNED_PROJ_ID;
@@ -1016,7 +1084,7 @@
           id,
           projectId: pid,
           status: mapStatus(t.status),
-          priority: PRIO[t.priority] ? t.priority : 'medium',
+          priority: mapPriority(t.priority),
           title: String(t.title || ''),
           summary: String(t.summary != null ? t.summary : (t.description || '')),
           startDate: String(t.startDate || ''),
@@ -1066,23 +1134,24 @@
         requesters: ['経営企画 佐藤', '情報システム部 伊藤', '運用チーム 山本', '人事部 渡辺'],
         reportTos: ['本部長 鈴木', '部長 田中', '開発リーダー 高橋'],
         tickets: [
-          { id: 'TK-001', projectId: 'proj_a', status: 'in_progress', priority: 'high', title: '次期地図データ基盤 移行計画の全体策定', summary: 'クラウド移行スケジュールと予算試算をまとめ、関係部門へ合意形成を行う。', startDate: addDays(td, -2), dueDate: addDays(td, 6), remindDate: td, categoryId: 'cat-1', requester: '経営企画 佐藤', reportTo: '本部長 鈴木', parentId: null, relatedIds: ['TK-005'], order: 0, createdAt: now, updatedAt: now },
-          { id: 'TK-002', projectId: 'proj_a', status: 'done', priority: 'medium', title: '現行アップロード処理のボトルネック調査', summary: '夜間バッチの実行ログを計測し、遅延箇所を3点特定済み。', startDate: addDays(td, -4), dueDate: addDays(td, -1), remindDate: '', categoryId: 'cat-2', requester: '経営企画 佐藤', reportTo: '開発リーダー 高橋', parentId: 'TK-001', relatedIds: [], order: 1, createdAt: now, updatedAt: now },
-          { id: 'TK-003', projectId: 'proj_a', status: 'in_progress', priority: 'urgent', title: 'ベンダー3社の見積・技術比較シート作成', summary: 'コスト・保守性・移行リスクの3軸で比較表を作成し役員レビュー用資料へ反映。', startDate: td, dueDate: addDays(td, 1), remindDate: td, categoryId: 'cat-4', requester: '経営企画 佐藤', reportTo: '本部長 鈴木', parentId: 'TK-001', relatedIds: ['TK-004'], order: 2, createdAt: now, updatedAt: now },
-          { id: 'TK-004', projectId: 'proj_b', status: 'review', priority: 'high', title: 'VPC / Transit Gateway 接続仕様書レビュー', summary: 'ネットワーク構成案とセキュリティ要件の確認依頼。本日中に回答回収。', startDate: addDays(td, -3), dueDate: addDays(td, -1), remindDate: td, categoryId: 'cat-2', requester: '情報システム部 伊藤', reportTo: '開発リーダー 高橋', parentId: null, relatedIds: ['TK-003'], order: 3, createdAt: now, updatedAt: now },
-          { id: 'TK-005', projectId: 'proj_routine', status: 'todo', priority: 'medium', title: '月次マネジメント報告会 サマリー資料更新', summary: '今月の進捗KPIと要対応リスク3件を1スライドへ集約する。', startDate: addDays(td, 1), dueDate: addDays(td, 3), remindDate: addDays(td, 1), categoryId: 'cat-3', requester: '運用チーム 山本', reportTo: '部長 田中', parentId: null, relatedIds: ['TK-001'], order: 4, createdAt: now, updatedAt: now },
-          { id: 'TK-006', projectId: UNASSIGNED_PROJ_ID, status: 'todo', priority: 'low', title: '新メンバー向け環境構築手順書の改訂', summary: '開発ツールの最新バージョンに合わせて手順と画面キャプチャを更新する。', startDate: addDays(td, 4), dueDate: addDays(td, 10), remindDate: '', categoryId: 'cat-5', requester: '人事部 渡辺', reportTo: '部長 田中', parentId: null, relatedIds: [], order: 5, createdAt: now, updatedAt: now }
+          { id: 'T-001', projectId: 'proj_a', status: 'doing', priority: 'high', title: '次期地図データ基盤 移行計画の全体策定', summary: 'クラウド移行スケジュールと予算試算をまとめ、関係部門へ合意形成を行う。', startDate: addDays(td, -2), dueDate: addDays(td, 6), remindDate: td, categoryId: 'cat-1', requester: '経営企画 佐藤', reportTo: '本部長 鈴木', parentId: null, relatedIds: ['T-005'], order: 0, createdAt: now, updatedAt: now },
+          { id: 'T-002', projectId: 'proj_a', status: 'done', priority: 'mid', title: '現行アップロード処理のボトルネック調査', summary: '夜間バッチの実行ログを計測し、遅延箇所を3点特定済み。', startDate: addDays(td, -4), dueDate: addDays(td, -1), remindDate: '', categoryId: 'cat-2', requester: '経営企画 佐藤', reportTo: '開発リーダー 高橋', parentId: 'T-001', relatedIds: [], order: 1, createdAt: now, updatedAt: now },
+          { id: 'T-003', projectId: 'proj_a', status: 'doing', priority: 'urgent', title: 'ベンダー3社の見積・技術比較シート作成', summary: 'コスト・保守性・移行リスクの3軸で比較表を作成し役員レビュー用資料へ反映。', startDate: td, dueDate: addDays(td, 1), remindDate: td, categoryId: 'cat-4', requester: '経営企画 佐藤', reportTo: '本部長 鈴木', parentId: 'T-001', relatedIds: ['T-004'], order: 2, createdAt: now, updatedAt: now },
+          { id: 'T-004', projectId: 'proj_b', status: 'review', priority: 'high', title: 'VPC / Transit Gateway 接続仕様書レビュー', summary: 'ネットワーク構成案とセキュリティ要件の確認依頼。本日中に回答回収。', startDate: addDays(td, -3), dueDate: addDays(td, -1), remindDate: td, categoryId: 'cat-2', requester: '情報システム部 伊藤', reportTo: '開発リーダー 高橋', parentId: null, relatedIds: ['T-003'], order: 3, createdAt: now, updatedAt: now },
+          { id: 'T-005', projectId: 'proj_routine', status: 'todo', priority: 'mid', title: '月次マネジメント報告会 サマリー資料更新', summary: '今月の進捗KPIと要対応リスク3件を1スライドへ集約する。', startDate: addDays(td, 1), dueDate: addDays(td, 3), remindDate: addDays(td, 1), categoryId: 'cat-3', requester: '運用チーム 山本', reportTo: '部長 田中', parentId: null, relatedIds: ['T-001'], order: 4, createdAt: now, updatedAt: now },
+          { id: 'T-006', projectId: UNASSIGNED_PROJ_ID, status: 'todo', priority: 'low', title: '新メンバー向け環境構築手順書の改訂', summary: '開発ツールの最新バージョンに合わせて手順と画面キャプチャを更新する。', startDate: addDays(td, 4), dueDate: addDays(td, 10), remindDate: '', categoryId: 'cat-5', requester: '人事部 渡辺', reportTo: '部長 田中', parentId: null, relatedIds: [], order: 5, createdAt: now, updatedAt: now }
         ],
         timeBlocks: [
-          { id: 'blk-1', ticketId: 'TK-003', date: td, startMin: 570, endMin: 690, memo: '見積比較表の数値精査' },
-          { id: 'blk-2', ticketId: 'TK-004', date: td, startMin: 780, endMin: 840, memo: '情シスとの仕様確認MTG' },
-          { id: 'blk-3', ticketId: 'TK-001', date: td, startMin: 870, endMin: 960, memo: '全体スケジュール調整' },
-          { id: 'blk-4', ticketId: 'TK-005', date: td, startMin: 990, endMin: 1050, memo: 'KPI集計ドラフト' }
+          { id: 'blk-1', ticketId: 'T-003', date: td, startMin: 570, endMin: 690, memo: '見積比較表の数値精査' },
+          { id: 'blk-2', ticketId: 'T-004', date: td, startMin: 780, endMin: 840, memo: '情シスとの仕様確認MTG' },
+          { id: 'blk-3', ticketId: 'T-001', date: td, startMin: 870, endMin: 960, memo: '全体スケジュール調整' },
+          { id: 'blk-4', ticketId: 'T-005', date: td, startMin: 990, endMin: 1050, memo: 'KPI集計ドラフト' }
         ]
       });
     }
 
     const getTicket = id => state.data.tickets.find(t => t.id === id) || null;
+    const getActiveTicket = () => state.draftTicket || getTicket(state.selectedId);
     const getChildren = pid => state.data.tickets.filter(t => t.parentId === pid);
     function getProject(id) {
       const list = Array.isArray(state.data.projects) ? state.data.projects : [];
@@ -1192,21 +1261,21 @@
         dot.className = state.hasUnsynced ? 's-dot unsynced' : 's-dot pending';
         lbl.textContent = state.hasUnsynced ? `未同期: ${state.pendingFileName}` : `再接続待ち: ${state.pendingFileName}`;
         tm.textContent = '';
-        if (dr) { dr.style.color = state.hasUnsynced ? 'var(--wn)' : 'var(--ok)'; dr.textContent = state.hasUnsynced ? '● ブラウザ保存済(未同期)' : '✓ ブラウザ自動保存済'; }
+        if (dr && !state.draftTicket) { dr.style.color = state.hasUnsynced ? 'var(--wn)' : 'var(--ok)'; dr.textContent = state.hasUnsynced ? '● ブラウザ保存済(未同期)' : '✓ ブラウザ自動保存済'; }
         mr.disabled = false; mrt.textContent = `再接続 (${state.pendingFileName})`;
         hint.textContent = `再接続待ち: ${state.pendingFileName}`;
       } else if (state.isBound && state.fileHandle) {
         dot.className = state.isWriting ? 's-dot saving' : 's-dot';
         lbl.textContent = `常時保存: ${state.fileName}`;
         tm.textContent = state.isWriting ? '保存中...' : `(${tStr})`;
-        if (dr) { dr.style.color = state.isWriting ? 'var(--ac)' : 'var(--ok)'; dr.textContent = state.isWriting ? '⟳ JSON保存中...' : `✓ 常時保存済 (${tStr})`; }
+        if (dr && !state.draftTicket) { dr.style.color = state.isWriting ? 'var(--ac)' : 'var(--ok)'; dr.textContent = state.isWriting ? '⟳ JSON保存中...' : `✓ 常時保存済 (${tStr})`; }
         mr.disabled = true; mrt.textContent = '前回ファイルに再接続';
         hint.textContent = `常時保存: ${state.fileName} (${tStr})`;
       } else {
         dot.className = 's-dot';
         lbl.textContent = 'ブラウザ自動保存中 (JSON未指定)';
         tm.textContent = `(${tStr})`;
-        if (dr) { dr.style.color = 'var(--ok)'; dr.textContent = `✓ ブラウザ自動保存済 (${tStr})`; }
+        if (dr && !state.draftTicket) { dr.style.color = 'var(--ok)'; dr.textContent = `✓ ブラウザ自動保存済 (${tStr})`; }
         mr.disabled = true; mrt.textContent = '前回ファイルに再接続';
         hint.textContent = `ブラウザ自動保存中 (${tStr})`;
       }
@@ -1287,9 +1356,10 @@
         state.fileHandle = handle; state.pendingHandle = null; state.pendingFileName = '';
         state.fileName = fileName; state.isBound = Boolean(handle); state.hasUnsynced = false;
         state.lastSavedAt = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
-        state.selectedId = null; state.navHistory = [];
+        state.selectedId = null; state.draftTicket = null; state.navHistory = [];
         document.getElementById('reconBar').classList.add('hidden');
-        document.getElementById('detailDrawer').classList.add('hidden');
+        document.getElementById('drawer').classList.add('hidden');
+        document.getElementById('drawerOverlay').classList.add('hidden');
         if (handle) idbSaveHandle(handle, fileName);
         saveMirror(); updateFileUI(); renderAll();
         showToast({ title: `「${fileName}」を読み込みました (${state.data.tickets.length}件)`, type: 'success' });
@@ -1365,24 +1435,55 @@
     }
 
     /* =========================================================================
-       チケットCRUD・親子・関連リンク
+       チケットCRUD・ドラフト方式・親子・関連リンク
        ========================================================================= */
-    function createTicket(ov = {}) {
-      pushUndo();
+    function startDraftTicket(ov = {}) {
       const now = new Date().toISOString();
-      const id = `TK-${String(state.data.nextId++).padStart(3, '0')}`;
       const minOrd = state.data.tickets.reduce((m, t) => Math.min(m, t.order || 0), 0);
       const autoPid = state.filters.projectIds.length === 1 ? state.filters.projectIds[0] : UNASSIGNED_PROJ_ID;
-      const t = {
-        id, projectId: autoPid, status: 'todo', priority: 'medium', title: '', summary: '',
+      state.selectedId = null;
+      state.draftTicket = {
+        id: '__DRAFT__', projectId: autoPid, status: 'todo', priority: 'mid', title: '', summary: '',
         startDate: '', dueDate: '', remindDate: '', categoryId: state.data.categories[0]?.id || '',
         requester: '', reportTo: '', parentId: null, relatedIds: [], order: minOrd - 1,
         createdAt: now, updatedAt: now, ...ov
       };
-      state.data.tickets.unshift(t);
-      markDirty(); openDetail(t.id, true); renderAll();
+      document.getElementById('drawer').classList.remove('hidden');
+      setEditorMode('window');
+      fillDrawer(state.draftTicket);
+      syncSelectedHighlight();
       setTimeout(() => { const el = document.getElementById('edTitle'); if (el) el.focus(); }, 30);
-      return t;
+      return state.draftTicket;
+    }
+
+    function commitDraftTicket(explicit = false) {
+      const d = state.draftTicket;
+      if (!d) return null;
+      const hasContent = Boolean((d.title || '').trim() || (d.summary || '').trim());
+      if (explicit && !(d.title || '').trim()) {
+        showToast({ title: 'タイトルを入力してください', type: 'warn', duration: 2200 });
+        const el = document.getElementById('edTitle'); if (el) el.focus();
+        return null;
+      }
+      if (!hasContent && !explicit) return null;
+      pushUndo();
+      const now = new Date().toISOString();
+      const newId = `T-${String(state.data.nextId++).padStart(3, '0')}`;
+      const committed = { ...d, id: newId, createdAt: now, updatedAt: now };
+      state.data.tickets.unshift(committed);
+      if (committed.requester && !state.data.requesters.includes(committed.requester)) state.data.requesters.push(committed.requester);
+      if (committed.reportTo && !state.data.reportTos.includes(committed.reportTo)) state.data.reportTos.push(committed.reportTo);
+      state.draftTicket = null;
+      state.selectedId = newId;
+      markDirty();
+      fillDrawer(committed);
+      renderAll();
+      if (explicit) showToast({ title: `チケット ${newId} を作成しました`, type: 'success', duration: 2000 });
+      return committed;
+    }
+
+    function createTicket(ov = {}) {
+      return startDraftTicket(ov);
     }
 
     function deleteTicket(id) {
@@ -1494,35 +1595,92 @@
     }
 
     /* =========================================================================
-       右詳細ドロワー
+       右詳細ドロワー & フローティングウインドウ
        ========================================================================= */
+    function setEditorMode(mode) {
+      state.editorMode = mode === 'window' ? 'window' : 'drawer';
+      const dr = document.getElementById('drawer');
+      const ov = document.getElementById('drawerOverlay');
+      const isOpen = !dr.classList.contains('hidden');
+      const isWin = state.editorMode === 'window';
+      dr.classList.toggle('window-mode', isWin);
+      dr.classList.remove('window-moved');
+      dr.style.left = ''; dr.style.top = '';
+      ov.classList.toggle('hidden', !(isOpen && isWin));
+      const btn = document.getElementById('btnToggleWin');
+      btn.textContent = isWin ? '◧ 右パネルに戻す' : '🗖 ウインドウ化';
+      btn.title = isWin ? '右パネルに戻す（ドック化）' : 'ウインドウ化（画面中央で表示）';
+    }
+
     function openDetail(id, pushHist = true) {
       const t = getTicket(id); if (!t) return;
+      if (state.draftTicket) {
+        const hasC = Boolean((state.draftTicket.title || '').trim() || (state.draftTicket.summary || '').trim());
+        if (hasC) commitDraftTicket(false);
+        else state.draftTicket = null;
+      }
       if (textRenderTimer) { clearTimeout(textRenderTimer); textRenderTimer = null; }
       if (pushHist && state.selectedId && state.selectedId !== id) {
         state.navHistory.push(state.selectedId);
         if (state.navHistory.length > 25) state.navHistory.shift();
       }
       state.selectedId = id;
-      document.getElementById('detailDrawer').classList.remove('hidden');
+      document.getElementById('drawer').classList.remove('hidden');
+      setEditorMode('drawer');
       fillDrawer(t);
       syncSelectedHighlight();
     }
+
     function closeDrawer() {
-      if (!state.selectedId) return;
-      if (textRenderTimer) { clearTimeout(textRenderTimer); textRenderTimer = null; renderMainView(); }
+      if (!state.selectedId && !state.draftTicket) return;
+      if (textRenderTimer) { clearTimeout(textRenderTimer); textRenderTimer = null; }
+      if (state.draftTicket) {
+        const d = state.draftTicket;
+        const hasC = Boolean((d.title || '').trim() || (d.summary || '').trim());
+        if (hasC) {
+          commitDraftTicket(false);
+        } else {
+          state.draftTicket = null;
+          showToast({ title: '未入力のため新規作成をキャンセルしました', type: 'info', duration: 1800 });
+        }
+      }
       state.selectedId = null;
-      document.getElementById('detailDrawer').classList.add('hidden');
+      document.getElementById('drawer').classList.add('hidden');
+      document.getElementById('drawerOverlay').classList.add('hidden');
+      renderMainView();
       syncSelectedHighlight();
     }
+
     function syncSelectedHighlight() {
       document.querySelectorAll('[data-tk-open="1"]').forEach(el => el.classList.toggle('selected', el.dataset.tkId === state.selectedId));
       document.querySelectorAll('.sch-row').forEach(r => r.classList.toggle('selected', r.dataset.rowTk === state.selectedId));
     }
+
     function fillDrawer(t) {
-      document.getElementById('btnBack').classList.toggle('hidden', !state.navHistory.length);
-      document.getElementById('edIdBadge').textContent = t.id;
-      document.getElementById('edUpdTxt').textContent = t.updatedAt ? '更新 ' + new Date(t.updatedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      const isDraft = Boolean(state.draftTicket && t === state.draftTicket);
+      document.getElementById('btnBack').classList.toggle('hidden', isDraft || !state.navHistory.length);
+      const idBadge = document.getElementById('edIdBadge');
+      if (isDraft) {
+        idBadge.className = 'draft-badge';
+        idBadge.removeAttribute('style');
+        idBadge.textContent = 'NEW (未保存ドラフト)';
+        document.getElementById('edUpdTxt').textContent = '入力すると自動作成されます';
+      } else {
+        idBadge.className = 'tk-id';
+        idBadge.style.cssText = 'font-size:12px;background:#e2e8f0;color:#1e293b;padding:2px 7px;border-radius:4px;';
+        idBadge.textContent = t.id;
+        document.getElementById('edUpdTxt').textContent = t.updatedAt ? '更新 ' + new Date(t.updatedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      }
+      document.getElementById('btnCommitDraft').classList.toggle('hidden', !isDraft);
+      document.getElementById('btnDup').classList.toggle('hidden', isDraft);
+      document.getElementById('btnDel').classList.toggle('hidden', isDraft);
+      if (isDraft) {
+        const ind = document.getElementById('drSaveInd');
+        ind.style.color = 'var(--wn)';
+        ind.textContent = '● 未保存ドラフト（未入力なら破棄）';
+      } else {
+        updateFileUI();
+      }
       document.getElementById('edTitle').value = t.title || '';
       document.getElementById('edProj').value = getProject(t.projectId).id;
       document.getElementById('edStatus').value = t.status;
@@ -1536,27 +1694,31 @@
       document.getElementById('edSum').value = t.summary || '';
       renderDrawerRels();
     }
+
     function relChipHtml(tk, canRm) {
       const pc = PRIO[tk.priority]?.color || '#3b82f6';
       return `<div class="rel-chip"><button type="button" class="rel-jmp" data-jmp="${esc(tk.id)}"><span style="width:7px;height:7px;border-radius:50%;background:${pc};flex-shrink:0;"></span><span class="tk-id" style="color:var(--ac);">${esc(tk.id)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;" class="${tk.status === 'done' ? 'done-tx' : ''}">${esc(tk.title || '(無題)')}</span><span class="st-pill st-${tk.status}">${STATUS_MAP[tk.status]?.label || ''}</span></button>${canRm ? `<button type="button" class="rel-rm" data-rm="${esc(tk.id)}" title="解除">✕</button>` : ''}</div>`;
     }
+
     function renderDrawerRels() {
-      const t = getTicket(state.selectedId); if (!t) return;
+      const t = getActiveTicket(); if (!t) return;
+      const isDraft = Boolean(state.draftTicket);
       const pEl = document.getElementById('relParent');
       const pt = t.parentId ? getTicket(t.parentId) : null;
       pEl.innerHTML = pt ? relChipHtml(pt, true) : `<div style="font-size:11px;color:var(--tx3);">親チケットなし</div>`;
-      pEl.querySelectorAll('.rel-rm').forEach(b => b.onclick = () => setParent(t.id, null));
+      pEl.querySelectorAll('.rel-rm').forEach(b => b.onclick = () => { if (isDraft) { t.parentId = null; renderDrawerRels(); } else setParent(t.id, null); });
 
-      const kids = getChildren(t.id), dk = kids.filter(k => k.status === 'done').length;
+      const kids = isDraft ? [] : getChildren(t.id), dk = kids.filter(k => k.status === 'done').length;
       document.getElementById('relChProg').textContent = kids.length ? `(${dk}/${kids.length})` : '';
-      document.getElementById('relChildren').innerHTML = kids.length ? kids.map(k => relChipHtml(k, false)).join('') : `<div style="font-size:11px;color:var(--tx3);">子チケットなし</div>`;
+      document.getElementById('relChildren').innerHTML = kids.length ? kids.map(k => relChipHtml(k, false)).join('') : `<div style="font-size:11px;color:var(--tx3);">${isDraft ? 'チケット作成後に子チケットを追加できます' : '子チケットなし'}</div>`;
+      document.getElementById('btnAddCh').disabled = isDraft;
 
       const rels = (t.relatedIds || []).map(getTicket).filter(Boolean);
       const rEl = document.getElementById('relRelated');
       rEl.innerHTML = rels.length ? rels.map(r => relChipHtml(r, true)).join('') : `<div style="font-size:11px;color:var(--tx3);">関連チケットなし</div>`;
-      rEl.querySelectorAll('.rel-rm').forEach(b => b.onclick = () => toggleRelated(t.id, b.dataset.rm));
+      rEl.querySelectorAll('.rel-rm').forEach(b => b.onclick = () => { if (isDraft) { t.relatedIds = (t.relatedIds || []).filter(x => x !== b.dataset.rm); renderDrawerRels(); } else toggleRelated(t.id, b.dataset.rm); });
 
-      document.querySelectorAll('#detailDrawer .rel-jmp').forEach(b => b.onclick = () => openDetail(b.dataset.jmp, true));
+      document.querySelectorAll('#drawer .rel-jmp').forEach(b => b.onclick = () => openDetail(b.dataset.jmp, true));
     }
 
     /* =========================================================================
@@ -1724,12 +1886,12 @@
       const cols = [
         { k: 'id', l: 'ID' }, { k: 'project', l: 'プロジェクト' }, { k: 'priority', l: '優先度' }, { k: 'status', l: 'ステータス' },
         { k: 'title', l: 'タイトル' }, { k: 'category', l: 'カテゴリ' }, { k: 'dueDate', l: '期日' }, { k: 'remindDate', l: 'リマインド' },
-        { k: 'requester', l: '依頼元' }, { k: 'reportTo', l: '報告先' }, { k: 'rel', l: '子/関連', ns: true }
+        { k: 'reportTo', l: '報告先' }, { k: 'requester', l: '依頼元' }, { k: 'rel', l: '子/関連', ns: true }
       ];
       ws.innerHTML = `<div id="gDrop" class="g-dropbar hidden">${STATUSES.map(s => `<div class="g-dz" data-ds="${s.id}">ドロップ → ${s.label}</div>`).join('')}</div><div class="g-wrap"><table class="g-tbl"><thead><tr>${cols.map(c => `<th ${c.ns ? '' : `data-scol="${c.k}"`}>${c.l}${!c.ns && key === c.k ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>${sorted.length ? sorted.map(t => {
-        const pj = getProject(t.projectId), pr = PRIO[t.priority] || PRIO.medium, ct = getCategory(t.categoryId), ds = dueState(t), rm = isRemind(t);
+        const pj = getProject(t.projectId), pr = PRIO[t.priority] || PRIO.mid, ct = getCategory(t.categoryId), ds = dueState(t), rm = isRemind(t);
         const ks = getChildren(t.id), dk = ks.filter(k => k.status === 'done').length, rc = (t.relatedIds || []).length;
-        return `<tr class="g-row ${state.selectedId === t.id ? 'selected' : ''} ${rm ? 'reminding' : ''}" data-tk-open="1" data-tk-id="${esc(t.id)}" draggable="true"><td><span class="tk-id">${esc(t.id)}</span></td><td><span class="p-tag" style="background:${pj.color};margin-right:4px;">${esc(pj.code)}</span><span style="font-size:11px;color:var(--tx2);">${esc(pj.name)}</span></td><td><span style="display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:11px;color:${pr.color};"><span style="width:7px;height:7px;border-radius:50%;background:${pr.color};"></span>${pr.label}</span></td><td><span class="st-pill st-${t.status}">${STATUS_MAP[t.status]?.label}</span></td><td class="g-ttl ${t.status === 'done' ? 'done-tx' : ''}">${esc(t.title || '(無題)')}</td><td><span class="cat-pill" style="background:${ct.color}1a;color:${ct.color};"><span class="cat-dot" style="background:${ct.color};"></span>${esc(ct.name)}</span></td><td><span class="due-pill ${ds}">${t.dueDate || '-'}</span></td><td>${t.remindDate ? `${rm ? '🔔 ' : ''}<span style="font-family:var(--mono);font-size:11px;">${t.remindDate}</span>` : '-'}</td><td>${esc(t.requester || '-')}</td><td>${esc(t.reportTo || '-')}</td><td style="font-family:var(--mono);font-size:11px;color:var(--tx2);">${ks.length ? `↳${dk}/${ks.length}` : ''}${ks.length && rc ? ' ' : ''}${rc ? `🔗${rc}` : (!ks.length ? '-' : '')}</td></tr>`;
+        return `<tr class="g-row ${state.selectedId === t.id ? 'selected' : ''} ${rm ? 'reminding' : ''}" data-tk-open="1" data-tk-id="${esc(t.id)}" draggable="true"><td><span class="tk-id">${esc(t.id)}</span></td><td><span class="p-tag" style="background:${pj.color};margin-right:4px;">${esc(pj.code)}</span><span style="font-size:11px;color:var(--tx2);">${esc(pj.name)}</span></td><td><span style="display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:11px;color:${pr.color};"><span style="width:7px;height:7px;border-radius:50%;background:${pr.color};"></span>${pr.label}</span></td><td><span class="st-pill st-${t.status}">${STATUS_MAP[t.status]?.label}</span></td><td class="g-ttl ${t.status === 'done' ? 'done-tx' : ''}">${esc(t.title || '(無題)')}</td><td><span class="cat-pill" style="background:${ct.color}1a;color:${ct.color};"><span class="cat-dot" style="background:${ct.color};"></span>${esc(ct.name)}</span></td><td><span class="due-pill ${ds}">${t.dueDate || '-'}</span></td><td>${t.remindDate ? `${rm ? '🔔 ' : ''}<span style="font-family:var(--mono);font-size:11px;">${t.remindDate}</span>` : '-'}</td><td>${esc(t.reportTo || '-')}</td><td>${esc(t.requester || '-')}</td><td style="font-family:var(--mono);font-size:11px;color:var(--tx2);">${ks.length ? `↳${dk}/${ks.length}` : ''}${ks.length && rc ? ' ' : ''}${rc ? `🔗${rc}` : (!ks.length ? '-' : '')}</td></tr>`;
       }).join('') : `<tr><td colspan="11" style="text-align:center;padding:30px;color:var(--tx3);">条件に一致するチケットがありません</td></tr>`}</tbody></table></div>`;
 
       ws.querySelectorAll('[data-scol]').forEach(th => th.onclick = () => {
@@ -2022,7 +2184,8 @@
       renderPicker(); setTimeout(() => inp.focus(), 30);
     }
     function renderPicker() {
-      const cur = getTicket(state.selectedId); if (!cur) return;
+      const cur = getActiveTicket(); if (!cur) return;
+      const isDraft = Boolean(state.draftTicket);
       const q = document.getElementById('pkSearch').value.trim().toLowerCase(), box = document.getElementById('pkList');
       const items = state.data.tickets.filter(t => t.id !== cur.id && (!q || `${t.id} ${t.title}`.toLowerCase().includes(q)));
       box.innerHTML = items.length ? items.map(t => {
@@ -2030,6 +2193,16 @@
         return `<button type="button" class="rel-chip" data-pk="${esc(t.id)}" style="width:100%;text-align:left;${lnk ? 'border-color:var(--ac);background:var(--ac-bg);' : ''}"><span style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;"><span class="tk-id">${esc(t.id)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.title || '(無題)')}</span></span><span style="font-size:11px;font-weight:700;color:${lnk ? 'var(--ac)' : 'var(--tx3)'};">${lnk ? '✓ 設定中' : '選択'}</span></button>`;
       }).join('') : `<div style="padding:20px;text-align:center;color:var(--tx3);">候補がありません</div>`;
       box.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => {
+        if (isDraft) {
+          if (state.pickerMode === 'parent') { cur.parentId = cur.parentId === b.dataset.pk ? null : b.dataset.pk; document.getElementById('mPicker').classList.add('hidden'); }
+          else {
+            cur.relatedIds = Array.isArray(cur.relatedIds) ? cur.relatedIds : [];
+            cur.relatedIds = cur.relatedIds.includes(b.dataset.pk) ? cur.relatedIds.filter(x => x !== b.dataset.pk) : [...cur.relatedIds, b.dataset.pk];
+            renderPicker();
+          }
+          renderDrawerRels();
+          return;
+        }
         if (state.pickerMode === 'parent') { setParent(cur.id, cur.parentId === b.dataset.pk ? null : b.dataset.pk); document.getElementById('mPicker').classList.add('hidden'); }
         else { toggleRelated(cur.id, b.dataset.pk); renderPicker(); }
       });
@@ -2107,7 +2280,7 @@
 
     function renderLogList() {
       const q = document.getElementById('logSearch').value.trim().toLowerCase();
-      const list = APP_CHANGELOG.filter(e => !q || `${e.version} ${e.date} ${e.items.join(' ')}`.toLowerCase().includes(q));
+      const list = APP_HISTORY.filter(e => !q || `${e.version} ${e.date} ${e.items.join(' ')}`.toLowerCase().includes(q));
       document.getElementById('logList').innerHTML = list.length ? list.map(e => `<div class="cl-it"><div class="cl-hd"><span class="cl-v">${esc(e.version)}${e.version === APP_VERSION ? ' (現在)' : ''}</span><span class="cl-d">${esc(e.date)}</span></div><ul class="cl-ul">${e.items.map(it => `<li>${esc(it)}</li>`).join('')}</ul></div>`).join('') : `<div style="padding:20px;text-align:center;color:var(--tx3);">一致する履歴がありません</div>`;
     }
     function openLogModal() { document.getElementById('logSearch').value = ''; renderLogList(); document.getElementById('mLog').classList.remove('hidden'); }
@@ -2120,8 +2293,8 @@
       lsSet(LS_VER, APP_VERSION);
       if (prev && prev !== APP_VERSION) {
         showToast({
-          title: `TaskDeck ${APP_VERSION} に更新されました (${APP_RELEASE_DATE})`,
-          desc: APP_CHANGELOG[0]?.items?.[0] || '',
+          title: `TaskDeck ${APP_VERSION} に更新されました (${APP_DATE})`,
+          desc: APP_HISTORY[0]?.items?.[0] || '',
           type: 'success', duration: 6500,
           actions: [{ label: '更新履歴を見る', onClick: openLogModal }]
         });
@@ -2169,12 +2342,13 @@
       const projs = [...state.data.projects].sort((a, b) => (a.order || 0) - (b.order || 0));
       const edP = document.getElementById('edProj');
       edP.innerHTML = projs.map(p => `<option value="${esc(p.id)}">[${esc(p.code)}] ${esc(p.name)}</option>`).join('');
-      if (state.selectedId) { const c = getTicket(state.selectedId); if (c) edP.value = getProject(c.projectId).id; }
+      const act = getActiveTicket();
+      if (act) edP.value = getProject(act.projectId).id;
 
       const catOpts = state.data.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
       const fC = document.getElementById('fCat'); fC.innerHTML = `<option value="">全カテゴリ</option>${catOpts}`; fC.value = state.filters.category;
       const eC = document.getElementById('edCat'); eC.innerHTML = catOpts;
-      if (state.selectedId) { const c = getTicket(state.selectedId); if (c) eC.value = c.categoryId || ''; }
+      if (act) eC.value = act.categoryId || '';
 
       const reqs = [...new Set([...state.data.requesters, ...state.data.tickets.map(t => t.requester)].filter(Boolean))].sort();
       const reps = [...new Set([...state.data.reportTos, ...state.data.tickets.map(t => t.reportTo)].filter(Boolean))].sort();
@@ -2213,61 +2387,128 @@
         renderSelects(); renderProjBar(); updateChrome(); updateUndoBtns(); renderMainView();
       } catch (err) {
         console.error('[TaskDeck renderAll]', err);
-        showToast({ title: '画面更新エラー', desc: err.message || String(err), type: 'error', duration: 6000 });
+        showToast({ title: '更新エラー', desc: err.message || String(err), type: 'error', duration: 6000 });
       }
     }
 
-    function switchView(v) { state.view = v; savePrefs(); updateChrome(); renderMainView(); }
-    const closeMenus = () => document.querySelectorAll('.m-item.open').forEach(m => m.classList.remove('open'));
+    function switchView(v) {
+      if (!['board', 'tree', 'grid', 'schedule'].includes(v)) return;
+      state.view = v; savePrefs(); updateChrome(); renderMainView();
+    }
+    function closeMenus() { document.querySelectorAll('.m-item.open').forEach(el => el.classList.remove('open')); }
 
     function runCmd(cmd) {
       closeMenus();
       switch (cmd) {
-        case 'file-new': showConfirm('新規作成', '全チケットをクリアして空にしますか？', () => { pushUndo(); state.data.tickets = []; state.data.timeBlocks = []; state.data.nextId = 1; closeDrawer(); markDirty(); renderAll(); }); break;
+        case 'file-new':
+          showConfirm('新規作成', '現在のデータを空にして新しく始めますか？', () => {
+            pushUndo();
+            state.data = normalizeData({ version: 8, nextId: 1, projects: JSON.parse(JSON.stringify(DEF_PROJS)), categories: JSON.parse(JSON.stringify(DEF_CATS)), tickets: [], timeBlocks: [] });
+            state.selectedId = null; state.draftTicket = null; state.navHistory = [];
+            document.getElementById('drawer').classList.add('hidden');
+            document.getElementById('drawerOverlay').classList.add('hidden');
+            markDirty(); renderAll();
+          });
+          break;
         case 'file-open': openLocalFile(); break;
         case 'file-reconnect': reconnectPending(); break;
         case 'file-save': saveToFile(false); break;
         case 'file-save-as': saveToFile(true); break;
         case 'file-csv': exportCsv(); break;
-        case 'file-autosave': state.autoSaveFile = !state.autoSaveFile; savePrefs(); updateChrome(); showToast({ title: `自動保存を${state.autoSaveFile ? 'ON' : 'OFF'}にしました`, duration: 1600 }); break;
-        case 'file-sample': showConfirm('サンプル読込', '現在のデータをサンプルデータで置き換えますか？', () => { pushUndo(); state.data = createSampleData(); closeDrawer(); markDirty(); renderAll(); showToast({ title: 'サンプルデータを読み込みました', type: 'success' }); }); break;
+        case 'file-autosave': state.autoSaveFile = !state.autoSaveFile; savePrefs(); updateChrome(); showToast({ title: `ローカルJSON自動保存: ${state.autoSaveFile ? 'ON' : 'OFF'}`, duration: 1800 }); break;
+        case 'file-sample':
+          showConfirm('サンプル読込', '現在のデータをサンプルデータで置き換えますか？', () => {
+            pushUndo(); state.data = createSampleData(); state.selectedId = null; state.draftTicket = null;
+            document.getElementById('drawer').classList.add('hidden');
+            document.getElementById('drawerOverlay').classList.add('hidden');
+            markDirty(); renderAll();
+          });
+          break;
         case 'edit-new': createTicket(); break;
         case 'edit-undo': doUndo(); break;
         case 'edit-redo': doRedo(); break;
         case 'edit-search': document.getElementById('searchInp').focus(); break;
-        case 'edit-reset': state.filters = { projectIds: [], search: '', priority: '', category: '', requester: '', reportTo: '', statusOnly: '', overdueOnly: false, remindOnly: false }; document.getElementById('searchInp').value = ''; document.getElementById('fPrio').value = ''; renderAll(); break;
+        case 'edit-reset':
+          state.filters = { projectIds: [], search: '', priority: '', category: '', requester: '', reportTo: '', statusOnly: '', overdueOnly: false, remindOnly: false };
+          document.getElementById('searchInp').value = '';
+          document.getElementById('fPrio').value = '';
+          renderAll();
+          break;
         case 'v-board': switchView('board'); break;
         case 'v-tree': switchView('tree'); break;
         case 'v-grid': switchView('grid'); break;
         case 'v-schedule': switchView('schedule'); break;
-        case 'v-swim': state.swimlane = !state.swimlane; savePrefs(); updateChrome(); if (state.view === 'board') renderMainView(); break;
+        case 'v-swim': state.swimlane = !state.swimlane; savePrefs(); updateChrome(); renderMainView(); break;
         case 'v-den': state.density = state.density === 'compact' ? 'normal' : 'compact'; savePrefs(); updateChrome(); break;
         case 'v-done': state.showDone = !state.showDone; savePrefs(); updateChrome(); renderMainView(); break;
         case 't-proj': renderProjModal(); document.getElementById('mProjects').classList.remove('hidden'); break;
         case 't-mast': renderMastModal(); document.getElementById('mMasters').classList.remove('hidden'); break;
-        case 't-stat': openStatsModal(); break;
         case 't-rem': openRemModal(); break;
+        case 't-over': state.filters.overdueOnly = !state.filters.overdueOnly; renderAll(); break;
+        case 't-stat': openStatsModal(); break;
         case 'h-log': openLogModal(); break;
         case 'h-upd': checkUpdate(true); break;
         case 'h-url': document.getElementById('updUrlInp').value = lsGet(LS_UPDURL, ''); document.getElementById('mUpdUrl').classList.remove('hidden'); break;
         case 'h-guide': document.getElementById('mGuide').classList.remove('hidden'); break;
-        case 'h-about': document.getElementById('abVer').textContent = APP_VERSION; document.getElementById('abDate').textContent = `リリース日: ${APP_RELEASE_DATE}`; document.getElementById('mAbout').classList.remove('hidden'); break;
+        case 'h-about': document.getElementById('abVer').textContent = APP_VERSION; document.getElementById('abDate').textContent = `リリース日: ${APP_DATE}`; document.getElementById('mAbout').classList.remove('hidden'); break;
       }
     }
 
+    function initWindowDrag() {
+      const hd = document.getElementById('drHead');
+      const dr = document.getElementById('drawer');
+      hd.addEventListener('pointerdown', e => {
+        if (state.editorMode !== 'window' || e.target.closest('button')) return;
+        e.preventDefault();
+        const rc = dr.getBoundingClientRect();
+        const sx = e.clientX, sy = e.clientY, ox = rc.left, oy = rc.top;
+        let moved = false;
+        const mv = ev => {
+          const dx = ev.clientX - sx, dy = ev.clientY - sy;
+          if (!moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+          if (!moved) {
+            moved = true; state.isDragging = true;
+            dr.classList.add('window-moved');
+            document.body.classList.add('no-select');
+          }
+          const nx = Math.max(8, Math.min(window.innerWidth - rc.width - 8, ox + dx));
+          const ny = Math.max(34, Math.min(window.innerHeight - 60, oy + dy));
+          dr.style.left = nx + 'px';
+          dr.style.top = ny + 'px';
+        };
+        const up = () => {
+          window.removeEventListener('pointermove', mv);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+          document.body.classList.remove('no-select');
+          state.isDragging = false;
+          if (moved) state.lastDragEndedAt = Date.now();
+        };
+        window.addEventListener('pointermove', mv);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+      });
+    }
+
     function initEvents() {
-      // 統合クリックハンドラ（チケット開封 / 左画面余白クリックでドロワー閉鎖）
+      initWindowDrag();
+
       document.addEventListener('click', e => {
         if (!e.target.closest('.menubar')) closeMenus();
+        if (e.target.id === 'drawerOverlay') {
+          if (state.isDragging || (Date.now() - state.lastDragEndedAt < 200)) return;
+          closeDrawer();
+          return;
+        }
         const tk = e.target.closest('[data-tk-open="1"]');
         if (tk && !e.target.closest('.sch-res')) {
           const id = tk.dataset.tkId;
           if (id) { if (state.selectedId === id) closeDrawer(); else openDetail(id, true); }
           return;
         }
-        if (!state.selectedId) return;
+        if (!state.selectedId && !state.draftTicket) return;
         if (state.isDragging || (Date.now() - state.lastDragEndedAt < 200)) return;
-        if (e.target.closest('#detailDrawer, .m-bg, .menubar, .sch-blk, .sch-res, .sum-chip, #reconBar, #toastBox, button, input, select, textarea, a, label')) return;
+        if (e.target.closest('#drawer, .m-bg, .menubar, .sch-blk, .sch-res, .sum-chip, #reconBar, #toastBox, button, input, select, textarea, a, label')) return;
         closeDrawer();
       });
 
@@ -2309,6 +2550,8 @@
         ni.value = ''; ci.value = ''; markDirty(); renderProjModal(); renderAll();
       };
 
+      document.getElementById('btnToggleWin').onclick = () => setEditorMode(state.editorMode === 'window' ? 'drawer' : 'window');
+      document.getElementById('btnCommitDraft').onclick = () => commitDraftTicket(true);
       document.getElementById('btnDrClose1').onclick = closeDrawer;
       document.getElementById('btnDrClose2').onclick = closeDrawer;
       document.getElementById('btnBack').onclick = () => { const p = state.navHistory.pop(); if (p && getTicket(p)) openDetail(p, false); };
@@ -2320,7 +2563,15 @@
 
       const bindEd = (elId, field, ev, isTxt = false) => {
         document.getElementById(elId).addEventListener(ev, e => {
-          const t = getTicket(state.selectedId); if (!t) return;
+          const t = getActiveTicket(); if (!t) return;
+          if (state.draftTicket) {
+            t[field] = e.target.value;
+            t.updatedAt = new Date().toISOString();
+            if ((field === 'title' || field === 'summary') && e.target.value.trim().length > 0) {
+              commitDraftTicket(false);
+            }
+            return;
+          }
           if (isTxt) {
             if (!textUndoTimer) pushUndo();
             clearTimeout(textUndoTimer); textUndoTimer = setTimeout(() => { textUndoTimer = null; }, 1200);
@@ -2393,11 +2644,12 @@
         if (e.key === 'Escape') {
           closeMenus(); let closed = false;
           document.querySelectorAll('.m-bg:not(.hidden)').forEach(m => { m.classList.add('hidden'); closed = true; });
-          if (!closed && state.selectedId) closeDrawer();
+          if (!closed && (state.selectedId || state.draftTicket)) closeDrawer();
           return;
         }
         if (typ || mod || e.altKey) return;
         if (k === 'n') { e.preventDefault(); createTicket(); }
+        else if (k === '/') { e.preventDefault(); document.getElementById('searchInp').focus(); }
         else if (k === '1') switchView('board');
         else if (k === '2') switchView('tree');
         else if (k === '3') switchView('grid');
@@ -2412,7 +2664,7 @@
     }
 
     /* =========================================================================
-       透明なエラーハンドリング & 安全起動
+       エラーハンドリング & 安全起動
        ========================================================================= */
     window.addEventListener('error', ev => {
       const msg = ev?.error?.message || ev?.message || '不明なエラー';
