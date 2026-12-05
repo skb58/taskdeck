@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v10.14 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
+  <title>TaskDeck v11 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
   <style>
     :root {
       --bg:#f8fafc; --sf:#ffffff; --sub:#f1f5f9; --bd:#e2e8f0; --bd2:#cbd5e1;
@@ -405,14 +405,14 @@
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.14)・最新版へ更新</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v11)・最新版へ更新</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v10.14</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v11</div>
   </nav>
 
   <!-- ツールバー -->
@@ -452,7 +452,7 @@
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.14</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v11</button>
     </div>
   </header>
 
@@ -729,12 +729,12 @@
 </div></div>
 
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.14)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v11)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd">
     <div class="upd-bar">
       <div class="upd-row">
         <div class="tb-g">
-          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v10.14</code></span>
+          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v11</code></span>
           <span id="updStatusPill" class="upd-pill">未確認</span>
         </div>
         <div class="tb-g">
@@ -762,7 +762,7 @@
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.14</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v11</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
     <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカル完結・外部依存ゼロ・ボード並び替え＆子チケット1行表示＆週間計画（縦30分）＆日次バックアップ＆Copilot受信箱連携</div>
   </div>
@@ -776,9 +776,9 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v10.14';
+  const APP_VERSION = 'v11';
   const APP_CHANGELOG = [
-    { version:'v10.14', date:'2026-12-05', items:['更新確認で新バージョンを検出した際、更新先の変更履歴（APP_CHANGELOG）を自動取得し、更新履歴リストの最上部に「🆕 未適用」として変更内容を表示するよう改善','週間計画（縦30分）の左ペイン2列表示で幅を狭くした際、プロジェクトごとに列の境界がズレる問題を解消（minmax(0, 1fr)固定＆カード・子チケットのmin-width:0制御で全プロジェクトの中央境界線を統一）'] },
+    { version:'v11', date:'2026-12-05', items:['更新確認で新バージョンを検出した際、更新先の変更履歴（APP_CHANGELOG）を自動取得し、更新履歴リストの最上部に「🆕 未適用」として変更内容を表示するよう改善','週間計画（縦30分）の左ペイン2列表示で幅を狭くした際、プロジェクトごとに列の境界がズレる問題を解消（minmax(0, 1fr)固定＆カード・子チケットのmin-width:0制御で全プロジェクトの中央境界線を統一）'] },
     { version:'v10.13', date:'2026-12-05', items:['ボード画面での並び順（sortOrder）を時間割（週間計画の左パレット・日単位ガント・横時間割）へ反映','週間計画（縦30分）の左パレットに子チケットの親直下インデント＆1行コンパクト表示を追加（時間割へのD&D配置・配置済み薄表示・点滅ハイライト・丸ドット状態切替・折りたたみ対応）','日単位ガント・横時間割でも親チケット直下への子チケット整列＆インデント表示と「ボード順」ソートに対応'] },
     { version:'v10.12', date:'2026-12-05', items:['ボード画面でチケットの並び替え（sortOrder永続化・青い挿入ガイドライン表示・別列/別スイムレーンへの位置指定挿入）に対応','子チケットを親チケット直下へインデント＋ツリー縦線＆L字コネクタ付きの1行コンパクト表示（丸ドットクリックでステータス循環切替・進捗バッジ・折りたたみ対応）','ボードツールバーに「子: 親に集約」トグル（既定ON）を追加し、同じ親配下の子チケット同士のドラッグ＆ドロップ並び替えにも対応'] },
     { version:'v10.11', date:'2026-12-05', items:['週間計画（縦30分）のドラッグ＆ドロップをPointer Eventsベースのカスタムドラッグへ刷新し、カード全体を均一な半透明（opacity: 0.72）で表示','マウス位置ではなく半透明チケットの「左上座標」を基準に曜日列・30分刻み開始時刻を判定し、ドロップ先プレビューガイドをリアルタイム表示','左パレット→時間割配置、時間割内30分ずらし移動、時間割→左パレット解除、左パレット2列間の未着手⇔ToDo移動のすべてで均一半透明ゴースト＆スクロール位置維持に対応'] },
