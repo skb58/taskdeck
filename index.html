@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v10.7 — ローカル完結・高密度タスク管理 &amp; Copilot連携</title>
+  <title>TaskDeck v10.8 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
   <style>
     :root {
       --bg:#f8fafc; --sf:#ffffff; --sub:#f1f5f9; --bd:#e2e8f0; --bd2:#cbd5e1;
@@ -24,15 +24,15 @@
 
     .app{display:flex;flex-direction:column;height:100vh}
 
-    /* デスクトップ風5メニューバー */
+    /* 5メニューバー */
     .menubar{height:28px;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:12px;flex-shrink:0;z-index:40}
     .mb-left{display:flex;align-items:center;gap:2px}
     .m-item{position:relative}
     .m-trig{padding:4px 9px;border-radius:4px;color:#e2e8f0;font-size:12px}
     .m-trig:hover,.m-item.open .m-trig{background:#334155;color:#fff}
-    .m-drop{display:none;position:absolute;top:100%;left:0;min-width:275px;background:#fff;color:var(--tx);border:1px solid var(--bd2);border-radius:7px;box-shadow:0 10px 25px rgba(15,23,42,.18);padding:4px;z-index:60}
+    .m-drop{display:none;position:absolute;top:100%;left:0;min-width:270px;background:#fff;color:var(--tx);border:1px solid var(--bd2);border-radius:7px;box-shadow:0 10px 25px rgba(15,23,42,.18);padding:4px;z-index:60}
     .m-item.open .m-drop{display:block}
-    .m-act{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:5px;font-size:12px;text-align:left;color:var(--tx)}
+    .m-act{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:5px;font-size:12px;text-align:left;color:var(--tx)}
     .m-act:hover:not(:disabled){background:var(--ac-bg);color:var(--ac)}
     .m-act:disabled{opacity:.45;cursor:not-allowed}
     .m-act-l{display:flex;align-items:center;gap:6px}
@@ -60,7 +60,6 @@
     .btn-dng:hover{background:#fecaca}
     .btn-tog.on{background:var(--ac-bg);border-color:#a5b4fc;color:var(--ac)}
 
-    /* 受信箱バッジ */
     .inbox-btn{position:relative}
     .inbox-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--er);color:#fff;font-size:10.5px;font-weight:800;font-family:var(--mono);animation:pulseRed 1.8s infinite}
     @keyframes pulseRed{0%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
@@ -83,11 +82,10 @@
     .s-dot.unlinked{background:#94a3b8}
     .s-lbl{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .s-tm{font-family:var(--mono);font-size:10.5px;opacity:.75;flex-shrink:0}
-
     .ver-badge{height:28px;padding:0 8px;border-radius:6px;background:var(--sub);border:1px solid var(--bd);font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--tx2)}
     .ver-badge.has-upd{background:var(--wn-bg);border-color:#fcd34d;color:#92400e}
 
-    /* プロジェクト切替ピルバー */
+    /* プロジェクトピルバー */
     .projbar{background:#fff;border-bottom:1px solid var(--bd);padding:5px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;overflow-x:auto}
     .proj-pills{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
     .p-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;border:1px solid var(--bd2);background:#fff;font-size:11.5px;font-weight:600;color:var(--tx2);white-space:nowrap}
@@ -100,14 +98,11 @@
     .kbd-cap{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:4px;border:1px solid var(--bd2);background:var(--sub);color:var(--tx3);font-family:var(--mono);font-size:10px;font-weight:700;line-height:1;flex-shrink:0}
     .v-btn.active .kbd-cap,.p-pill.active .kbd-cap{border-color:#a5b4fc;background:#e0e7ff;color:var(--ac)}
 
-    /* 再接続バー */
     .recon-bar{background:#fffbeb;border-bottom:1px solid #fcd34d;padding:5px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#92400e;flex-shrink:0}
-
-    /* メイン領域 */
     .workspace{flex:1;display:flex;min-height:0;position:relative;overflow:hidden}
     .main-vp{flex:1;min-width:0;overflow:auto;padding:10px}
 
-    /* カンバン・スイムレーン */
+    /* ボード & スイムレーン（.sel競合を完全排除） */
     .kb-ctrl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
     .kb-summary{display:flex;gap:6px;flex-wrap:wrap}
     .sum-chip{padding:3px 8px;border-radius:6px;background:#fff;border:1px solid var(--bd);font-size:11.5px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
@@ -151,7 +146,7 @@
     .g-dropzone{flex:1;text-align:center;padding:6px;border-radius:5px;background:#fff;border:1px solid var(--bd2);font-weight:700;font-size:12px}
     .g-dropzone.drag-over{background:var(--ac);color:#fff}
 
-    /* スケジュール（v10.7：2段ヘッダー＆現在時刻ピル専用帯） */
+    /* スケジュール（2段stickyヘッダー＆現在時刻赤点線） */
     .sch-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
     .sch-wrap{border:1px solid var(--bd);border-radius:8px;background:#fff;overflow:auto;position:relative;max-height:calc(100vh - 205px)}
     .sch-inner{position:relative;display:inline-block;min-width:100%}
@@ -169,18 +164,79 @@
     .sch-cell.today{background:#eef2ff}
     .sch-item{position:absolute;top:4px;bottom:4px;border-radius:5px;background:var(--ac);color:#fff;font-size:10.5px;font-weight:600;padding:0 20px 0 6px;display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap;cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.15);z-index:2}
     .sch-item-txt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
-    .sch-del{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:15px;height:15px;border-radius:99px;background:rgba(15,23,42,.38);color:#fff;font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:4;transition:.12s}
-    .sch-del:hover{background:#ef4444;color:#fff}
+    .sch-del{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:15px;height:15px;border-radius:99px;background:rgba(15,23,42,.38);color:#fff;font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:4}
+    .sch-del:hover{background:#ef4444}
     .sch-item .h-l,.sch-item .h-r{position:absolute;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:3}
     .sch-item .h-l{left:0} .sch-item .h-r{right:0}
     .sch-tip{position:fixed;z-index:90;background:#0f172a;color:#fff;padding:4px 8px;border-radius:5px;font-size:11px;font-family:var(--mono);pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
-
-    /* v10.7 現在日時インジケーター：ヘッダー下段専用帯ピル ＋ ボディ貫通の縦赤点線 */
     .sch-now-pill{position:absolute;bottom:2px;display:inline-flex;align-items:center;gap:3px;height:17px;padding:0 6px;border-radius:99px;background:#ef4444;color:#fff;font-family:var(--mono);font-size:9.5px;font-weight:800;line-height:1;white-space:nowrap;box-shadow:0 1px 4px rgba(239,68,68,.4);pointer-events:none;z-index:7}
     .sch-now-dot{width:5px;height:5px;border-radius:99px;background:#fff;flex-shrink:0}
     .sch-now-line{position:absolute;top:46px;bottom:0;width:0;border-left:2px dashed #ef4444;pointer-events:none;z-index:5}
 
-    /* 詳細ドロワー & フローティングウインドウ */
+    /* v10.8 週間計画（縦30分）2ペイン */
+    .wk-layout{display:flex;height:calc(100vh - 205px);min-height:420px;border:1px solid var(--bd);border-radius:8px;background:#fff;overflow:hidden;position:relative}
+    .wk-left{flex-shrink:0;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--bd);min-width:210px;max-width:480px;position:relative;transition:background .15s}
+    .wk-left.drop-remove-active{background:#fef2f2;outline:2px dashed #ef4444;outline-offset:-3px}
+    .wk-left-hd{padding:7px 8px;background:#fff;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+    .wk-seg{display:inline-flex;background:var(--sub);padding:2px;border-radius:6px;border:1px solid var(--bd);width:100%}
+    .wk-seg button{flex:1;padding:3px 5px;border-radius:4px;font-size:11px;font-weight:700;color:var(--tx2);white-space:nowrap}
+    .wk-seg button.active{background:#fff;color:var(--ac);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+    .wk-left-opt{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--tx2)}
+    .wk-left-bd{flex:1;overflow-y:auto;padding:7px;display:flex;flex-direction:column;gap:6px}
+    .wk-drop-hint{position:absolute;inset:8px;background:rgba(254,226,226,.92);border:2px dashed #ef4444;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#b91c1c;font-weight:800;font-size:12.5px;text-align:center;z-index:20;pointer-events:none}
+    .wk-pgrp{border:1px solid var(--bd);border-radius:7px;background:#fff;overflow:hidden;flex-shrink:0}
+    .wk-pgrp-hd{padding:5px 8px;background:var(--sub);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:700;cursor:pointer}
+    .wk-pgrp-bd{padding:5px;display:flex;flex-direction:column;gap:5px}
+    .wk-card{position:relative;display:flex;flex-direction:column;gap:3px;padding:5px 7px 5px 10px;border:1px solid var(--bd);border-radius:6px;background:#fff;cursor:grab;transition:.12s}
+    .wk-card:hover{border-color:#94a3b8;box-shadow:0 1px 4px rgba(15,23,42,.07)}
+    .wk-card.placed{opacity:.46;background:#f8fafc;border-style:dashed;cursor:pointer}
+    .wk-card.placed:hover{opacity:.8;border-color:var(--ac)}
+    .wk-placed-tag{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border-radius:4px;background:#e0e7ff;color:#3730a3;font-family:var(--mono);font-size:9.5px;font-weight:700}
+    .wk-splitter{width:5px;background:transparent;cursor:col-resize;flex-shrink:0;z-index:5}
+    .wk-splitter:hover,.wk-splitter.dragging{background:rgba(79,70,229,.35)}
+
+    .wk-right{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+    .wk-cal-hd{display:flex;border-bottom:1px solid var(--bd2);background:var(--sub);flex-shrink:0}
+    .wk-time-gutter{width:54px;flex-shrink:0;border-right:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--tx3);font-family:var(--mono)}
+    .wk-day-cols-hd{flex:1;display:flex;min-width:0}
+    .wk-day-hd{flex:1;min-width:0;padding:5px 4px;text-align:center;border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;gap:2px}
+    .wk-day-hd.wknd{background:#f8fafc}
+    .wk-day-wd{font-size:10.5px;font-weight:700;color:var(--tx2)}
+    .wk-day-num{width:24px;height:24px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;font-family:var(--mono);color:var(--tx)}
+    .wk-day-hd.today .wk-day-num{background:#15803d;color:#fff}
+    .wk-day-hd.today .wk-day-wd{color:#15803d}
+    .wk-allday{display:flex;border-bottom:1px solid var(--bd2);background:#fff;flex-shrink:0;max-height:72px;overflow-y:auto}
+    .wk-allday-cols{flex:1;display:flex;min-width:0}
+    .wk-allday-cell{flex:1;min-width:0;border-right:1px solid var(--bd);padding:3px;display:flex;flex-direction:column;gap:2px}
+    .wk-due-pill{font-size:10px;font-weight:700;padding:2px 5px;border-radius:4px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+    .wk-cal-scroll{flex:1;overflow-y:auto;overflow-x:hidden;position:relative}
+    .wk-cal-body{display:flex;position:relative;min-height:100%}
+    .wk-time-axis{width:54px;flex-shrink:0;border-right:1px solid var(--bd);background:#fff;position:relative}
+    .wk-time-lbl{position:absolute;left:0;right:4px;text-align:right;font-family:var(--mono);font-size:10px;color:var(--tx3);transform:translateY(-50%);pointer-events:none}
+    .wk-days-grid{flex:1;display:flex;position:relative;min-width:0}
+    .wk-day-col{flex:1;min-width:0;position:relative;border-right:1px solid var(--bd)}
+    .wk-day-col.wknd{background:#fafbfc}
+    .wk-day-col.today{background:#f5f9ff}
+    .wk-slot{height:24px;border-bottom:1px dotted #e2e8f0;box-sizing:border-box}
+    .wk-slot.hour-end{border-bottom:1px solid #cbd5e1}
+    .wk-slot.drag-over{background:rgba(79,70,229,.16)}
+    .wk-ev{position:absolute;border-radius:6px;padding:3px 18px 4px 6px;color:#fff;font-size:11px;overflow:hidden;cursor:grab;box-shadow:0 1px 4px rgba(15,23,42,.18);border:1px solid rgba(255,255,255,.35);z-index:3;display:flex;flex-direction:column;gap:1px;user-select:none}
+    .wk-ev:hover{filter:brightness(1.04);z-index:5}
+    .wk-ev-tm{font-family:var(--mono);font-size:9.5px;opacity:.92;line-height:1.15;pointer-events:none}
+    .wk-ev-ttl{font-weight:700;font-size:11px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;pointer-events:none}
+    .wk-ev-del{position:absolute;right:2px;top:2px;width:15px;height:15px;border-radius:99px;background:rgba(15,23,42,.35);color:#fff;font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:4}
+    .wk-ev-del:hover{background:#ef4444}
+    .wk-ev-rz{position:absolute;left:0;right:0;bottom:0;height:6px;cursor:ns-resize;z-index:4}
+    .wk-ev-rz::after{content:'';position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:18px;height:2px;border-radius:99px;background:rgba(255,255,255,.65)}
+    .wk-ev.flash-highlight{animation:flashHighlight .55s ease-in-out 5;z-index:12!important}
+    @keyframes flashHighlight{
+      0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 5px #ef4444;transform:scale(1)}
+      50%{box-shadow:0 0 0 3px #fef08a,0 0 18px 6px #ef4444;transform:scale(1.025)}
+    }
+    .wk-now-line{position:absolute;left:0;right:0;height:0;border-top:2px dashed #ef4444;pointer-events:none;z-index:8}
+    .wk-now-pill{position:absolute;left:2px;transform:translateY(-50%);padding:1px 5px;border-radius:99px;background:#ef4444;color:#fff;font-family:var(--mono);font-size:9.5px;font-weight:800;line-height:1.2;pointer-events:none;z-index:9;box-shadow:0 1px 4px rgba(239,68,68,.45)}
+
+    /* ドロワー & フローティングウインドウ */
     .dr-ov{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:44}
     .drawer{width:440px;max-width:100vw;background:#fff;border-left:1px solid var(--bd2);display:flex;flex-direction:column;flex-shrink:0;z-index:45;box-shadow:-4px 0 20px rgba(15,23,42,.08);user-select:text}
     .drawer.floating{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:560px;max-width:94vw;max-height:88vh;border:1px solid var(--bd2);border-radius:12px;box-shadow:0 20px 50px rgba(15,23,42,.28)}
@@ -195,7 +251,7 @@
     .rel-box{border-top:1px solid var(--bd);padding-top:8px;display:flex;flex-direction:column;gap:6px}
     .rel-chip{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--sub);font-size:11.5px}
 
-    /* モーダル・タブ・受信箱カード・トースト */
+    /* モーダル・タブ・受信箱・更新バー・トースト */
     .m-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:14px;z-index:70}
     .m-card{background:#fff;border:1px solid var(--bd2);border-radius:11px;box-shadow:0 20px 45px rgba(15,23,42,.25);width:100%;max-width:520px;max-height:88vh;display:flex;flex-direction:column;user-select:text}
     .m-card.lg{max-width:760px} .m-card.xl{max-width:860px} .m-card.sm{max-width:380px}
@@ -207,7 +263,6 @@
     .tab-btn{padding:8px 12px;font-size:12px;font-weight:700;color:var(--tx2);border-bottom:2px solid transparent}
     .tab-btn.active{color:var(--ac);border-bottom-color:var(--ac);background:#fff}
     .ib-card{border:1px solid var(--bd);border-radius:8px;padding:9px 11px;background:#fff;display:flex;flex-direction:column;gap:6px}
-    .ib-card:hover{border-color:var(--bd2)}
     .ib-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
     .ib-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:var(--tx2)}
     .code-pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:7px;font-family:var(--mono);font-size:11px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
@@ -232,7 +287,7 @@
 </head>
 <body>
 <div class="app">
-  <!-- デスクトップ風5メニューバー -->
+  <!-- 5メニューバー -->
   <nav class="menubar" id="menubar">
     <div class="mb-left">
       <div class="m-item">
@@ -244,14 +299,14 @@
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="file-save"><span class="m-act-l"><span class="m-chk"></span>上書き保存</span><span class="m-key">Ctrl+S</span></button>
           <button type="button" class="m-act" data-cmd="file-save-as"><span class="m-act-l"><span class="m-chk"></span>名前を付けて保存...</span><span class="m-key">Ctrl+Shift+S</span></button>
-          <button type="button" class="m-act" data-cmd="file-dir"><span class="m-act-l"><span class="m-chk"></span>📁 保存フォルダを連携（日次自動バックアップ＋Copilot連携）</span></button>
+          <button type="button" class="m-act" data-cmd="file-dir"><span class="m-act-l"><span class="m-chk"></span>📁 保存フォルダを連携</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="file-autosave"><span class="m-act-l"><span class="m-chk" id="chk-auto"></span>ローカルJSON自動保存</span></button>
           <button type="button" class="m-act" data-cmd="file-autodl"><span class="m-act-l"><span class="m-chk" id="chk-autodl"></span>日次自動DL（単一ファイル時）</span></button>
           <button type="button" class="m-act" data-cmd="file-backup"><span class="m-act-l"><span class="m-chk"></span>🛡 バックアップ管理・復元...</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="t-inbox"><span class="m-act-l"><span class="m-chk"></span>📥 Copilot受信箱を開く...</span></button>
-          <button type="button" class="m-act" data-cmd="file-summary"><span class="m-act-l"><span class="m-chk"></span>taskdeck_summary.md 出力（DL）</span></button>
+          <button type="button" class="m-act" data-cmd="file-summary"><span class="m-act-l"><span class="m-chk"></span>taskdeck_summary.md 出力</span></button>
           <button type="button" class="m-act" data-cmd="file-summary-copy"><span class="m-act-l"><span class="m-chk"></span>taskdeck_summary.md をコピー</span></button>
           <button type="button" class="m-act" data-cmd="file-csv"><span class="m-act-l"><span class="m-chk"></span>CSVエクスポート（UTF-8 BOM付）</span></button>
           <button type="button" class="m-act" data-cmd="file-sample"><span class="m-act-l"><span class="m-chk"></span>サンプル読込</span></button>
@@ -295,21 +350,21 @@
           <button type="button" class="m-act" data-cmd="t-over"><span class="m-act-l"><span class="m-chk"></span>期限超過フィルタ</span></button>
           <button type="button" class="m-act" data-cmd="t-stat"><span class="m-act-l"><span class="m-chk"></span>データ統計</span></button>
           <div class="m-sep"></div>
-          <button type="button" class="m-act" data-cmd="h-upd"><span class="m-act-l"><span class="m-chk"></span>更新チェック（Audipo2方式）</span></button>
+          <button type="button" class="m-act" data-cmd="h-upd"><span class="m-act-l"><span class="m-chk"></span>更新チェック</span></button>
         </div>
       </div>
       <div class="m-item">
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.7)・最新版へ更新</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.8)・最新版へ更新</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v10.7</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v10.8</div>
   </nav>
 
   <!-- ツールバー -->
@@ -341,16 +396,15 @@
     </div>
     <div class="tb-g">
       <button type="button" id="btnNewTk" class="btn btn-pri">＋ 新規チケット</button>
-      <button type="button" id="btnInbox" class="btn btn-out inbox-btn" title="受信箱・Copilot / Power Automate 連携">
-        <span>📥 受信箱</span>
-        <span id="inboxCnt" class="inbox-cnt hidden">0</span>
+      <button type="button" id="btnInbox" class="btn btn-out inbox-btn" title="受信箱・Copilot連携">
+        <span>📥 受信箱</span><span id="inboxCnt" class="inbox-cnt hidden">0</span>
       </button>
       <button type="button" id="saveBadge" class="save-badge state-unlinked" title="クリックで手動保存・ファイル連携・再接続">
         <span id="sDot" class="s-dot unlinked"></span>
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.7</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.8</button>
     </div>
   </header>
 
@@ -358,12 +412,12 @@
   <div class="projbar">
     <div class="proj-pills" id="projPills"></div>
     <div class="tb-g" style="flex-shrink:0">
-      <button type="button" id="btnMultiProj" class="btn btn-sm btn-out btn-tog" title="複数プロジェクト同時選択">複数選択</button>
+      <button type="button" id="btnMultiProj" class="btn btn-sm btn-out btn-tog">複数選択</button>
       <button type="button" id="btnOpenProj" class="btn btn-sm btn-out">⚙ プロジェクト管理</button>
     </div>
   </div>
 
-  <!-- 1クリック再接続バー -->
+  <!-- 再接続バー -->
   <div id="reconBar" class="recon-bar hidden">
     <span id="reconTxt">前回ファイルに1クリックで再接続できます</span>
     <div class="tb-g">
@@ -382,11 +436,10 @@
         <div class="tb-g">
           <button type="button" id="btnBackHist" class="btn btn-sm btn-out hidden">← 戻る</button>
           <span id="drId" style="font-family:var(--mono);font-weight:800;color:var(--ac)">NEW</span>
-          <span id="drSaveInd" style="font-size:11px;color:var(--tx3)"></span>
         </div>
         <div class="tb-g">
           <button type="button" id="btnDraftCommit" class="btn btn-sm btn-pri hidden">作成して保存</button>
-          <button type="button" id="btnDelTk" class="btn btn-sm btn-dng" title="削除">削除</button>
+          <button type="button" id="btnDelTk" class="btn btn-sm btn-dng">削除</button>
           <button type="button" id="btnFloatToggle" class="btn btn-sm btn-out" title="ウインドウ化 / 右パネルに戻す">🗖</button>
           <button type="button" id="btnCloseDr" class="btn btn-sm btn-out" title="閉じる (Esc)">✕</button>
         </div>
@@ -449,7 +502,7 @@
 <div id="schTip" class="sch-tip hidden"></div>
 <div id="toastBox" class="toast-box"></div>
 
-<!-- モーダル：受信箱・Copilot / Power Automate 連携（3タブ構成） -->
+<!-- モーダル：受信箱・Copilot連携 -->
 <div id="mInbox" class="m-bg hidden"><div class="m-card xl">
   <div class="m-hd">
     <h3 class="m-ttl">📥 受信箱・Copilot / Power Automate 連携</h3>
@@ -464,7 +517,6 @@
     <button type="button" class="tab-btn" data-ibtab="cfg">⚙ Copilot / PA連携設定</button>
   </div>
   <div class="m-bd">
-    <!-- タブ1: 候補一覧 -->
     <div id="ibPaneList" style="display:flex;flex-direction:column;gap:8px">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;background:var(--sub);padding:7px 10px;border-radius:7px;border:1px solid var(--bd)">
         <div class="tb-g">
@@ -478,32 +530,28 @@
       </div>
       <div id="ibListWrap" style="display:flex;flex-direction:column;gap:7px"></div>
     </div>
-
-    <!-- タブ2: JSON貼り付け取込 -->
     <div id="ibPanePaste" class="hidden" style="display:flex;flex-direction:column;gap:9px">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;background:var(--ac-bg);border:1px solid #c7d2fe;padding:8px 10px;border-radius:7px">
         <span style="font-size:12px;color:#312e81">Copilotチャットにメールや議事録を渡してJSONを生成し、下へ貼り付けて取り込めます。</span>
-        <button type="button" id="btnCopyPrompt" class="btn btn-sm btn-pri">📋 抽出用プロンプトを1クリックコピー</button>
+        <button type="button" id="btnCopyPrompt" class="btn btn-sm btn-pri">📋 抽出用プロンプトをコピー</button>
       </div>
       <div>
         <label class="f-lbl" for="ibPasteTxt">Copilot出力JSON（```json 囲みや配列単体も自動対応）</label>
-        <textarea id="ibPasteTxt" class="inp" style="height:190px;padding:8px;font-family:var(--mono);font-size:11.5px;width:100%" placeholder='{"items":[{"action":"new","title":"〇〇仕様確認","summary":"...","priority":"high","due":"2026-12-10","requester":"田中","projectHint":"ERP"}]}'></textarea>
+        <textarea id="ibPasteTxt" class="inp" style="height:180px;padding:8px;font-family:var(--mono);font-size:11.5px;width:100%" placeholder='{"items":[{"action":"new","title":"〇〇仕様確認","summary":"...","priority":"high","due":"2026-12-10","requester":"田中","projectHint":"ERP"}]}'></textarea>
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:6px">
+      <div style="display:flex;justify-content:flex-end">
         <button type="button" id="btnIbParsePaste" class="btn btn-pri">候補を解析して確認（タブ1へ）</button>
       </div>
     </div>
-
-    <!-- タブ3: Copilot / PA連携設定 -->
     <div id="ibPaneCfg" class="hidden" style="display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;flex-direction:column;gap:7px;background:var(--sub);border:1px solid var(--bd);border-radius:8px;padding:10px">
         <label style="display:flex;align-items:center;gap:7px;font-weight:600;cursor:pointer">
           <input type="checkbox" id="chkAutoSummary" />
-          <span>フォルダ連携時、保存ごとに <code style="font-family:var(--mono)">taskdeck_summary.md</code> を自動出力する</span>
+          <span>フォルダ連携時、保存ごとに <code style="font-family:var(--mono)">taskdeck_summary.md</code> を自動出力</span>
         </label>
         <label style="display:flex;align-items:center;gap:7px;font-weight:600;cursor:pointer">
           <input type="checkbox" id="chkAutoInbox" />
-          <span>フォルダ連携時、起動・再接続・タブ復帰時に <code style="font-family:var(--mono)">taskdeck_inbox.json</code> を自動チェックする</span>
+          <span>フォルダ連携時、起動・再接続・タブ復帰時に <code style="font-family:var(--mono)">taskdeck_inbox.json</code> を自動チェック</span>
         </label>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding-top:7px;font-size:12px">
           <span>処理済み・却下済み <code style="font-family:var(--mono)">sourceId</code> 記録数: <b id="ibProcCnt">0</b> / 500件</span>
@@ -512,7 +560,7 @@
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px">
         <button type="button" id="btnCopySummary" class="btn btn-sm btn-pri">📋 summary.md をコピー</button>
-        <button type="button" id="btnDlSummary" class="btn btn-sm btn-out">💾 summary.md をダウンロード</button>
+        <button type="button" id="btnDlSummary" class="btn btn-sm btn-out">💾 summary.md をDL</button>
         <button type="button" id="btnDlSampleInbox" class="btn btn-sm btn-out">🧪 サンプル taskdeck_inbox.json をDL</button>
       </div>
       <div>
@@ -628,37 +676,34 @@
   <div class="m-bd">
     <label class="f-lbl" for="updUrlInp">更新チェック先 index.html のURL</label>
     <input type="text" id="updUrlInp" class="inp" placeholder="空欄時は ./index.html" />
-    <div style="font-size:11px;color:var(--tx3)">例: https://example.github.io/taskdeck/index.html</div>
   </div>
   <div class="m-ft"><button type="button" class="btn btn-out" data-close="mUpdUrl">キャンセル</button><button type="button" id="btnSaveUrl" class="btn btn-pri">保存して確認</button></div>
 </div></div>
 
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.7)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.8)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd">
-    <!-- アップデート操作バー -->
     <div class="upd-bar">
       <div class="upd-row">
         <div class="tb-g">
-          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v10.7</code></span>
+          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v10.8</code></span>
           <span id="updStatusPill" class="upd-pill">未確認</span>
         </div>
         <div class="tb-g">
           <button type="button" id="btnLogCheckUpd" class="btn btn-sm btn-out">🔍 更新を確認</button>
           <button type="button" id="btnLogApplyUpd" class="btn btn-sm btn-pri">🔄 最新版に更新</button>
-          <button type="button" id="btnLogToggleCfg" class="btn btn-sm btn-out" title="更新元URL設定">⚙ 設定</button>
+          <button type="button" id="btnLogToggleCfg" class="btn btn-sm btn-out">⚙ 設定</button>
         </div>
       </div>
       <div id="updCfgPanel" class="upd-cfg hidden">
         <div style="display:flex;gap:6px;align-items:center">
-          <input type="text" id="logUpdUrlInp" class="inp" style="flex:1" placeholder="更新元URL（空欄時は ./index.html。例: https://.../index.html）" />
+          <input type="text" id="logUpdUrlInp" class="inp" style="flex:1" placeholder="更新元URL（空欄時は ./index.html）" />
           <button type="button" id="btnLogSaveUrl" class="btn btn-sm btn-pri">保存して確認</button>
         </div>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--tx2)">
           <input type="checkbox" id="chkAutoUpdBoot" />
           <span>起動時に自動で更新を確認する</span>
         </label>
-        <div style="font-size:11px;color:var(--tx3)">※ローカルファイル（file://）運用時は、GitHub Pages や社内Webサーバー上の index.html URL を設定すると最新版を取得して保存できます。</div>
       </div>
     </div>
     <input type="text" id="logSearch" class="inp" placeholder="バージョンや内容で絞り込み..." />
@@ -669,9 +714,9 @@
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.7</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.8</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
-    <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカルPC完結・外部依存ゼロ・日次バックアップ＆Copilot/PA受信箱連携</div>
+    <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカル完結・外部依存ゼロ・週間計画（縦30分）＆日次バックアップ＆Copilot受信箱連携</div>
   </div>
 </div></div>
 
@@ -683,22 +728,19 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v10.7';
-  const APP_RELEASE_DATE = '2026-12-05';
+  const APP_VERSION = 'v10.8';
   const APP_CHANGELOG = [
-    { version:'v10.7', date:'2026-12-05', items:['スケジュール現在時刻ラベルをヘッダー下段の専用帯へ分離し、時間目盛り・日付ヘッダーとの重なりおよび上端での見切れを解消','現在時刻ピルの左右端クランプ調整と、ヘッダー下端から全チケット行へ途切れず伸びる縦赤点線インジケーターを実装'] },
-    { version:'v10.6', date:'2026-12-05', items:['更新履歴（バージョン履歴）モーダル上部に「🔍 更新を確認」「🔄 最新版に更新」「⚙ 更新元URL設定」バーを追加','「最新版に更新」実行前に現在データ（localStorage・連携JSON・IndexedDBスナップショット）を自動保存し、HTTP/HTTPS環境ではキャッシュクリア付き再読み込み、file://環境では更新元URLから最新 index.html を取得して保存・上書きに対応'] },
-    { version:'v10.5', date:'2026-12-05', items:['スケジュール画面の日単位ガントモード・時間割モード（07-22/0-24）双方に、現在日・現在時刻を示す縦の赤点線インジケーター（上端時刻バッジ付き）を追加','赤点線は pointer-events:none で操作を妨げず、60秒ごと・タブ復帰時・左ラベル列幅ドラッグ調整時に自動で現在位置へ追従'] },
-    { version:'v10.4', date:'2026-12-05', items:['スケジュール時間モードの各時間枠に「×」削除ボタン・右クリック即削除・クリック編集/削除モーダルを追加し、クリック時の意図しない重複作成を防止','時間モードのサブツールバーに「この日の時間枠をクリア」ボタン（確認・Undo対応）を追加','左上ビュー切替ボタン・表示メニュー・1〜4ショートカットの並び順を「1:ボード / 2:スケジュール / 3:ツリー / 4:グリッド」へ統一'] },
-    { version:'v10.3', date:'2026-12-05', items:['ボードカード選択時にフォーム用 .sel (height:28px) とCSS競合して1行目だけ囲われ2行目がはみ出すバグを根本修正','ボード(.card-selected)・ツリー(.tree-selected)・グリッド(.grid-selected)の選択クラスを完全分離し、カードの高さを常に自動伸縮(height:auto / flex-direction:column)へ固定'] },
-    { version:'v10.2', date:'2026-12-05', items:['物理キー(e.code)判定により日本語IME有効時でも確実に反応するショートカットキーを導入','1〜4ビュー切替、Q(すべて)/W,E,R,T...(プロジェクト順切替・Shift併用で複数選択)とキーキャップ表示を追加'] },
-    { version:'v10.1', date:'2026-12-05', items:['メニュー「ローカルJSON自動保存」OFF時に右上保存ステータスバッジが「手動保存」「手動保存（未保存）」へ即時切替されるよう修正'] },
-    { version:'v10', date:'2026-12-05', items:['Copilot / Power Automate連携：フォルダ連携時に未完了チケットの taskdeck_summary.md を自動出力','taskdeck_inbox.json 自動検知＆3タブ承認モーダル（sourceId重複排除・既存チケット追記更新・JSON貼り付け・抽出プロンプトコピー）'] },
-    { version:'v9', date:'2026-12-04', items:['日次バックアップ3方式（フォルダ連携自動生成・単一ファイル1日1回自動DL・IndexedDB 30日スナップショット復元）'] },
-    { version:'v8c', date:'2026-12-03', items:['新規チケット作成のドラフト方式（未入力なら破棄）＆フローティングウインドウ化（ドラッグ移動・右パネル切替）'] },
-    { version:'v8b', date:'2026-12-02', items:['カンバンのプロジェクト別スイムレーン（ON/OFF・折りたたみ・レーン間D&D）＆全プロジェクト横断スケジュール強化'] },
-    { version:'v8a', date:'2026-12-01', items:['プロジェクト概念導入・上部プロジェクト切替ピル（未選択プロジェクトの期限超過/リマインド警告バッジ付き）・プロジェクト管理画面'] },
-    { version:'v1-v7', date:'2026-11-25', items:['単一HTMLローカル完結基盤、4ビュー（ボード/ツリー/グリッド/スケジュール）、常時自動保存、IndexedDB 1クリック再接続、Undo/Redo、Audipo2方式自動更新チェック'] }
+    { version:'v10.8', date:'2026-12-05', items:['スケジュールに第3モード「🗓 週間計画（縦30分）」を追加（既存時間枠データと完全共有）','左ペイン：未着手＋ToDo / ToDoのみ / 未着手のみ切替、未配置のみ表示、PJ別線引き＆折りたたみ、配置済みの薄表示＆クリック時の点滅ハイライト＆別週自動ジャンプ','右ペイン：縦軸30分刻み週間時間割（平日/1週間/土日のみ、08-20/00-24、終日・期日帯、現在時刻の横赤点線、重複自動横分割）','左→右D&D配置、右→左D&D解除、右内ドラッグ移動・下端30分リサイズ・×/右クリック削除に対応'] },
+    { version:'v10.7', date:'2026-12-05', items:['スケジュール2段stickyヘッダー＋現在時刻ピル専用帯により、目盛りとの重なり・見切れを解消'] },
+    { version:'v10.6', date:'2026-12-05', items:['更新履歴モーダルに「更新を確認」「最新版に更新」「更新元URL設定」を追加'] },
+    { version:'v10.5', date:'2026-12-05', items:['スケジュール日単位・横時間割に現在日時の縦赤点線インジケーター（1分ごと自動追従）を追加'] },
+    { version:'v10.4', date:'2026-12-05', items:['時間割の×/右クリック削除・日別クリア、左上ビュー並び順をボード→スケジュール→ツリー→グリッドへ統一'] },
+    { version:'v10.3', date:'2026-12-05', items:['ボードカード選択時の.sel競合バグを修正（.card-selectedへ完全分離）'] },
+    { version:'v10.2', date:'2026-12-05', items:['e.codeベースのIME対応ショートカット（1〜4, Q, W/E/R/T...）を追加'] },
+    { version:'v10.1', date:'2026-12-05', items:['ローカルJSON自動保存OFF時の右上バッジ即時切替（手動保存／未保存）を修正'] },
+    { version:'v10', date:'2026-12-05', items:['Copilot/PA連携（taskdeck_summary.md自動出力＆taskdeck_inbox.json 3タブ承認モーダル）'] },
+    { version:'v9', date:'2026-12-04', items:['日次バックアップ3方式（フォルダ自動生成・単一ファイル自動DL・IndexedDB 30日スナップショット）'] },
+    { version:'v1-v8c', date:'2026-12-03', items:['ローカル完結基盤、プロジェクト・スイムレーン、ドラフト＆フローティング編集、4ビュー実装'] }
   ];
 
   const LS_DATA = 'taskdeck_data_v10';
@@ -706,8 +748,8 @@
   const IDB_NAME = 'TaskDeckDB_v10';
   const STATUSES = [
     { id:'todo', label:'未着手', color:'#64748b' },
-    { id:'in_progress', label:'進行中', color:'#3b82f6' },
-    { id:'waiting', label:'確認待ち', color:'#f59e0b' },
+    { id:'doing', label:'進行中・ToDo', color:'#3b82f6' },
+    { id:'review', label:'確認待ち', color:'#f59e0b' },
     { id:'done', label:'完了', color:'#10b981' }
   ];
   const PRIOS = {
@@ -724,6 +766,7 @@
   const dateCompact = () => todayStr().replace(/-/g,'');
   const addDays = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
   const diffDays = (a, b) => Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00')) / 86400000);
+  const getMondayOf = s => { const d = new Date(s + 'T00:00:00'); const wd = d.getDay(); return addDays(s, wd === 0 ? -6 : 1 - wd); };
   const minToHHMM = m => `${pad(Math.floor(m/60))}:${pad(m%60)}`;
   const hhmmToMin = s => { const [h,m] = (s||'09:00').split(':').map(Number); return (h||0)*60+(m||0); };
   const nowHHMM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -733,8 +776,7 @@
   const defaultData = () => {
     const t = todayStr();
     return {
-      schemaVersion: 10,
-      nextSeq: 5,
+      schemaVersion: 10, nextSeq: 5,
       projects: [
         { id:'proj_unassigned', name:'未分類', code:'GEN', color:'#64748b', order:0 },
         { id:'proj_erp', name:'基幹刷新', code:'ERP', color:'#4f46e5', order:1 },
@@ -749,9 +791,9 @@
       masters: { requesters:['営業部 佐藤','開発部 鈴木','管理部 高橋'], reporters:['部長 田中','課長 伊藤'] },
       tickets: [
         { id:'TD-001', title:'見積書の確認依頼', status:'todo', priority:'high', projectId:'proj_erp', categoryId:'cat_dev', start:t, due:addDays(t,2), reminder:t, requester:'営業部 佐藤', reporter:'部長 田中', summary:'新単価テーブルの反映状況を確認して回答する。', parentId:null, relatedIds:['TD-002'] },
-        { id:'TD-002', title:'移行リハーサル手順書の作成', status:'in_progress', priority:'urgent', projectId:'proj_erp', categoryId:'cat_doc', start:addDays(t,-1), due:addDays(t,1), reminder:'', requester:'開発部 鈴木', reporter:'部長 田中', summary:'本番切替時のチェックリストとロールバック手順を整備。', parentId:null, relatedIds:['TD-001'] },
-        { id:'TD-003', title:'バックアップ検証ログ確認', status:'in_progress', priority:'medium', projectId:'proj_erp', categoryId:'cat_chk', start:t, due:addDays(t,3), reminder:'', requester:'開発部 鈴木', reporter:'課長 伊藤', summary:'夜間バッチの復元テスト結果をレビュー。', parentId:'TD-002', relatedIds:[] },
-        { id:'TD-004', title:'月次アクセス権限棚卸し', status:'waiting', priority:'medium', projectId:'proj_ops', categoryId:'cat_adm', start:addDays(t,-2), due:addDays(t,4), reminder:t, requester:'管理部 高橋', reporter:'課長 伊藤', summary:'退職者・異動者のアカウント棚卸し承認待ち。', parentId:null, relatedIds:[] }
+        { id:'TD-002', title:'移行リハーサル手順書の作成', status:'doing', priority:'urgent', projectId:'proj_erp', categoryId:'cat_doc', start:addDays(t,-1), due:addDays(t,1), reminder:'', requester:'開発部 鈴木', reporter:'部長 田中', summary:'本番切替時のチェックリストとロールバック手順を整備。', parentId:null, relatedIds:['TD-001'] },
+        { id:'TD-003', title:'バックアップ検証ログ確認', status:'doing', priority:'medium', projectId:'proj_erp', categoryId:'cat_chk', start:t, due:addDays(t,3), reminder:'', requester:'開発部 鈴木', reporter:'課長 伊藤', summary:'夜間バッチの復元テスト結果をレビュー。', parentId:'TD-002', relatedIds:[] },
+        { id:'TD-004', title:'月次アクセス権限棚卸し', status:'review', priority:'medium', projectId:'proj_ops', categoryId:'cat_adm', start:addDays(t,-2), due:addDays(t,4), reminder:t, requester:'管理部 高橋', reporter:'課長 伊藤', summary:'退職者・異動者のアカウント棚卸し承認待ち。', parentId:null, relatedIds:[] }
       ],
       schedules: [
         { id:'S-1', ticketId:'TD-001', date:t, startMin:570, endMin:660, memo:'見積項目チェック' },
@@ -763,15 +805,18 @@
 
   const state = {
     data: defaultData(),
-    view: 'board', // board | schedule | tree | grid
+    view: 'board',
     q: '', fCat: '', fPrio: '', fRem: false, fOv: false,
     selProjs: [], multiProj: false,
     swimlane: true, collapsedLanes: {}, compact: false, showDone: true,
     gridSort: { key:'id', dir:1 },
-    sch: { mode:'day', gran:60, range:'07-22', date:todayStr(), daysStart:addDays(todayStr(),-3), daysCount:28, crossProj:true, sort:'proj', labelW:240 },
+    sch: {
+      mode:'week', gran:60, range:'07-22', date:todayStr(), daysStart:addDays(todayStr(),-3), daysCount:28, crossProj:true, sort:'proj', labelW:240,
+      weekStart:getMondayOf(todayStr()), weekDays:'weekdays', weekRange:'08-20',
+      weekStatus:'both', weekUnplacedOnly:false, weekGroupProj:true, weekLeftW:290, weekCollapsed:{}
+    },
     selId: null, draft: null, floating: false, navHist: [],
-    editSchId: null,
-    undo: [], redo: [],
+    editSchId: null, undo: [], redo: [],
     autoSave: true, autoDl: true, autoSummary: true, autoInbox: true,
     dirFileName: 'taskdeck.json',
     fileHandle: null, dirHandle: null, pendingHandle: null, pendingKind: null,
@@ -781,13 +826,10 @@
     updUrl: '', latestVer: '', autoCheckUpd: false, updState: 'idle'
   };
 
-  // --- データ正規化（v1〜v10互換） ---
   function normalizeData(raw) {
     const d = raw && typeof raw === 'object' ? raw : defaultData();
     if (!Array.isArray(d.projects)) d.projects = [];
-    if (!d.projects.some(p => p.id === 'proj_unassigned')) {
-      d.projects.unshift({ id:'proj_unassigned', name:'未分類', code:'GEN', color:'#64748b', order:0 });
-    }
+    if (!d.projects.some(p => p.id === 'proj_unassigned')) d.projects.unshift({ id:'proj_unassigned', name:'未分類', code:'GEN', color:'#64748b', order:0 });
     d.projects.forEach((p, i) => {
       if (!p.id) p.id = 'proj_' + i;
       if (!p.name) p.name = 'プロジェクト';
@@ -795,9 +837,7 @@
       if (!p.color) p.color = '#6366f1';
       if (typeof p.order !== 'number') p.order = i;
     });
-    if (!Array.isArray(d.categories) || !d.categories.length) {
-      d.categories = [{ id:'cat_dev', name:'開発・技術', color:'#3b82f6' }, { id:'cat_chk', name:'確認・調整', color:'#f59e0b' }];
-    }
+    if (!Array.isArray(d.categories) || !d.categories.length) d.categories = [{ id:'cat_dev', name:'開発・技術', color:'#3b82f6' }, { id:'cat_chk', name:'確認・調整', color:'#f59e0b' }];
     if (!d.masters || typeof d.masters !== 'object') d.masters = { requesters:[], reporters:[] };
     if (!Array.isArray(d.masters.requesters)) d.masters.requesters = [];
     if (!Array.isArray(d.masters.reporters)) d.masters.reporters = [];
@@ -806,22 +846,20 @@
     const catSet = new Set(d.categories.map(c => c.id));
     const defCat = d.categories[0].id;
     let maxSeq = Number(d.nextSeq) || 1;
+    const stMap = { in_progress:'doing', waiting:'review' };
     d.tickets.forEach((t, idx) => {
       if (!t.id) t.id = 'TD-' + String(idx+1).padStart(3,'0');
       const m = /^TD-(\d+)$/.exec(t.id);
       if (m) maxSeq = Math.max(maxSeq, Number(m[1]) + 1);
+      if (stMap[t.status]) t.status = stMap[t.status];
       if (!STATUSES.some(s => s.id === t.status)) t.status = 'todo';
       if (!PRIOS[t.priority]) t.priority = 'medium';
       if (!t.projectId || !projSet.has(t.projectId)) t.projectId = 'proj_unassigned';
       if (!t.categoryId || !catSet.has(t.categoryId)) t.categoryId = defCat;
       if (!Array.isArray(t.relatedIds)) t.relatedIds = [];
-      t.title = String(t.title || '');
-      t.summary = String(t.summary || '');
-      t.start = t.start || '';
-      t.due = t.due || '';
-      t.reminder = t.reminder || '';
-      t.requester = t.requester || '';
-      t.reporter = t.reporter || '';
+      t.title = String(t.title || ''); t.summary = String(t.summary || '');
+      t.start = t.start || ''; t.due = t.due || ''; t.reminder = t.reminder || '';
+      t.requester = t.requester || ''; t.reporter = t.reporter || '';
       if (t.parentId === undefined) t.parentId = null;
     });
     d.nextSeq = maxSeq;
@@ -831,17 +869,10 @@
     return d;
   }
 
-  function getProject(id) {
-    return state.data.projects.find(p => p.id === id) || state.data.projects[0] || { id:'proj_unassigned', name:'未分類', code:'GEN', color:'#64748b', order:0 };
-  }
-  function getCategory(id) {
-    return state.data.categories.find(c => c.id === id) || state.data.categories[0] || { id:'cat_dev', name:'一般', color:'#64748b' };
-  }
-  function sortedProjects() {
-    return [...state.data.projects].sort((a,b) => (a.order||0) - (b.order||0));
-  }
+  const getProject = id => state.data.projects.find(p => p.id === id) || state.data.projects[0] || { id:'proj_unassigned', name:'未分類', code:'GEN', color:'#64748b', order:0 };
+  const getCategory = id => state.data.categories.find(c => c.id === id) || state.data.categories[0] || { id:'cat_dev', name:'一般', color:'#64748b' };
+  const sortedProjects = () => [...state.data.projects].sort((a,b) => (a.order||0) - (b.order||0));
 
-  // --- 設定の保存・読込 ---
   function savePrefs() {
     try {
       localStorage.setItem(LS_PREF, JSON.stringify({
@@ -875,7 +906,7 @@
     } catch (_) {}
   }
 
-  // --- IndexedDB（ファイルハンドル＆過去30日スナップショット） ---
+  // --- IndexedDB ---
   function openIDB() {
     return new Promise((res, rej) => {
       if (!window.indexedDB) return rej(new Error('IndexedDB非対応'));
@@ -925,9 +956,8 @@
       });
       const all = await listSnapshots();
       if (all.length > 30) {
-        const old = all.slice(30);
         const tx = db.transaction('snaps', 'readwrite');
-        old.forEach(x => tx.objectStore('snaps').delete(x.date));
+        all.slice(30).forEach(x => tx.objectStore('snaps').delete(x.date));
       }
       if (forceToast) showToast({ title:'日次スナップショットを保存しました', desc:d, type:'success' });
     } catch (_) {}
@@ -954,7 +984,7 @@
     } catch (_) {}
   }
 
-  // --- トースト & カスタム確認モーダル ---
+  // --- トースト & 確認モーダル ---
   function showToast({ title, desc='', type='', duration=2600, linkText='', onLink=null }) {
     const box = document.getElementById('toastBox');
     const el = document.createElement('div');
@@ -999,23 +1029,18 @@
     showToast({ title:'やり直しました', duration:1400 });
   }
 
-  // --- 保存 & 日次バックアップ & Summary出力 ---
-  function saveLocalMirror() {
-    try { localStorage.setItem(LS_DATA, JSON.stringify(state.data)); } catch (_) {}
-  }
+  // --- 保存・バックアップ・Summary ---
+  function saveLocalMirror() { try { localStorage.setItem(LS_DATA, JSON.stringify(state.data)); } catch (_) {} }
   function markDirty() {
     saveLocalMirror();
     saveDailySnapshot(false);
     const linked = !!(state.fileHandle || state.dirHandle);
     if (linked) {
+      state.dirtyLocal = true;
+      updateSaveStatus();
       if (state.autoSave) {
-        state.dirtyLocal = true;
-        updateSaveStatus();
         clearTimeout(state.saveTimer);
         state.saveTimer = setTimeout(() => writeToDisk(false), 400);
-      } else {
-        state.dirtyLocal = true;
-        updateSaveStatus();
       }
     } else {
       state.dirtyLocal = false;
@@ -1028,25 +1053,19 @@
     const open = state.data.tickets.filter(x => x.status !== 'done');
     const lines = [
       `# TaskDeck サマリー (${t} ${nowHHMM()})`,
-      `- 未完了チケット: ${open.length}件 / 全${state.data.tickets.length}件`,
-      '',
-      '## プロジェクト一覧',
-      ...sortedProjects().map(p => `- [${p.code}] ${p.name}`),
-      '',
+      `- 未完了チケット: ${open.length}件 / 全${state.data.tickets.length}件`, '',
+      '## プロジェクト一覧', ...sortedProjects().map(p => `- [${p.code}] ${p.name}`), '',
       '## 未完了チケット一覧'
     ];
-    if (!open.length) {
-      lines.push('- （未完了チケットはありません）');
-    } else {
-      open.forEach(tk => {
-        const pr = getProject(tk.projectId);
-        const st = (STATUSES.find(s=>s.id===tk.status)||STATUSES[0]).label;
-        const prio = (PRIOS[tk.priority]||PRIOS.medium).label;
-        const ov = tk.due && tk.due < t ? ' [期限超過]' : '';
-        lines.push(`- **${tk.id}** [${pr.code}] ${tk.title} | 状態:${st} | 優先:${prio} | 期日:${tk.due||'未設定'}${ov} | 依頼:${tk.requester||'-'} | 報告:${tk.reporter||'-'}`);
-        if (tk.summary) lines.push(`  - 概要: ${tk.summary.replace(/\r?\n/g,' ')}`);
-      });
-    }
+    if (!open.length) lines.push('- （未完了チケットはありません）');
+    else open.forEach(tk => {
+      const pr = getProject(tk.projectId);
+      const st = (STATUSES.find(s=>s.id===tk.status)||STATUSES[0]).label;
+      const prio = (PRIOS[tk.priority]||PRIOS.medium).label;
+      const ov = tk.due && tk.due < t ? ' [期限超過]' : '';
+      lines.push(`- **${tk.id}** [${pr.code}] ${tk.title} | 状態:${st} | 優先:${prio} | 期日:${tk.due||'未設定'}${ov} | 依頼:${tk.requester||'-'} | 報告:${tk.reporter||'-'}`);
+      if (tk.summary) lines.push(`  - 概要: ${tk.summary.replace(/\r?\n/g,' ')}`);
+    });
     return lines.join('\n');
   }
 
@@ -1057,12 +1076,10 @@
     a.href = url; a.download = filename; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-
   function getBackupFilename() {
     const base = (state.dirHandle ? state.dirFileName : (state.fileName || 'taskdeck.json')).replace(/\.json$/i, '');
     return `${base}_${dateCompact()}.json`;
   }
-
   async function runDailyBackupIfNeeded(force=false) {
     const d = todayStr();
     if (!force && state.lastBackupDate === d) return;
@@ -1080,43 +1097,30 @@
         state.lastBackupDate = d; savePrefs();
         showToast({ title:'日付付きバックアップをDLしました', desc:bkName, type:'success' });
       }
-    } catch (e) {
-      if (force) showToast({ title:'バックアップ失敗', desc:e.message, type:'error' });
-    }
+    } catch (e) { if (force) showToast({ title:'バックアップ失敗', desc:e.message, type:'error' }); }
   }
 
   async function writeToDisk(manual=false) {
-    if (!state.fileHandle && !state.dirHandle) {
-      if (manual) return saveAsJSON();
-      return;
-    }
-    state.saving = true;
-    updateSaveStatus();
+    if (!state.fileHandle && !state.dirHandle) { if (manual) return saveAsJSON(); return; }
+    state.saving = true; updateSaveStatus();
     try {
       const json = JSON.stringify(state.data, null, 2);
       if (state.dirHandle) {
         const fh = await state.dirHandle.getFileHandle(state.dirFileName || 'taskdeck.json', { create:true });
-        const w = await fh.createWritable();
-        await w.write(json); await w.close();
+        const w = await fh.createWritable(); await w.write(json); await w.close();
         if (state.autoSummary) {
           const sfh = await state.dirHandle.getFileHandle('taskdeck_summary.md', { create:true });
-          const sw = await sfh.createWritable();
-          await sw.write(buildSummaryMarkdown()); await sw.close();
+          const sw = await sfh.createWritable(); await sw.write(buildSummaryMarkdown()); await sw.close();
         }
       } else if (state.fileHandle) {
-        const w = await state.fileHandle.createWritable();
-        await w.write(json); await w.close();
+        const w = await state.fileHandle.createWritable(); await w.write(json); await w.close();
       }
-      state.dirtyLocal = false;
-      state.lastSavedAt = nowHHMM();
+      state.dirtyLocal = false; state.lastSavedAt = nowHHMM();
       await runDailyBackupIfNeeded(false);
       if (manual) showToast({ title:'上書き保存しました', desc:state.dirHandle ? `${state.dirHandle.name}/${state.dirFileName}` : state.fileName, type:'success', duration:1800 });
     } catch (e) {
       showToast({ title:'ファイル保存エラー', desc:e.message, type:'error' });
-    } finally {
-      state.saving = false;
-      updateSaveStatus();
-    }
+    } finally { state.saving = false; updateSaveStatus(); }
   }
 
   async function openJSONFile() {
@@ -1124,21 +1128,14 @@
       try {
         const [fh] = await window.showOpenFilePicker({ types:[{ description:'JSON', accept:{'application/json':['.json']} }] });
         const f = await fh.getFile();
-        const txt = await f.text();
-        state.data = normalizeData(JSON.parse(txt));
+        state.data = normalizeData(JSON.parse(await f.text()));
         state.fileHandle = fh; state.dirHandle = null; state.pendingHandle = null;
         state.fileName = fh.name; state.dirtyLocal = false; state.lastSavedAt = nowHHMM();
-        await idbPutHandle('lastFile', fh);
-        await idbPutHandle('lastKind', 'file');
-        saveLocalMirror(); saveDailySnapshot(false);
-        hideReconBar(); renderAll();
+        await idbPutHandle('lastFile', fh); await idbPutHandle('lastKind', 'file');
+        saveLocalMirror(); saveDailySnapshot(false); hideReconBar(); renderAll();
         showToast({ title:'JSONを開きました', desc:fh.name, type:'success' });
-      } catch (e) {
-        if (e.name !== 'AbortError') showToast({ title:'読込エラー', desc:e.message, type:'error' });
-      }
-    } else {
-      document.getElementById('fileInp').click();
-    }
+      } catch (e) { if (e.name !== 'AbortError') showToast({ title:'読込エラー', desc:e.message, type:'error' }); }
+    } else document.getElementById('fileInp').click();
   }
 
   async function saveAsJSON() {
@@ -1146,26 +1143,18 @@
     if (window.showSaveFilePicker) {
       try {
         const fh = await window.showSaveFilePicker({ suggestedName: state.fileName || 'taskdeck.json', types:[{ description:'JSON', accept:{'application/json':['.json']} }] });
-        const w = await fh.createWritable();
-        await w.write(json); await w.close();
+        const w = await fh.createWritable(); await w.write(json); await w.close();
         state.fileHandle = fh; state.dirHandle = null; state.fileName = fh.name;
         state.dirtyLocal = false; state.lastSavedAt = nowHHMM();
         await idbPutHandle('lastFile', fh); await idbPutHandle('lastKind', 'file');
         updateSaveStatus();
         showToast({ title:'名前を付けて保存しました', desc:fh.name, type:'success' });
-      } catch (e) {
-        if (e.name !== 'AbortError') showToast({ title:'保存エラー', desc:e.message, type:'error' });
-      }
-    } else {
-      downloadBlob(json, state.fileName || 'taskdeck.json');
-      showToast({ title:'JSONをダウンロードしました', type:'success' });
-    }
+      } catch (e) { if (e.name !== 'AbortError') showToast({ title:'保存エラー', desc:e.message, type:'error' }); }
+    } else { downloadBlob(json, state.fileName || 'taskdeck.json'); showToast({ title:'JSONをダウンロードしました', type:'success' }); }
   }
 
   async function linkFolder() {
-    if (!window.showDirectoryPicker) {
-      return showToast({ title:'このブラウザはフォルダ連携に未対応です', desc:'Chrome / Edge でご利用ください', type:'warn' });
-    }
+    if (!window.showDirectoryPicker) return showToast({ title:'このブラウザはフォルダ連携に未対応です', desc:'Chrome / Edge でご利用ください', type:'warn' });
     try {
       const dh = await window.showDirectoryPicker({ mode:'readwrite' });
       state.dirHandle = dh; state.fileHandle = null; state.pendingHandle = null;
@@ -1173,11 +1162,9 @@
       await idbPutHandle('lastDir', dh); await idbPutHandle('lastKind', 'dir');
       try {
         const fh = await dh.getFileHandle(state.dirFileName);
-        const f = await fh.getFile();
-        const txt = await f.text();
+        const txt = await (await fh.getFile()).text();
         if (txt.trim()) {
-          state.data = normalizeData(JSON.parse(txt));
-          saveLocalMirror();
+          state.data = normalizeData(JSON.parse(txt)); saveLocalMirror();
           showToast({ title:'フォルダ連携＆既存データを読み込みました', desc:state.fileName, type:'success' });
         }
       } catch (_) {
@@ -1186,9 +1173,7 @@
       }
       hideReconBar(); renderAll();
       if (state.autoInbox) checkInboxFolder(false);
-    } catch (e) {
-      if (e.name !== 'AbortError') showToast({ title:'フォルダ連携エラー', desc:e.message, type:'error' });
-    }
+    } catch (e) { if (e.name !== 'AbortError') showToast({ title:'フォルダ連携エラー', desc:e.message, type:'error' }); }
   }
 
   async function tryRestoreHandleOnBoot() {
@@ -1198,9 +1183,8 @@
     if (!h) return;
     try {
       const perm = await h.queryPermission({ mode:'readwrite' });
-      if (perm === 'granted') {
-        await activateHandle(h, kind);
-      } else {
+      if (perm === 'granted') await activateHandle(h, kind);
+      else {
         state.pendingHandle = h; state.pendingKind = kind;
         const nm = kind === 'dir' ? `フォルダ「${h.name}」` : `ファイル「${h.name}」`;
         document.getElementById('reconTxt').textContent = `前回の${nm}に1クリックで再接続できます`;
@@ -1217,63 +1201,40 @@
     if (perm !== 'granted') return showToast({ title:'アクセス許可が得られませんでした', type:'warn' });
     if (kind === 'dir') {
       state.dirHandle = h; state.fileHandle = null; state.fileName = `${h.name}/${state.dirFileName}`;
-      try {
-        const fh = await h.getFileHandle(state.dirFileName);
-        const f = await fh.getFile();
-        state.data = normalizeData(JSON.parse(await f.text()));
-      } catch (_) {}
+      try { const fh = await h.getFileHandle(state.dirFileName); state.data = normalizeData(JSON.parse(await (await fh.getFile()).text())); } catch (_) {}
     } else {
       state.fileHandle = h; state.dirHandle = null; state.fileName = h.name;
-      const f = await h.getFile();
-      state.data = normalizeData(JSON.parse(await f.text()));
+      state.data = normalizeData(JSON.parse(await (await h.getFile()).text()));
     }
     state.pendingHandle = null; state.dirtyLocal = false; state.lastSavedAt = nowHHMM();
     saveLocalMirror(); hideReconBar(); renderAll();
     showToast({ title:'再接続しました', desc:state.fileName, type:'success' });
     if (kind === 'dir' && state.autoInbox) checkInboxFolder(false);
   }
-  function hideReconBar() { document.getElementById('reconBar').classList.add('hidden'); }
+  const hideReconBar = () => document.getElementById('reconBar').classList.add('hidden');
 
-  // --- 保存ステータスバッジ更新 ---
   function updateSaveStatus() {
-    const badge = document.getElementById('saveBadge');
-    const dot = document.getElementById('sDot');
-    const lbl = document.getElementById('sLbl');
-    const tm = document.getElementById('sTm');
+    const badge = document.getElementById('saveBadge'), dot = document.getElementById('sDot'), lbl = document.getElementById('sLbl'), tm = document.getElementById('sTm');
     const bkMark = state.lastBackupDate === todayStr() ? ' 🛡' : '';
     const linked = !!(state.fileHandle || state.dirHandle);
-    badge.className = 'save-badge';
-    dot.className = 's-dot';
+    badge.className = 'save-badge'; dot.className = 's-dot';
     if (state.saving) {
-      badge.classList.add('state-saving'); dot.classList.add('saving');
-      lbl.textContent = `保存中...: ${state.fileName}`; tm.textContent = '';
+      badge.classList.add('state-saving'); dot.classList.add('saving'); lbl.textContent = `保存中...: ${state.fileName}`; tm.textContent = '';
     } else if (linked) {
-      if (state.autoSave) {
-        badge.classList.add('state-auto');
-        lbl.textContent = `常時保存: ${state.fileName}${bkMark}`;
-        tm.textContent = state.lastSavedAt;
-      } else if (state.dirtyLocal) {
-        badge.classList.add('state-manual-dirty'); dot.classList.add('dirty');
-        lbl.textContent = `手動保存（未保存）: ${state.fileName}${bkMark}`;
-        tm.textContent = '';
-      } else {
-        badge.classList.add('state-manual'); dot.classList.add('manual');
-        lbl.textContent = `手動保存: ${state.fileName}${bkMark}`;
-        tm.textContent = state.lastSavedAt;
-      }
+      if (state.autoSave) { badge.classList.add('state-auto'); lbl.textContent = `常時保存: ${state.fileName}${bkMark}`; tm.textContent = state.lastSavedAt; }
+      else if (state.dirtyLocal) { badge.classList.add('state-manual-dirty'); dot.classList.add('dirty'); lbl.textContent = `手動保存（未保存）: ${state.fileName}${bkMark}`; tm.textContent = ''; }
+      else { badge.classList.add('state-manual'); dot.classList.add('manual'); lbl.textContent = `手動保存: ${state.fileName}${bkMark}`; tm.textContent = state.lastSavedAt; }
     } else if (state.pendingHandle) {
-      badge.classList.add('state-pending'); dot.classList.add('pending');
-      lbl.textContent = `再接続待ち: ${state.pendingHandle.name}`; tm.textContent = '';
+      badge.classList.add('state-pending'); dot.classList.add('pending'); lbl.textContent = `再接続待ち: ${state.pendingHandle.name}`; tm.textContent = '';
     } else {
-      badge.classList.add('state-unlinked'); dot.classList.add('unlinked');
-      lbl.textContent = `未連携（ブラウザ保存）${bkMark}`; tm.textContent = '';
+      badge.classList.add('state-unlinked'); dot.classList.add('unlinked'); lbl.textContent = `未連携（ブラウザ保存）${bkMark}`; tm.textContent = '';
     }
     document.getElementById('mbHint').textContent = `TaskDeck ${APP_VERSION} | ${lbl.textContent}`;
   }
 
   // --- フィルタリング ---
-  function isOverdue(t) { return !!(t.due && t.due < todayStr() && t.status !== 'done'); }
-  function isRemindDue(t) { return !!(t.reminder && t.reminder <= todayStr() && t.status !== 'done'); }
+  const isOverdue = t => !!(t.due && t.due < todayStr() && t.status !== 'done');
+  const isRemindDue = t => !!(t.reminder && t.reminder <= todayStr() && t.status !== 'done');
   function getFilteredTickets(ignoreProj=false) {
     const q = state.q.trim().toLowerCase();
     return state.data.tickets.filter(t => {
@@ -1283,15 +1244,11 @@
       if (state.fPrio && t.priority !== state.fPrio) return false;
       if (state.fRem && !isRemindDue(t)) return false;
       if (state.fOv && !isOverdue(t)) return false;
-      if (q) {
-        const hay = `${t.id} ${t.title} ${t.summary} ${t.requester} ${t.reporter}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+      if (q && !`${t.id} ${t.title} ${t.summary} ${t.requester} ${t.reporter}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }
 
-  // --- Chrome（メニュー・ピル・フィルタ）更新 ---
   function updateChrome() {
     document.querySelectorAll('.v-btn').forEach(b => b.classList.toggle('active', b.dataset.view === state.view));
     document.getElementById('chk-vb').textContent = state.view === 'board' ? '✓' : '';
@@ -1309,14 +1266,12 @@
     document.getElementById('btnMultiProj').classList.toggle('on', state.multiProj);
     document.getElementById('mainVp').classList.toggle('compact', state.compact);
 
-    const fCat = document.getElementById('fCat');
-    const curCat = fCat.value;
+    const fCat = document.getElementById('fCat'), curCat = fCat.value;
     fCat.innerHTML = '<option value="">全カテゴリ</option>' + state.data.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
     fCat.value = curCat;
 
     const pills = document.getElementById('projPills');
-    const allActive = state.selProjs.length === 0;
-    let html = `<button type="button" class="p-pill ${allActive?'active':''}" data-pid="__ALL__"><span>すべて</span><span class="kbd-cap">Q</span></button>`;
+    let html = `<button type="button" class="p-pill ${state.selProjs.length===0?'active':''}" data-pid="__ALL__"><span>すべて</span><span class="kbd-cap">Q</span></button>`;
     sortedProjects().forEach((p, idx) => {
       const act = state.selProjs.includes(p.id);
       const ov = state.data.tickets.filter(t => t.projectId === p.id && isOverdue(t)).length;
@@ -1325,8 +1280,8 @@
       html += `<button type="button" class="p-pill ${act?'active':''}" data-pid="${esc(p.id)}">
         <span class="p-dot" style="background:${esc(p.color)}"></span>
         <span>${esc(p.name)}</span>
-        ${ov ? `<span class="p-warn ov" title="期限超過">⚠${ov}</span>` : ''}
-        ${rm ? `<span class="p-warn rm" title="リマインド">🔔${rm}</span>` : ''}
+        ${ov ? `<span class="p-warn ov">⚠${ov}</span>` : ''}
+        ${rm ? `<span class="p-warn rm">🔔${rm}</span>` : ''}
         ${keyLbl}
       </button>`;
     });
@@ -1334,10 +1289,9 @@
     pills.querySelectorAll('.p-pill').forEach(btn => {
       btn.onclick = e => {
         const pid = btn.dataset.pid;
-        if (pid === '__ALL__') { state.selProjs = []; }
+        if (pid === '__ALL__') state.selProjs = [];
         else if (state.multiProj || e.ctrlKey || e.metaKey || e.shiftKey) {
-          if (state.selProjs.includes(pid)) state.selProjs = state.selProjs.filter(x => x !== pid);
-          else state.selProjs.push(pid);
+          state.selProjs = state.selProjs.includes(pid) ? state.selProjs.filter(x => x !== pid) : [...state.selProjs, pid];
         } else {
           state.selProjs = (state.selProjs.length === 1 && state.selProjs[0] === pid) ? [] : [pid];
         }
@@ -1351,13 +1305,11 @@
     updateInboxBadge();
   }
 
-  // --- メイン描画 ---
   function renderAll() {
     updateChrome();
     renderMain();
     if (state.selId || state.draft) renderDrawerContent();
   }
-
   function renderMain() {
     const vp = document.getElementById('mainVp');
     if (state.view === 'board') renderBoard(vp);
@@ -1366,16 +1318,12 @@
     else renderGrid(vp);
   }
 
-  // --- 1. ボードビュー（スイムレーン対応） ---
+  // --- 1. ボードビュー（スイムレーン完全版） ---
   function cardHTML(t) {
-    const pr = getProject(t.projectId);
-    const cat = getCategory(t.categoryId);
-    const prio = PRIOS[t.priority] || PRIOS.medium;
+    const pr = getProject(t.projectId), cat = getCategory(t.categoryId), prio = PRIOS[t.priority] || PRIOS.medium;
     const ov = isOverdue(t), rm = isRemindDue(t);
-    const selCls = state.selId === t.id ? 'card-selected' : '';
-    const doneCls = t.status === 'done' ? 'done' : '';
-    const remCls = rm ? 'rem' : '';
-    return `<div class="t-card ${selCls} ${doneCls} ${remCls}" draggable="true" data-tid="${esc(t.id)}">
+    const cls = `${state.selId===t.id?'card-selected ':''}${t.status==='done'?'done ':''}${rm?'rem':''}`;
+    return `<div class="t-card ${cls}" draggable="true" data-tid="${esc(t.id)}">
       <div class="t-bar" style="background:${esc(pr.color)}"></div>
       <div class="t-row1">
         <span class="t-id">${esc(t.id)}</span>
@@ -1387,9 +1335,7 @@
           <span class="tag" style="background:${esc(cat.color)}1a;color:${esc(cat.color)}">${esc(cat.name)}</span>
           <span class="tag" style="background:${prio.bg};color:${prio.fg}">${prio.label}</span>
         </span>
-        <span style="font-family:var(--mono);flex-shrink:0;${ov?'color:#dc2626;font-weight:700':''}">
-          ${rm?'🔔':''}${t.due ? t.due.slice(5) : ''}
-        </span>
+        <span style="font-family:var(--mono);flex-shrink:0;${ov?'color:#dc2626;font-weight:700':''}">${rm?'🔔':''}${t.due?t.due.slice(5):''}</span>
       </div>
     </div>`;
   }
@@ -1406,25 +1352,37 @@
       </div>
       <div class="tb-g">
         <button type="button" id="btnSwimToggle" class="btn btn-sm btn-out btn-tog ${state.swimlane?'on':''}">☰ スイムレーン: ${state.swimlane?'ON':'OFF'}</button>
-        ${state.swimlane ? `<button type="button" id="btnExpandAll" class="btn btn-sm btn-out">すべて展開</button><button type="button" id="btnCollapseAll" class="btn btn-sm btn-out">すべて折りたたむ</button>` : ''}
+        ${state.swimlane ? '<button type="button" id="btnExpandAll" class="btn btn-sm btn-out">すべて展開</button><button type="button" id="btnCollapseAll" class="btn btn-sm btn-out">すべて折りたたむ</button>' : ''}
       </div>
     </div>`;
 
     if (!state.swimlane) {
-      html += `<div class="kb-cols">` + STATUSES.map(st => {
+      const colsHtml = STATUSES.map(st => {
         const items = list.filter(t => t.status === st.id);
         return `<div class="kb-col" data-st="${st.id}" data-lane="">
           <div class="kb-col-hd"><span>${st.label} (${items.length})</span><button type="button" class="btn btn-sm" data-addst="${st.id}" data-addproj="">＋</button></div>
           <div class="kb-col-bd">${items.map(cardHTML).join('')}</div>
         </div>`;
-      }).join('') + `</div>`;
+      }).join('');
+      html += `<div class="kb-cols">${colsHtml}</div>`;
     } else {
       const projs = sortedProjects().filter(p => !state.selProjs.length || state.selProjs.includes(p.id));
-      html += projs.map(p => {
+      const lanesHtml = projs.map(p => {
         const pItems = list.filter(t => t.projectId === p.id);
         const col = !!state.collapsedLanes[p.id];
         const ov = pItems.filter(isOverdue).length;
         const rm = pItems.filter(isRemindDue).length;
+        let laneBody = '';
+        if (!col) {
+          const colsHtml = STATUSES.map(st => {
+            const items = pItems.filter(t => t.status === st.id);
+            return `<div class="kb-col" data-st="${st.id}" data-lane="${esc(p.id)}">
+              <div class="kb-col-hd"><span>${st.label} (${items.length})</span><button type="button" class="btn btn-sm" data-addst="${st.id}" data-addproj="${esc(p.id)}">＋</button></div>
+              <div class="kb-col-bd">${items.map(cardHTML).join('')}</div>
+            </div>`;
+          }).join('');
+          laneBody = `<div class="lane-bd"><div class="kb-cols">${colsHtml}</div></div>`;
+        }
         return `<div class="lane">
           <div class="lane-hd">
             <div class="tb-g" style="cursor:pointer" data-togglelane="${esc(p.id)}">
@@ -1438,26 +1396,33 @@
             </div>
             <button type="button" class="btn btn-sm btn-out" data-addst="todo" data-addproj="${esc(p.id)}">＋ 追加</button>
           </div>
-          ${col ? '' : `<div class="lane-bd"><div class="kb-cols">` + STATUSES.map(st => {
-            const items = pItems.filter(t => t.status === st.id);
-            return `<div class="kb-col" data-st="${st.id}" data-lane="${esc(p.id)}">
-              <div class="kb-col-hd"><span>${st.label} (${items.length})</span><button type="button" class="btn btn-sm" data-addst="${st.id}" data-addproj="${esc(p.id)}">＋</button></div>
-              <div class="kb-col-bd">${items.map(cardHTML).join('')}</div>
-            </div>`;
-          }).join('') + `</div></div>`}
+          ${laneBody}
         </div>`;
       }).join('');
+      html += lanesHtml;
     }
+
     vp.innerHTML = html;
 
     document.getElementById('btnSwimToggle').onclick = () => { state.swimlane = !state.swimlane; savePrefs(); renderAll(); };
-    const exBtn = document.getElementById('btnExpandAll'); if (exBtn) exBtn.onclick = () => { state.collapsedLanes = {}; savePrefs(); renderMain(); };
-    const coBtn = document.getElementById('btnCollapseAll'); if (coBtn) coBtn.onclick = () => { sortedProjects().forEach(p => state.collapsedLanes[p.id] = true); savePrefs(); renderMain(); };
+    const exBtn = document.getElementById('btnExpandAll');
+    if (exBtn) exBtn.onclick = () => { state.collapsedLanes = {}; savePrefs(); renderMain(); };
+    const coBtn = document.getElementById('btnCollapseAll');
+    if (coBtn) coBtn.onclick = () => { state.data.projects.forEach(p => state.collapsedLanes[p.id] = true); savePrefs(); renderMain(); };
+    const sOv = document.getElementById('sumOv');
+    if (sOv) sOv.onclick = () => { state.fOv = !state.fOv; renderAll(); };
+    const sRm = document.getElementById('sumRm');
+    if (sRm) sRm.onclick = () => { state.fRem = !state.fRem; renderAll(); };
+
     vp.querySelectorAll('[data-togglelane]').forEach(el => {
-      el.onclick = () => { const id = el.dataset.togglelane; state.collapsedLanes[id] = !state.collapsedLanes[id]; savePrefs(); renderMain(); };
+      el.onclick = () => {
+        const pid = el.dataset.togglelane;
+        state.collapsedLanes[pid] = !state.collapsedLanes[pid];
+        savePrefs(); renderMain();
+      };
     });
-    vp.querySelectorAll('[data-addst]').forEach(btn => {
-      btn.onclick = () => openNewDraft({ status: btn.dataset.addst, projectId: btn.dataset.addproj || undefined });
+    vp.querySelectorAll('[data-addst]').forEach(b => {
+      b.onclick = () => openNewDraft({ status:b.dataset.addst, projectId:b.dataset.addproj || undefined });
     });
     vp.querySelectorAll('.t-card').forEach(card => {
       card.onclick = () => openTicketDrawer(card.dataset.tid);
@@ -1469,86 +1434,144 @@
       col.ondrop = e => {
         e.preventDefault(); col.classList.remove('drag-over');
         const tid = e.dataTransfer.getData('text/plain');
-        const tk = state.data.tickets.find(x => x.id === tid);
-        if (!tk) return;
-        const newSt = col.dataset.st, newLane = col.dataset.lane;
-        if (tk.status === newSt && (!newLane || tk.projectId === newLane)) return;
+        const tk = state.data.tickets.find(x => x.id === tid); if (!tk) return;
+        const nSt = col.dataset.st, nLane = col.dataset.lane;
+        if (tk.status === nSt && (!nLane || tk.projectId === nLane)) return;
         pushUndo();
-        tk.status = newSt;
-        if (newLane) tk.projectId = newLane;
+        tk.status = nSt;
+        if (nLane) tk.projectId = nLane;
         markDirty(); renderAll();
       };
     });
   }
 
-  // --- 2. スケジュールビュー（v10.7：2段ヘッダー専用帯の現在時刻ピル＋ボディ貫通の縦赤点線） ---
+  // --- 2. スケジュールビュー（3モード） ---
   function getScheduleNowInfo() {
-    const s = state.sch;
-    const now = new Date();
-    const tStr = todayStr();
+    const s = state.sch, now = new Date(), tStr = todayStr();
     const nowMin = now.getHours() * 60 + now.getMinutes();
     const hhmm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
     if (s.mode === 'day') {
       const idx = diffDays(s.daysStart, tStr);
       if (idx < 0 || idx >= s.daysCount) return null;
       const cw = 34;
-      const offsetPx = (idx + nowMin / 1440) * cw;
-      const totalW = s.daysCount * cw;
-      return { offsetPx, totalW, label:`今日 ${hhmm}` };
-    } else {
+      return { offsetPx:(idx + nowMin / 1440) * cw, totalW:s.daysCount * cw, label:`今日 ${hhmm}` };
+    } else if (s.mode === 'time') {
       if (s.date !== tStr) return null;
-      const startM = s.range === '0-24' ? 0 : 420;
-      const endM = s.range === '0-24' ? 1440 : 1320;
+      const startM = s.range === '0-24' ? 0 : 420, endM = s.range === '0-24' ? 1440 : 1320;
       if (nowMin < startM || nowMin > endM) return null;
-      const step = s.gran;
-      const cw = step <= 15 ? 26 : step <= 30 ? 34 : 52;
-      const slotCount = Math.ceil((endM - startM) / step);
-      const offsetPx = ((nowMin - startM) / step) * cw;
-      const totalW = slotCount * cw;
-      return { offsetPx, totalW, label:hhmm };
+      const step = s.gran, cw = step <= 15 ? 26 : step <= 30 ? 34 : 52;
+      return { offsetPx:((nowMin - startM) / step) * cw, totalW:Math.ceil((endM - startM) / step) * cw, label:hhmm };
     }
+    return null;
+  }
+
+  function updateWeekNowLine() {
+    const grid = document.getElementById('wkDaysGrid'); if (!grid) return;
+    let line = document.getElementById('wkNowLine'), pill = document.getElementById('wkNowPill');
+    const s = state.sch, now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+    const startM = s.weekRange === '00-24' ? 0 : 480, endM = s.weekRange === '00-24' ? 1440 : 1200;
+    const hasToday = !!grid.querySelector(`.wk-day-col[data-date="${todayStr()}"]`);
+    if (!hasToday || nowMin < startM || nowMin > endM) {
+      if (line) line.remove(); if (pill) pill.remove(); return;
+    }
+    const topPx = ((nowMin - startM) / 30) * 24;
+    if (!line) { line = document.createElement('div'); line.id = 'wkNowLine'; line.className = 'wk-now-line'; grid.appendChild(line); }
+    line.style.top = topPx + 'px';
+    if (!pill) { pill = document.createElement('div'); pill.id = 'wkNowPill'; pill.className = 'wk-now-pill'; grid.appendChild(pill); }
+    pill.style.top = topPx + 'px';
+    pill.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
   }
 
   function updateScheduleNowLine() {
     if (state.view !== 'schedule') return;
-    const inner = document.getElementById('schInner');
-    const hdGrid = document.getElementById('schHdGrid');
+    if (state.sch.mode === 'week') { updateWeekNowLine(); return; }
+    const inner = document.getElementById('schInner'), hdGrid = document.getElementById('schHdGrid');
     if (!inner || !hdGrid) return;
-
-    let pill = document.getElementById('schNowPill');
-    let line = document.getElementById('schNowLine');
+    let pill = document.getElementById('schNowPill'), line = document.getElementById('schNowLine');
     const info = getScheduleNowInfo();
-
-    if (!info) {
-      if (pill) pill.remove();
-      if (line) line.remove();
-      return;
-    }
-
-    // 1) ヘッダー下段専用帯に現在時刻ピルを配置（目盛り文字と重ならず、stickyヘッダーに常時追従）
+    if (!info) { if (pill) pill.remove(); if (line) line.remove(); return; }
     if (!pill) {
-      pill = document.createElement('div');
-      pill.id = 'schNowPill';
-      pill.className = 'sch-now-pill';
-      pill.innerHTML = `<span class="sch-now-dot"></span><span id="schNowTxt"></span>`;
+      pill = document.createElement('div'); pill.id = 'schNowPill'; pill.className = 'sch-now-pill';
+      pill.innerHTML = '<span class="sch-now-dot"></span><span id="schNowTxt"></span>';
       hdGrid.appendChild(pill);
     }
-    const txt = document.getElementById('schNowTxt');
-    if (txt) txt.textContent = info.label;
-
-    // タイムライン左右端で見切れないよう水平位置をクランプ
+    const txt = document.getElementById('schNowTxt'); if (txt) txt.textContent = info.label;
     const pillW = pill.offsetWidth || (info.label.length > 5 ? 64 : 44);
-    const clampedLeft = Math.max(2, Math.min(Math.max(2, info.totalW - pillW - 2), info.offsetPx - pillW / 2));
-    pill.style.left = clampedLeft + 'px';
-
-    // 2) ボディ側にヘッダー下端(46px)から真っ直ぐ下に伸びる縦の赤点線を配置
-    if (!line) {
-      line = document.createElement('div');
-      line.id = 'schNowLine';
-      line.className = 'sch-now-line';
-      inner.appendChild(line);
-    }
+    pill.style.left = Math.max(2, Math.min(Math.max(2, info.totalW - pillW - 2), info.offsetPx - pillW / 2)) + 'px';
+    if (!line) { line = document.createElement('div'); line.id = 'schNowLine'; line.className = 'sch-now-line'; inner.appendChild(line); }
     line.style.left = (state.sch.labelW + info.offsetPx) + 'px';
+  }
+
+  function bindTimeInteractions(vp, startM, endM, step, cw) {
+    const tip = document.getElementById('schTip');
+    const deleteSlot = sid => {
+      pushUndo();
+      state.data.schedules = state.data.schedules.filter(x => x.id !== sid);
+      markDirty(); renderMain();
+      showToast({ title:'時間枠を削除しました', duration:1600 });
+    };
+    vp.querySelectorAll('[data-sdel]').forEach(btn => {
+      btn.onmousedown = e => e.stopPropagation();
+      btn.onclick = e => { e.stopPropagation(); deleteSlot(btn.dataset.sdel); };
+    });
+    vp.querySelectorAll('.sch-item[data-sid]').forEach(bar => {
+      const sid = bar.dataset.sid;
+      bar.oncontextmenu = e => { e.preventDefault(); deleteSlot(sid); };
+      bar.onmousedown = e => {
+        if (e.button !== 0 || e.target.closest('.sch-del')) return;
+        e.stopPropagation();
+        const it = state.data.schedules.find(x => x.id === sid); if (!it) return;
+        const edge = e.target.dataset.edge || 'move';
+        const sx = e.clientX, oS = it.startMin, oE = it.endMin;
+        let moved = false;
+        const mm = ev => {
+          const dx = ev.clientX - sx;
+          if (Math.abs(dx) > 3) moved = true;
+          const dMin = Math.round(dx / cw) * step;
+          if (edge === 'move') {
+            const dur = oE - oS;
+            const ns = Math.max(startM, Math.min(endM - dur, oS + dMin));
+            it.startMin = ns; it.endMin = ns + dur;
+          } else if (edge === 'l') {
+            it.startMin = Math.max(startM, Math.min(oE - step, oS + dMin));
+          } else {
+            it.endMin = Math.max(oS + step, Math.min(endM, oE + dMin));
+          }
+          bar.style.left = (((it.startMin - startM) / step) * cw) + 'px';
+          bar.style.width = Math.max(cw, ((it.endMin - it.startMin) / step) * cw) + 'px';
+          tip.textContent = `${minToHHMM(it.startMin)} - ${minToHHMM(it.endMin)}`;
+          tip.style.left = (ev.clientX + 10) + 'px'; tip.style.top = (ev.clientY - 24) + 'px';
+          tip.classList.remove('hidden');
+        };
+        const mu = () => {
+          window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu);
+          tip.classList.add('hidden');
+          if (moved) { state.justDraggedAt = Date.now(); pushUndo(); markDirty(); renderMain(); }
+          else {
+            state.editSchId = sid;
+            document.getElementById('seStart').value = minToHHMM(it.startMin);
+            document.getElementById('seEnd').value = minToHHMM(it.endMin);
+            document.getElementById('seMemo').value = it.memo || '';
+            document.getElementById('mSchEdit').classList.remove('hidden');
+          }
+        };
+        window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu);
+      };
+    });
+    vp.querySelectorAll('.sch-grid[data-trow]').forEach(row => {
+      row.onmousedown = e => {
+        if (e.button !== 0 || e.target.closest('.sch-item')) return;
+        if (Date.now() - state.justDraggedAt < 250) return;
+        const rect = row.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const slotIdx = Math.floor(x / cw);
+        const sMin = Math.max(startM, Math.min(endM - step, startM + slotIdx * step));
+        const eMin = Math.min(endM, sMin + Math.max(step, 60));
+        pushUndo();
+        state.data.schedules.push({ id:'S-'+Date.now(), ticketId:row.dataset.trow, date:state.sch.date, startMin:sMin, endMin:eMin, memo:'' });
+        markDirty(); renderMain();
+      };
+    });
   }
 
   function renderSchedule(vp) {
@@ -1562,36 +1585,48 @@
       return a.id.localeCompare(b.id);
     });
 
-    let ctrl = `<div class="sch-bar">
+    const ctrl = `<div class="sch-bar">
       <div class="tb-g">
         <button type="button" id="schModeDay" class="btn btn-sm btn-out btn-tog ${s.mode==='day'?'on':''}">📅 日単位ガント</button>
-        <button type="button" id="schModeTime" class="btn btn-sm btn-out btn-tog ${s.mode==='time'?'on':''}">🕒 時間割モード</button>
-        ${s.mode==='day' ? `<button type="button" id="schPrevW" class="btn btn-sm btn-out">◀ 前週</button><button type="button" id="schTodayD" class="btn btn-sm btn-out">今日</button><button type="button" id="schNextW" class="btn btn-sm btn-out">次週 ▶</button>` : ''}
+        <button type="button" id="schModeTime" class="btn btn-sm btn-out btn-tog ${s.mode==='time'?'on':''}">🕒 横時間割</button>
+        <button type="button" id="schModeWeek" class="btn btn-sm btn-out btn-tog ${s.mode==='week'?'on':''}">🗓 週間計画（縦30分）</button>
+        ${s.mode==='day' ? '<button type="button" id="schPrevW" class="btn btn-sm btn-out">◀ 前週</button><button type="button" id="schTodayD" class="btn btn-sm btn-out">今日</button><button type="button" id="schNextW" class="btn btn-sm btn-out">次週 ▶</button>' : ''}
         ${s.mode==='time' ? `<select id="schGran" class="sel" style="height:24px"><option value="120" ${s.gran===120?'selected':''}>2時間</option><option value="60" ${s.gran===60?'selected':''}>1時間</option><option value="30" ${s.gran===30?'selected':''}>30分</option><option value="15" ${s.gran===15?'selected':''}>15分</option></select>
         <select id="schRange" class="sel" style="height:24px"><option value="07-22" ${s.range==='07-22'?'selected':''}>07-22時</option><option value="0-24" ${s.range==='0-24'?'selected':''}>0-24時</option></select>
         <input type="date" id="schDate" class="inp" style="height:24px" value="${esc(s.date)}" />
         <button type="button" id="schToday" class="btn btn-sm btn-out">今日</button>
-        <button type="button" id="schClearDay" class="btn btn-sm btn-dng" title="表示中の日付の時間枠をすべて削除">🗑 この日の時間枠をクリア</button>` : ''}
+        <button type="button" id="schClearDay" class="btn btn-sm btn-dng">🗑 この日の時間枠をクリア</button>` : ''}
+        ${s.mode==='week' ? '<button type="button" id="wkPrev" class="btn btn-sm btn-out">◀ 前週</button><button type="button" id="wkThis" class="btn btn-sm btn-out">今週</button><button type="button" id="wkNext" class="btn btn-sm btn-out">次週 ▶</button><span id="wkPeriodLbl" style="font-weight:700;font-size:12px;font-family:var(--mono);color:var(--tx2)"></span>' : ''}
       </div>
       <div class="tb-g">
+        ${s.mode==='week' ? `<div class="view-tabs" style="padding:1px">
+          <button type="button" class="v-btn ${s.weekDays==='weekdays'?'active':''}" data-wkd="weekdays" style="padding:2px 7px;font-size:11px">平日(月〜金)</button>
+          <button type="button" class="v-btn ${s.weekDays==='full'?'active':''}" data-wkd="full" style="padding:2px 7px;font-size:11px">1週間(月〜日)</button>
+          <button type="button" class="v-btn ${s.weekDays==='weekend'?'active':''}" data-wkd="weekend" style="padding:2px 7px;font-size:11px">土日のみ</button>
+        </div>
+        <select id="wkRangeSel" class="sel" style="height:24px">
+          <option value="08-20" ${s.weekRange==='08-20'?'selected':''}>08:00〜20:00</option>
+          <option value="00-24" ${s.weekRange==='00-24'?'selected':''}>00:00〜24:00</option>
+        </select>` : `
         <button type="button" id="schCross" class="btn btn-sm btn-out btn-tog ${s.crossProj?'on':''}">${s.crossProj?'全プロジェクト横断':'選択中のみ'}</button>
         <select id="schSort" class="sel" style="height:24px">
           <option value="proj" ${s.sort==='proj'?'selected':''}>プロジェクト順</option>
           <option value="due" ${s.sort==='due'?'selected':''}>期日順</option>
           <option value="prio" ${s.sort==='prio'?'selected':''}>優先度順</option>
           <option value="id" ${s.sort==='id'?'selected':''}>ID順</option>
-        </select>
+        </select>`}
       </div>
     </div>`;
 
+    if (s.mode === 'week') { renderWeekPlanner(vp, ctrl); return; }
+
     let body = '';
-    const tStr = todayStr();
-    const wdays = ['日','月','火','水','木','金','土'];
+    const tStr = todayStr(), wdays = ['日','月','火','水','木','金','土'];
     if (s.mode === 'day') {
       const cw = 34;
       const days = Array.from({length:s.daysCount}, (_,i) => addDays(s.daysStart, i));
       const hdCells = days.map(d => {
-        const dt = new Date(d+'T00:00:00'), wd = dt.getDay();
+        const wd = new Date(d+'T00:00:00').getDay();
         const cls = (d===tStr?'today ':'') + (wd===0||wd===6?'wknd':'');
         return `<div class="sch-cell ${cls}" style="width:${cw}px;font-family:var(--mono);font-size:10px" title="${d}(${wdays[wd]})">${Number(d.slice(8))}<span style="font-size:9px;opacity:.75">${wdays[wd]}</span></div>`;
       }).join('');
@@ -1607,8 +1642,7 @@
           const i0 = diffDays(s.daysStart, st), i1 = diffDays(s.daysStart, en);
           if (i1 >= 0 && i0 < s.daysCount) {
             const c0 = Math.max(0, i0), c1 = Math.min(s.daysCount-1, Math.max(i0, i1));
-            const l = c0 * cw, w = Math.max(cw, (c1 - c0 + 1) * cw);
-            bar = `<div class="sch-item" style="left:${l}px;width:${w}px;background:${esc(pr.color)};padding-right:6px" data-gtid="${esc(t.id)}" title="${esc(t.id)} ${esc(t.title)} (${st}〜${en})"><span class="sch-item-txt">${esc(t.title)}</span></div>`;
+            bar = `<div class="sch-item" style="left:${c0*cw}px;width:${Math.max(cw,(c1-c0+1)*cw)}px;background:${esc(pr.color)};padding-right:6px" data-gtid="${esc(t.id)}" title="${esc(t.id)} ${esc(t.title)} (${st}〜${en})"><span class="sch-item-txt">${esc(t.title)}</span></div>`;
           }
         }
         return `<div class="sch-row">
@@ -1627,22 +1661,18 @@
         </div>${rows}
       </div></div>`;
     } else {
-      const startM = s.range === '0-24' ? 0 : 420;
-      const endM = s.range === '0-24' ? 1440 : 1320;
-      const step = s.gran;
+      const startM = s.range === '0-24' ? 0 : 420, endM = s.range === '0-24' ? 1440 : 1320, step = s.gran;
       const cw = step <= 15 ? 26 : step <= 30 ? 34 : 52;
-      const slots = [];
-      for (let m = startM; m < endM; m += step) slots.push(m);
+      const slots = []; for (let m = startM; m < endM; m += step) slots.push(m);
       const hdCells = slots.map(m => `<div class="sch-cell" style="width:${cw}px;font-family:var(--mono);font-size:10px">${minToHHMM(m)}</div>`).join('');
       const rows = list.map(t => {
         const pr = getProject(t.projectId);
         const cells = slots.map(() => `<div class="sch-cell" style="width:${cw}px"></div>`).join('');
-        const items = state.data.schedules.filter(x => x.ticketId === t.id && x.date === s.date);
-        const bars = items.map(it => {
+        const bars = state.data.schedules.filter(x => x.ticketId === t.id && x.date === s.date).map(it => {
           const l = ((it.startMin - startM) / step) * cw;
           const w = Math.max(cw, ((it.endMin - it.startMin) / step) * cw);
-          return `<div class="sch-item" data-sid="${esc(it.id)}" style="left:${l}px;width:${w}px;background:${esc(pr.color)}" title="${minToHHMM(it.startMin)}-${minToHHMM(it.endMin)} ${esc(it.memo||'')}（クリックで編集・右クリックまたは×で削除）">
-            <div class="h-l" data-edge="l"></div><span class="sch-item-txt">${minToHHMM(it.startMin)} ${esc(it.memo||t.title)}</span><button type="button" class="sch-del" data-sdel="${esc(it.id)}" title="この時間枠を削除">×</button><div class="h-r" data-edge="r"></div>
+          return `<div class="sch-item" data-sid="${esc(it.id)}" style="left:${l}px;width:${w}px;background:${esc(pr.color)}" title="${minToHHMM(it.startMin)}-${minToHHMM(it.endMin)} ${esc(it.memo||'')}">
+            <div class="h-l" data-edge="l"></div><span class="sch-item-txt">${minToHHMM(it.startMin)} ${esc(it.memo||t.title)}</span><button type="button" class="sch-del" data-sdel="${esc(it.id)}">×</button><div class="h-r" data-edge="r"></div>
           </div>`;
         }).join('');
         return `<div class="sch-row">
@@ -1663,12 +1693,11 @@
     }
 
     vp.innerHTML = ctrl + body;
-
-    // 現在日時ピル（ヘッダー専用帯）＆縦の赤点線（ボディ貫通）を配置
     updateScheduleNowLine();
 
     document.getElementById('schModeDay').onclick = () => { s.mode = 'day'; savePrefs(); renderMain(); };
     document.getElementById('schModeTime').onclick = () => { s.mode = 'time'; savePrefs(); renderMain(); };
+    document.getElementById('schModeWeek').onclick = () => { s.mode = 'week'; savePrefs(); renderMain(); };
     const pw = document.getElementById('schPrevW'); if (pw) pw.onclick = () => { s.daysStart = addDays(s.daysStart, -7); savePrefs(); renderMain(); };
     const td = document.getElementById('schTodayD'); if (td) td.onclick = () => { s.daysStart = addDays(todayStr(), -3); savePrefs(); renderMain(); };
     const nw = document.getElementById('schNextW'); if (nw) nw.onclick = () => { s.daysStart = addDays(s.daysStart, 7); savePrefs(); renderMain(); };
@@ -1680,142 +1709,313 @@
     if (clEl) clEl.onclick = () => {
       const cnt = state.data.schedules.filter(x => x.date === s.date).length;
       if (!cnt) return showToast({ title:`${s.date} の時間枠はありません`, duration:1800 });
-      showConfirm('この日の時間枠をクリア', `${s.date} の時間枠（${cnt}件）をすべて削除しますか？（Ctrl+Zで戻せます）`, () => {
-        pushUndo();
-        state.data.schedules = state.data.schedules.filter(x => x.date !== s.date);
-        markDirty(); renderMain();
-        showToast({ title:`${s.date} の時間枠をクリアしました`, duration:2000 });
+      showConfirm('この日の時間枠をクリア', `${s.date} の時間枠（${cnt}件）をすべて削除しますか？`, () => {
+        pushUndo(); state.data.schedules = state.data.schedules.filter(x => x.date !== s.date);
+        markDirty(); renderMain(); showToast({ title:`${s.date} の時間枠をクリアしました`, duration:2000 });
       }, 'クリア');
     };
     document.getElementById('schCross').onclick = () => { s.crossProj = !s.crossProj; savePrefs(); updateChrome(); renderMain(); };
     document.getElementById('schSort').onchange = e => { s.sort = e.target.value; savePrefs(); renderMain(); };
-
     vp.querySelectorAll('.sch-lbl[data-open]').forEach(el => { el.onclick = () => openTicketDrawer(el.dataset.open); });
     vp.querySelectorAll('.sch-item[data-gtid]').forEach(el => { el.onclick = () => openTicketDrawer(el.dataset.gtid); });
 
     const resizer = document.getElementById('schResizer');
     if (resizer) {
       resizer.onmousedown = e => {
-        e.preventDefault();
-        const sx = e.clientX, sw = s.labelW;
-        const mm = ev => {
-          s.labelW = Math.max(150, Math.min(460, sw + (ev.clientX - sx)));
-          vp.querySelectorAll('.sch-lbl').forEach(l => l.style.width = s.labelW + 'px');
-          updateScheduleNowLine();
-        };
+        e.preventDefault(); const sx = e.clientX, sw = s.labelW;
+        const mm = ev => { s.labelW = Math.max(150, Math.min(460, sw + (ev.clientX - sx))); vp.querySelectorAll('.sch-lbl').forEach(l => l.style.width = s.labelW + 'px'); updateScheduleNowLine(); };
         const mu = () => { window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); savePrefs(); };
         window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu);
       };
     }
-
     if (s.mode === 'time') {
-      const startM = s.range === '0-24' ? 0 : 420;
-      const endM = s.range === '0-24' ? 1440 : 1320;
-      const step = s.gran;
-      const cw = step <= 15 ? 26 : step <= 30 ? 34 : 52;
-      bindTimeInteractions(vp, startM, endM, step, cw);
+      const startM = s.range === '0-24' ? 0 : 420, endM = s.range === '0-24' ? 1440 : 1320, step = s.gran;
+      bindTimeInteractions(vp, startM, endM, step, step <= 15 ? 26 : step <= 30 ? 34 : 52);
     }
   }
 
-  function bindTimeInteractions(vp, startM, endM, step, cw) {
-    const tip = document.getElementById('schTip');
-    const showTip = (e, txt) => { tip.textContent = txt; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 24) + 'px'; tip.classList.remove('hidden'); };
-    const hideTip = () => tip.classList.add('hidden');
-    const deleteScheduleItem = sid => {
-      if (!state.data.schedules.some(x => x.id === sid)) return;
-      pushUndo();
-      state.data.schedules = state.data.schedules.filter(x => x.id !== sid);
-      markDirty(); renderMain();
-      showToast({ title:'時間枠を削除しました', duration:1800 });
+  // --- v10.8 週間計画（縦30分） ---
+  function layoutDayEvents(items) {
+    const sorted = [...items].sort((a,b) => a.startMin - b.startMin || b.endMin - a.endMin);
+    const placed = []; let cluster = [], clusterEnd = -1;
+    const flush = () => {
+      if (!cluster.length) return;
+      const cols = [];
+      cluster.forEach(ev => {
+        let ci = cols.findIndex(endM => endM <= ev.startMin);
+        if (ci < 0) { ci = cols.length; cols.push(ev.endMin); } else cols[ci] = ev.endMin;
+        ev._col = ci;
+      });
+      cluster.forEach(ev => { ev._cols = cols.length; placed.push(ev); });
+      cluster = []; clusterEnd = -1;
     };
-    const openSchEditModal = it => {
-      state.editSchId = it.id;
-      document.getElementById('seStart').value = minToHHMM(it.startMin);
-      document.getElementById('seEnd').value = minToHHMM(it.endMin);
-      document.getElementById('seMemo').value = it.memo || '';
-      document.getElementById('mSchEdit').classList.remove('hidden');
+    sorted.forEach(ev => {
+      if (cluster.length && ev.startMin >= clusterEnd) flush();
+      cluster.push({ ...ev }); clusterEnd = Math.max(clusterEnd, ev.endMin);
+    });
+    flush();
+    return placed;
+  }
+
+  function renderWeekPlanner(vp, ctrl) {
+    const s = state.sch;
+    if (!s.weekStart) s.weekStart = getMondayOf(todayStr());
+    const tStr = todayStr(), wdays = ['日','月','火','水','木','金','土'];
+    const days = s.weekDays === 'weekdays' ? [0,1,2,3,4].map(i => addDays(s.weekStart, i))
+      : s.weekDays === 'weekend' ? [5,6].map(i => addDays(s.weekStart, i))
+      : [0,1,2,3,4,5,6].map(i => addDays(s.weekStart, i));
+    const startM = s.weekRange === '00-24' ? 0 : 480, endM = s.weekRange === '00-24' ? 1440 : 1200;
+    const slotCount = (endM - startM) / 30, totalH = slotCount * 24;
+
+    const baseTickets = getFilteredTickets(false).filter(t => {
+      if (s.weekStatus === 'todo') return t.status === 'todo';
+      if (s.weekStatus === 'doing') return t.status === 'doing';
+      return t.status === 'todo' || t.status === 'doing';
+    });
+    const schByTicket = new Map();
+    state.data.schedules.forEach(it => {
+      if (!schByTicket.has(it.ticketId)) schByTicket.set(it.ticketId, []);
+      schByTicket.get(it.ticketId).push(it);
+    });
+    const leftTickets = baseTickets.filter(t => !s.weekUnplacedOnly || !(schByTicket.get(t.id)?.length));
+
+    const leftCardHTML = t => {
+      const pr = getProject(t.projectId), prio = PRIOS[t.priority] || PRIOS.medium;
+      const st = STATUSES.find(x => x.id === t.status) || STATUSES[0];
+      const slots = (schByTicket.get(t.id) || []).sort((a,b) => a.date.localeCompare(b.date) || a.startMin - b.startMin);
+      const isPlaced = slots.length > 0;
+      const badgeTxt = isPlaced ? (slots.length === 1 ? `${slots[0].date.slice(5)} ${minToHHMM(slots[0].startMin)}` : `配置済(${slots.length})`) : '';
+      return `<div class="wk-card ${isPlaced?'placed':''}" draggable="true" data-wktid="${esc(t.id)}" data-placed="${isPlaced?'1':'0'}">
+        <div class="t-bar" style="background:${esc(pr.color)}"></div>
+        <div class="t-row1">
+          <span class="t-id">${esc(t.id)}</span>
+          <span class="tag" style="background:${esc(pr.color)}1a;color:${esc(pr.color)}">${esc(pr.code)}</span>
+          <span class="t-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>
+        </div>
+        <div class="t-row2">
+          <span style="display:inline-flex;gap:4px;align-items:center">
+            <span class="tag" style="background:${st.color}1a;color:${st.color}">${st.label}</span>
+            <span class="tag" style="background:${prio.bg};color:${prio.fg}">${prio.label}</span>
+          </span>
+          ${isPlaced ? `<span class="wk-placed-tag" title="クリックで時間割の位置を点滅表示">📍${esc(badgeTxt)}</span>` : `<span style="font-family:var(--mono);font-size:10px;color:${isOverdue(t)?'#dc2626':'var(--tx3)'}">${t.due?t.due.slice(5):''}</span>`}
+        </div>
+      </div>`;
     };
 
-    vp.querySelectorAll('.sch-grid[data-trow]').forEach(grid => {
-      grid.onmousedown = e => {
-        if (e.button !== 0 || e.target.closest('.sch-item')) return;
-        const rect = grid.getBoundingClientRect(), tid = grid.dataset.trow;
-        const pxToMin = px => Math.max(startM, Math.min(endM, startM + Math.round((px - rect.left) / cw) * step));
-        const m0 = pxToMin(e.clientX); let m1 = Math.min(endM, m0 + step);
-        const mm = ev => { m1 = pxToMin(ev.clientX); const a = Math.min(m0, m1), b = Math.max(a + step, Math.max(m0, m1)); showTip(ev, `${minToHHMM(a)} - ${minToHHMM(b)} (${b-a}分)`); };
-        const mu = () => {
-          window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); hideTip(); state.justDraggedAt = Date.now();
-          const a = Math.min(m0, m1), b = Math.max(a + step, Math.max(m0, m1));
-          pushUndo(); state.data.schedules.push({ id:'S-'+Date.now(), ticketId:tid, date:state.sch.date, startMin:a, endMin:b, memo:'' });
-          markDirty(); renderMain();
+    let leftListHTML = '';
+    if (!leftTickets.length) leftListHTML = '<div style="padding:18px;text-align:center;color:var(--tx3);font-size:11.5px">対象のチケットがありません</div>';
+    else if (!s.weekGroupProj) leftListHTML = leftTickets.map(leftCardHTML).join('');
+    else {
+      const projs = sortedProjects().filter(p => leftTickets.some(t => t.projectId === p.id));
+      leftListHTML = projs.map(p => {
+        const items = leftTickets.filter(t => t.projectId === p.id);
+        const col = !!(s.weekCollapsed && s.weekCollapsed[p.id]);
+        return `<div class="wk-pgrp">
+          <div class="wk-pgrp-hd" data-wkpg="${esc(p.id)}">
+            <span style="display:inline-flex;align-items:center;gap:5px;min-width:0">
+              <span>${col?'▸':'▾'}</span>
+              <span class="p-dot" style="background:${esc(p.color)}"></span>
+              <span class="tag" style="background:${esc(p.color)}1a;color:${esc(p.color)}">${esc(p.code)}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span>
+            </span>
+            <span style="font-size:10.5px;color:var(--tx3)">${items.length}</span>
+          </div>
+          ${col ? '' : `<div class="wk-pgrp-bd">${items.map(leftCardHTML).join('')}</div>`}
+        </div>`;
+      }).join('');
+    }
+
+    const hdCols = days.map(d => {
+      const wd = new Date(d+'T00:00:00').getDay();
+      return `<div class="wk-day-hd ${d===tStr?'today ':''}${wd===0||wd===6?'wknd':''}">
+        <span class="wk-day-wd">${wdays[wd]}</span><span class="wk-day-num">${Number(d.slice(8))}</span>
+      </div>`;
+    }).join('');
+    const allDayCols = days.map(d => {
+      const dues = state.data.tickets.filter(t => t.due === d && t.status !== 'done' && (!state.selProjs.length || state.selProjs.includes(t.projectId)));
+      return `<div class="wk-allday-cell">${dues.map(t => `<div class="wk-due-pill" style="background:${esc(getProject(t.projectId).color)}" data-wkopen="${esc(t.id)}" title="期日: ${esc(t.id)} ${esc(t.title)}">⚑ ${esc(t.title)}</div>`).join('')}</div>`;
+    }).join('');
+    let timeLabels = '';
+    for (let m = startM; m < endM; m += 60) timeLabels += `<div class="wk-time-lbl" style="top:${((m-startM)/30)*24}px">${minToHHMM(m)}</div>`;
+
+    const dayColsHTML = days.map(d => {
+      const wd = new Date(d+'T00:00:00').getDay();
+      let slotsHTML = '';
+      for (let i = 0; i < slotCount; i++) {
+        const m = startM + i * 30;
+        slotsHTML += `<div class="wk-slot ${(m+30)%60===0?'hour-end':''}" data-date="${d}" data-min="${m}"></div>`;
+      }
+      const evsHTML = layoutDayEvents(state.data.schedules.filter(it => it.date === d && it.endMin > startM && it.startMin < endM)).map(ev => {
+        const tk = state.data.tickets.find(x => x.id === ev.ticketId); if (!tk) return '';
+        const pr = getProject(tk.projectId);
+        const top = Math.max(0, ((ev.startMin - startM) / 30) * 24);
+        const h = Math.max(20, Math.min(totalH, ((ev.endMin - startM) / 30) * 24) - top - 2);
+        const wPct = 100 / ev._cols, lPct = ev._col * wPct;
+        return `<div class="wk-ev" draggable="true" data-wkev="${esc(ev.id)}" data-evtid="${esc(tk.id)}" style="top:${top}px;height:${h}px;left:calc(${lPct}% + 2px);width:calc(${wPct}% - 4px);background:${esc(pr.color)}" title="${minToHHMM(ev.startMin)}-${minToHHMM(ev.endMin)} [${esc(pr.code)}] ${esc(tk.title)}">
+          <div class="wk-ev-tm">${minToHHMM(ev.startMin)}-${minToHHMM(ev.endMin)} [${esc(pr.code)}]</div>
+          <div class="wk-ev-ttl">${esc(tk.title||'(無題)')}</div>
+          <button type="button" class="wk-ev-del" data-wkevdel="${esc(ev.id)}">×</button>
+          <div class="wk-ev-rz" data-wkevrz="${esc(ev.id)}"></div>
+        </div>`;
+      }).join('');
+      return `<div class="wk-day-col ${d===tStr?'today ':''}${wd===0||wd===6?'wknd':''}" data-date="${d}" style="height:${totalH}px">${slotsHTML}${evsHTML}</div>`;
+    }).join('');
+
+    vp.innerHTML = `${ctrl}
+      <div class="wk-layout" id="wkLayout">
+        <aside class="wk-left" id="wkLeft" style="width:${s.weekLeftW||290}px">
+          <div class="wk-left-hd">
+            <div class="wk-seg">
+              <button type="button" class="${s.weekStatus==='both'?'active':''}" data-wkst="both">未着手＋ToDo</button>
+              <button type="button" class="${s.weekStatus==='doing'?'active':''}" data-wkst="doing">ToDoのみ</button>
+              <button type="button" class="${s.weekStatus==='todo'?'active':''}" data-wkst="todo">未着手のみ</button>
+            </div>
+            <div class="wk-left-opt">
+              <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="wkUnplacedChk" ${s.weekUnplacedOnly?'checked':''} />未配置のみ</label>
+              <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="wkGrpChk" ${s.weekGroupProj?'checked':''} />PJ別線引</label>
+            </div>
+          </div>
+          <div class="wk-left-bd">${leftListHTML}</div>
+          <div class="wk-drop-hint hidden" id="wkDropHint"><span>↩ ここにドロップして</span><span>時間割から外す（左へ戻す）</span></div>
+        </aside>
+        <div class="wk-splitter" id="wkSplitter"></div>
+        <section class="wk-right">
+          <div class="wk-cal-hd"><div class="wk-time-gutter">${Number(days[0].slice(5,7))}月</div><div class="wk-day-cols-hd">${hdCols}</div></div>
+          <div class="wk-allday"><div class="wk-time-gutter" style="font-size:9.5px">期日</div><div class="wk-allday-cols">${allDayCols}</div></div>
+          <div class="wk-cal-scroll"><div class="wk-cal-body" style="height:${totalH}px">
+            <div class="wk-time-axis" style="height:${totalH}px">${timeLabels}</div>
+            <div class="wk-days-grid" id="wkDaysGrid" style="height:${totalH}px">${dayColsHTML}</div>
+          </div></div>
+        </section>
+      </div>`;
+
+    const d0 = days[0], d1 = days[days.length-1];
+    document.getElementById('wkPeriodLbl').textContent = `${d0.slice(0,4)}年 ${Number(d0.slice(5,7))}/${Number(d0.slice(8))}〜${Number(d1.slice(5,7))}/${Number(d1.slice(8))}`;
+    updateWeekNowLine();
+
+    document.getElementById('schModeDay').onclick = () => { s.mode = 'day'; savePrefs(); renderMain(); };
+    document.getElementById('schModeTime').onclick = () => { s.mode = 'time'; savePrefs(); renderMain(); };
+    document.getElementById('schModeWeek').onclick = () => { s.mode = 'week'; savePrefs(); renderMain(); };
+    document.getElementById('wkPrev').onclick = () => { s.weekStart = addDays(s.weekStart, -7); savePrefs(); renderMain(); };
+    document.getElementById('wkThis').onclick = () => { s.weekStart = getMondayOf(todayStr()); savePrefs(); renderMain(); };
+    document.getElementById('wkNext').onclick = () => { s.weekStart = addDays(s.weekStart, 7); savePrefs(); renderMain(); };
+    vp.querySelectorAll('[data-wkd]').forEach(b => { b.onclick = () => { s.weekDays = b.dataset.wkd; savePrefs(); renderMain(); }; });
+    document.getElementById('wkRangeSel').onchange = e => { s.weekRange = e.target.value; savePrefs(); renderMain(); };
+    vp.querySelectorAll('[data-wkst]').forEach(b => { b.onclick = () => { s.weekStatus = b.dataset.wkst; savePrefs(); renderMain(); }; });
+    document.getElementById('wkUnplacedChk').onchange = e => { s.weekUnplacedOnly = e.target.checked; savePrefs(); renderMain(); };
+    document.getElementById('wkGrpChk').onchange = e => { s.weekGroupProj = e.target.checked; savePrefs(); renderMain(); };
+    vp.querySelectorAll('[data-wkpg]').forEach(el => {
+      el.onclick = () => { if (!s.weekCollapsed) s.weekCollapsed = {}; s.weekCollapsed[el.dataset.wkpg] = !s.weekCollapsed[el.dataset.wkpg]; savePrefs(); renderMain(); };
+    });
+
+    const splitter = document.getElementById('wkSplitter'), leftPane = document.getElementById('wkLeft');
+    splitter.onmousedown = e => {
+      e.preventDefault(); splitter.classList.add('dragging');
+      const sx = e.clientX, sw = leftPane.offsetWidth;
+      const mm = ev => { s.weekLeftW = Math.max(210, Math.min(480, sw + (ev.clientX - sx))); leftPane.style.width = s.weekLeftW + 'px'; };
+      const mu = () => { splitter.classList.remove('dragging'); window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); savePrefs(); };
+      window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu);
+    };
+    vp.querySelectorAll('[data-wkopen]').forEach(el => { el.onclick = () => openTicketDrawer(el.dataset.wkopen); });
+
+    const flashTicketInWeek = tid => {
+      const slots = state.data.schedules.filter(x => x.ticketId === tid).sort((a,b) => a.date.localeCompare(b.date) || a.startMin - b.startMin);
+      if (!slots.length) return;
+      if (!slots.some(x => days.includes(x.date))) {
+        s.weekStart = getMondayOf(slots[0].date);
+        const wd = new Date(slots[0].date + 'T00:00:00').getDay();
+        if ((wd === 0 || wd === 6) && s.weekDays === 'weekdays') s.weekDays = 'full';
+        else if (wd >= 1 && wd <= 5 && s.weekDays === 'weekend') s.weekDays = 'full';
+        savePrefs(); renderMain(); setTimeout(() => flashTicketInWeek(tid), 40); return;
+      }
+      const evEls = [...document.querySelectorAll(`.wk-ev[data-evtid="${CSS.escape(tid)}"]`)];
+      if (!evEls.length) { s.weekRange = '00-24'; savePrefs(); renderMain(); setTimeout(() => flashTicketInWeek(tid), 40); return; }
+      evEls[0].scrollIntoView({ behavior:'smooth', block:'center' });
+      evEls.forEach(el => { el.classList.remove('flash-highlight'); void el.offsetWidth; el.classList.add('flash-highlight'); setTimeout(() => el.classList.remove('flash-highlight'), 2900); });
+    };
+
+    let dragPayload = null;
+    const dropHint = document.getElementById('wkDropHint');
+    vp.querySelectorAll('.wk-card').forEach(card => {
+      card.onclick = () => { if (card.dataset.placed === '1') flashTicketInWeek(card.dataset.wktid); else openTicketDrawer(card.dataset.wktid); };
+      card.ondragstart = e => { dragPayload = { kind:'ticket', tid:card.dataset.wktid }; e.dataTransfer.setData('text/plain', JSON.stringify(dragPayload)); };
+      card.ondragend = () => { dragPayload = null; };
+    });
+
+    const deleteEv = eid => {
+      pushUndo(); state.data.schedules = state.data.schedules.filter(x => x.id !== eid);
+      markDirty(); renderMain(); showToast({ title:'時間割から外しました', duration:1600 });
+    };
+    vp.querySelectorAll('[data-wkevdel]').forEach(b => { b.onmousedown = e => e.stopPropagation(); b.onclick = e => { e.stopPropagation(); deleteEv(b.dataset.wkevdel); }; });
+    vp.querySelectorAll('.wk-ev').forEach(evEl => {
+      const eid = evEl.dataset.wkev;
+      evEl.onclick = e => { if (!e.target.closest('.wk-ev-del') && !e.target.closest('.wk-ev-rz')) openTicketDrawer(evEl.dataset.evtid); };
+      evEl.oncontextmenu = e => { e.preventDefault(); deleteEv(eid); };
+      evEl.ondragstart = e => {
+        if (e.target.closest('.wk-ev-rz') || e.target.closest('.wk-ev-del')) { e.preventDefault(); return; }
+        dragPayload = { kind:'event', eid }; e.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
+        leftPane.classList.add('drop-remove-active'); dropHint.classList.remove('hidden');
+      };
+      evEl.ondragend = () => { dragPayload = null; leftPane.classList.remove('drop-remove-active'); dropHint.classList.add('hidden'); };
+    });
+    vp.querySelectorAll('[data-wkevrz]').forEach(rz => {
+      rz.onmousedown = e => {
+        e.preventDefault(); e.stopPropagation();
+        const it = state.data.schedules.find(x => x.id === rz.dataset.wkevrz); if (!it) return;
+        const evEl = rz.closest('.wk-ev'), sy = e.clientY, oEnd = it.endMin;
+        const mm = ev => {
+          it.endMin = Math.max(it.startMin + 30, Math.min(endM, oEnd + Math.round((ev.clientY - sy) / 24) * 30));
+          evEl.style.height = Math.max(20, ((it.endMin - Math.max(startM, it.startMin)) / 30) * 24 - 2) + 'px';
         };
+        const mu = () => { window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); pushUndo(); markDirty(); renderMain(); };
         window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu);
       };
     });
 
-    vp.querySelectorAll('.sch-del[data-sdel]').forEach(btn => {
-      btn.onmousedown = e => e.stopPropagation();
-      btn.onclick = e => { e.stopPropagation(); deleteScheduleItem(btn.dataset.sdel); };
-    });
-
-    vp.querySelectorAll('.sch-item[data-sid]').forEach(el => {
-      el.onclick = e => e.stopPropagation();
-      el.oncontextmenu = e => { e.preventDefault(); e.stopPropagation(); deleteScheduleItem(el.dataset.sid); };
-      el.onmousedown = e => {
-        if (e.target.closest('.sch-del')) return;
-        e.stopPropagation();
-        if (e.button !== 0) return;
-        const it = state.data.schedules.find(x => x.id === el.dataset.sid); if (!it) return;
-        const edge = e.target.dataset.edge || 'move', sx = e.clientX, oS = it.startMin, oE = it.endMin;
-        let moved = false;
-        const mm = ev => {
-          const dm = Math.round((ev.clientX - sx) / cw) * step;
-          if (Math.abs(ev.clientX - sx) > 3 || dm !== 0) moved = true;
-          if (edge === 'move') {
-            const dur = oE - oS, ns = Math.max(startM, Math.min(endM - dur, oS + dm));
-            it.startMin = ns; it.endMin = ns + dur;
-            const under = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.sch-grid[data-trow]');
-            if (under && under.dataset.trow !== it.ticketId) { it.ticketId = under.dataset.trow; moved = true; }
-          } else if (edge === 'l') {
-            it.startMin = Math.max(startM, Math.min(oE - step, oS + dm));
-          } else {
-            it.endMin = Math.max(oS + step, Math.min(endM, oE + dm));
-          }
-          el.style.left = ((it.startMin - startM) / step) * cw + 'px';
-          el.style.width = ((it.endMin - it.startMin) / step) * cw + 'px';
-          showTip(ev, `${minToHHMM(it.startMin)} - ${minToHHMM(it.endMin)} (${it.endMin - it.startMin}分)`);
-        };
-        const mu = () => {
-          window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', mu); hideTip();
-          if (moved) { state.justDraggedAt = Date.now(); markDirty(); renderMain(); }
-          else { openSchEditModal(it); }
-        };
-        window.addEventListener('mousemove', mm); window.addEventListener('mouseup', mu);
+    leftPane.ondragover = e => { if (dragPayload && dragPayload.kind === 'event') { e.preventDefault(); leftPane.classList.add('drop-remove-active'); dropHint.classList.remove('hidden'); } };
+    leftPane.ondrop = e => {
+      leftPane.classList.remove('drop-remove-active'); dropHint.classList.add('hidden');
+      let p = dragPayload; if (!p) { try { p = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (_) {} }
+      if (p && p.kind === 'event' && p.eid) { e.preventDefault(); deleteEv(p.eid); }
+    };
+    vp.querySelectorAll('.wk-slot').forEach(slot => {
+      slot.ondragover = e => { e.preventDefault(); slot.classList.add('drag-over'); };
+      slot.ondragleave = () => slot.classList.remove('drag-over');
+      slot.ondrop = e => {
+        e.preventDefault(); slot.classList.remove('drag-over');
+        let p = dragPayload; if (!p) { try { p = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (_) {} }
+        if (!p) return;
+        const date = slot.dataset.date, m = Number(slot.dataset.min);
+        if (p.kind === 'ticket' && p.tid) {
+          pushUndo(); state.data.schedules.push({ id:'S-'+Date.now(), ticketId:p.tid, date, startMin:m, endMin:Math.min(1440, m + 60), memo:'' });
+          markDirty(); renderMain(); showToast({ title:`${date.slice(5)} ${minToHHMM(m)} に配置しました`, type:'success', duration:1600 });
+        } else if (p.kind === 'event' && p.eid) {
+          const it = state.data.schedules.find(x => x.id === p.eid); if (!it) return;
+          const dur = Math.max(30, it.endMin - it.startMin);
+          pushUndo(); it.date = date; it.startMin = m; it.endMin = Math.min(1440, m + dur);
+          markDirty(); renderMain();
+        }
       };
     });
   }
 
   // --- 3. 階層ツリービュー ---
   function renderTree(vp) {
-    const list = getFilteredTickets(false);
-    const idSet = new Set(list.map(t => t.id));
+    const list = getFilteredTickets(false), idSet = new Set(list.map(t => t.id));
     const roots = list.filter(t => !t.parentId || !idSet.has(t.parentId));
     const renderNode = (t, depth) => {
-      const pr = getProject(t.projectId);
-      const st = STATUSES.find(s => s.id === t.status) || STATUSES[0];
-      const children = list.filter(c => c.parentId === t.id);
-      const doneCh = children.filter(c => c.status === 'done').length;
-      const pct = children.length ? Math.round((doneCh / children.length) * 100) : 0;
-      const selCls = state.selId === t.id ? 'tree-selected' : '';
-      let h = `<div class="tree-row ${selCls}" style="margin-left:${depth*22}px;border-left:4px solid ${esc(pr.color)}" data-tid="${esc(t.id)}">
+      const pr = getProject(t.projectId), st = STATUSES.find(s => s.id === t.status) || STATUSES[0];
+      const ch = list.filter(c => c.parentId === t.id), doneCh = ch.filter(c => c.status === 'done').length;
+      const pct = ch.length ? Math.round((doneCh / ch.length) * 100) : 0;
+      let h = `<div class="tree-row ${state.selId===t.id?'tree-selected':''}" style="margin-left:${depth*22}px;border-left:4px solid ${esc(pr.color)}" data-tid="${esc(t.id)}">
         <span class="t-id">${esc(t.id)}</span>
         <span class="tag" style="background:${esc(pr.color)}1a;color:${esc(pr.color)}">${esc(pr.code)}</span>
         <span class="tag" style="background:${st.color}1a;color:${st.color}">${st.label}</span>
         <span class="t-ttl">${esc(t.title||'(無題)')}</span>
-        ${children.length ? `<span style="font-size:11px;color:var(--tx3)"><span class="prog-mini"><i style="width:${pct}%"></i></span> ${doneCh}/${children.length}</span>` : ''}
+        ${ch.length ? `<span style="font-size:11px;color:var(--tx3)"><span class="prog-mini"><i style="width:${pct}%"></i></span> ${doneCh}/${ch.length}</span>` : ''}
         <span style="font-family:var(--mono);font-size:11px;color:${isOverdue(t)?'#dc2626':'var(--tx3)'}">${t.due||''}</span>
       </div>`;
-      children.forEach(c => { h += renderNode(c, depth + 1); });
+      ch.forEach(c => { h += renderNode(c, depth + 1); });
       return h;
     };
     vp.innerHTML = roots.length ? roots.map(r => renderNode(r, 0)).join('') : '<div style="padding:20px;color:var(--tx3)">該当するチケットがありません</div>';
@@ -1824,19 +2024,15 @@
 
   // --- 4. コンパクトグリッドビュー ---
   function renderGrid(vp) {
-    const list = getFilteredTickets(false);
-    const { key, dir } = state.gridSort;
+    const list = getFilteredTickets(false), { key, dir } = state.gridSort;
     list.sort((a,b) => {
-      let va = a[key] || '', vb = b[key] || '';
-      if (key === 'priority') { va = PRIOS[a.priority]?.w || 0; vb = PRIOS[b.priority]?.w || 0; return (va - vb) * dir; }
-      return String(va).localeCompare(String(vb)) * dir;
+      if (key === 'priority') return ((PRIOS[a.priority]?.w||0) - (PRIOS[b.priority]?.w||0)) * dir;
+      return String(a[key]||'').localeCompare(String(b[key]||'')) * dir;
     });
     const th = (k, lbl) => `<th data-sort="${k}">${lbl}${key===k?(dir>0?' ▲':' ▼'):''}</th>`;
     const dropbar = `<div class="g-dropbar hidden" id="gDropbar">${STATUSES.map(s => `<div class="g-dropzone" data-gst="${s.id}">${s.label}へ移動</div>`).join('')}</div>`;
     const rows = list.map(t => {
-      const pr = getProject(t.projectId), cat = getCategory(t.categoryId);
-      const st = STATUSES.find(s => s.id === t.status) || STATUSES[0];
-      const prio = PRIOS[t.priority] || PRIOS.medium;
+      const pr = getProject(t.projectId), cat = getCategory(t.categoryId), st = STATUSES.find(s => s.id === t.status) || STATUSES[0], prio = PRIOS[t.priority] || PRIOS.medium;
       return `<tr class="${state.selId===t.id?'grid-selected':''}" draggable="true" data-tid="${esc(t.id)}">
         <td style="font-family:var(--mono);font-weight:700">${esc(t.id)}</td>
         <td><span class="tag" style="background:${esc(pr.color)}1a;color:${esc(pr.color)}">${esc(pr.code)}</span></td>
@@ -1845,8 +2041,7 @@
         <td><span class="tag" style="background:${prio.bg};color:${prio.fg}">${prio.label}</span></td>
         <td><span class="tag" style="background:${esc(cat.color)}1a;color:${esc(cat.color)}">${esc(cat.name)}</span></td>
         <td style="font-family:var(--mono);${isOverdue(t)?'color:#dc2626;font-weight:700':''}">${t.due||''}</td>
-        <td>${esc(t.requester)}</td>
-        <td>${esc(t.reporter)}</td>
+        <td>${esc(t.requester)}</td><td>${esc(t.reporter)}</td>
       </tr>`;
     }).join('');
     vp.innerHTML = `${dropbar}<div style="border:1px solid var(--bd);border-radius:8px;overflow:auto"><table class="g-tbl">
@@ -1854,12 +2049,7 @@
       <tbody>${rows}</tbody>
     </table></div>`;
     vp.querySelectorAll('th[data-sort]').forEach(el => {
-      el.onclick = () => {
-        const k = el.dataset.sort;
-        if (state.gridSort.key === k) state.gridSort.dir *= -1;
-        else state.gridSort = { key:k, dir:1 };
-        renderMain();
-      };
+      el.onclick = () => { state.gridSort = state.gridSort.key === el.dataset.sort ? { key:el.dataset.sort, dir:state.gridSort.dir*-1 } : { key:el.dataset.sort, dir:1 }; renderMain(); };
     });
     const db = document.getElementById('gDropbar');
     vp.querySelectorAll('tbody tr').forEach(tr => {
@@ -1879,62 +2069,46 @@
     });
   }
 
-  // --- 詳細ドロワー & ドラフト作成 & フローティングウインドウ ---
+  // --- ドロワー & ドラフト ---
   function openNewDraft(opts={}) {
-    const defProj = opts.projectId || (state.selProjs.length === 1 ? state.selProjs[0] : 'proj_unassigned');
     state.selId = null;
     state.draft = {
-      id: 'NEW', title:'', status: opts.status || 'todo', priority:'medium',
-      projectId: defProj, categoryId: state.data.categories[0]?.id || 'cat_dev',
-      start: todayStr(), due:'', reminder:'', requester:'', reporter:'', summary:'',
-      parentId: opts.parentId || null, relatedIds:[]
+      id:'NEW', title:'', status:opts.status||'todo', priority:'medium',
+      projectId:opts.projectId||(state.selProjs.length===1?state.selProjs[0]:'proj_unassigned'),
+      categoryId:state.data.categories[0]?.id||'cat_dev',
+      start:todayStr(), due:'', reminder:'', requester:'', reporter:'', summary:'',
+      parentId:opts.parentId||null, relatedIds:[]
     };
-    state.floating = true;
-    showDrawer();
+    state.floating = true; showDrawer();
     setTimeout(() => document.getElementById('edTitle').focus(), 30);
   }
-
   function openTicketDrawer(id, pushHist=false) {
     if (pushHist && state.selId && state.selId !== id) state.navHist.push(state.selId);
-    state.draft = null;
-    state.selId = id;
-    showDrawer();
-    renderMain();
+    state.draft = null; state.selId = id; showDrawer(); renderMain();
   }
-
   function showDrawer() {
-    const dr = document.getElementById('drawer');
-    const ov = document.getElementById('drawerOverlay');
-    dr.classList.remove('hidden');
-    dr.classList.toggle('floating', state.floating);
-    ov.classList.toggle('hidden', !state.floating);
+    const dr = document.getElementById('drawer'), ov = document.getElementById('drawerOverlay');
+    dr.classList.remove('hidden'); dr.classList.toggle('floating', state.floating); ov.classList.toggle('hidden', !state.floating);
     if (!state.floating) { dr.style.left = ''; dr.style.top = ''; dr.style.transform = ''; }
     document.getElementById('btnFloatToggle').textContent = state.floating ? '◧' : '🗖';
-    document.getElementById('btnFloatToggle').title = state.floating ? '右パネルに戻す' : 'ウインドウ化';
     renderDrawerContent();
   }
-
   function closeDrawer() {
     state.selId = null; state.draft = null; state.navHist = [];
     document.getElementById('drawer').classList.add('hidden');
     document.getElementById('drawerOverlay').classList.add('hidden');
     renderMain();
   }
-
   function commitDraftIfNeeded(force=false) {
     if (!state.draft) return state.data.tickets.find(x => x.id === state.selId) || null;
-    const ttl = document.getElementById('edTitle').value.trim();
-    const sum = document.getElementById('edSum').value.trim();
+    const ttl = document.getElementById('edTitle').value.trim(), sum = document.getElementById('edSum').value.trim();
     if (!force && !ttl && !sum) return null;
     pushUndo();
     const newId = 'TD-' + String(state.data.nextSeq++).padStart(3,'0');
-    const tk = { ...state.draft, id:newId, title: ttl || '(無題)', summary: sum };
-    state.data.tickets.unshift(tk);
-    state.draft = null; state.selId = newId;
-    markDirty(); renderAll();
-    return tk;
+    const tk = { ...state.draft, id:newId, title:ttl||'(無題)', summary:sum };
+    state.data.tickets.unshift(tk); state.draft = null; state.selId = newId;
+    markDirty(); renderAll(); return tk;
   }
-
   function renderDrawerContent() {
     const tk = state.draft || state.data.tickets.find(x => x.id === state.selId);
     if (!tk) return closeDrawer();
@@ -1943,46 +2117,33 @@
     document.getElementById('btnDraftCommit').classList.toggle('hidden', !isDraft);
     document.getElementById('btnDelTk').classList.toggle('hidden', isDraft);
     document.getElementById('btnBackHist').classList.toggle('hidden', !state.navHist.length);
-
     document.getElementById('edStatus').innerHTML = STATUSES.map(s => `<option value="${s.id}">${s.label}</option>`).join('');
     document.getElementById('edProj').innerHTML = sortedProjects().map(p => `<option value="${esc(p.id)}">[${esc(p.code)}] ${esc(p.name)}</option>`).join('');
     document.getElementById('edCat').innerHTML = state.data.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    document.getElementById('edTitle').value = tk.title||''; document.getElementById('edStatus').value = tk.status;
+    document.getElementById('edPrio').value = tk.priority; document.getElementById('edProj').value = tk.projectId;
+    document.getElementById('edCat').value = tk.categoryId; document.getElementById('edStart').value = tk.start||'';
+    document.getElementById('edDue').value = tk.due||''; document.getElementById('edRem').value = tk.reminder||'';
+    document.getElementById('edReq').value = tk.requester||''; document.getElementById('edRep').value = tk.reporter||'';
+    document.getElementById('edSum').value = tk.summary||'';
 
-    document.getElementById('edTitle').value = tk.title || '';
-    document.getElementById('edStatus').value = tk.status;
-    document.getElementById('edPrio').value = tk.priority;
-    document.getElementById('edProj').value = tk.projectId;
-    document.getElementById('edCat').value = tk.categoryId;
-    document.getElementById('edStart').value = tk.start || '';
-    document.getElementById('edDue').value = tk.due || '';
-    document.getElementById('edRem').value = tk.reminder || '';
-    document.getElementById('edReq').value = tk.requester || '';
-    document.getElementById('edRep').value = tk.reporter || '';
-    document.getElementById('edSum').value = tk.summary || '';
-
-    const pEl = document.getElementById('relParent');
     const pt = tk.parentId ? state.data.tickets.find(x => x.id === tk.parentId) : null;
-    pEl.innerHTML = pt ? `<div class="rel-chip"><span style="cursor:pointer;color:var(--ac)" data-jump="${esc(pt.id)}">${esc(pt.id)} ${esc(pt.title)}</span><button type="button" class="btn btn-sm" id="btnClrP">✕</button></div>` : '<span style="font-size:11px;color:var(--tx3)">未設定</span>';
+    document.getElementById('relParent').innerHTML = pt ? `<div class="rel-chip"><span style="cursor:pointer;color:var(--ac)" data-jump="${esc(pt.id)}">${esc(pt.id)} ${esc(pt.title)}</span><button type="button" class="btn btn-sm" id="btnClrP">✕</button></div>` : '<span style="font-size:11px;color:var(--tx3)">未設定</span>';
     const clrP = document.getElementById('btnClrP');
     if (clrP) clrP.onclick = () => { if (!isDraft) pushUndo(); tk.parentId = null; if (!isDraft) markDirty(); renderAll(); };
 
     const chs = isDraft ? [] : state.data.tickets.filter(x => x.parentId === tk.id);
-    const doneCh = chs.filter(x => x.status === 'done').length;
-    document.getElementById('relChProg').textContent = chs.length ? `(${doneCh}/${chs.length})` : '';
+    document.getElementById('relChProg').textContent = chs.length ? `(${chs.filter(x=>x.status==='done').length}/${chs.length})` : '';
     document.getElementById('relChildren').innerHTML = chs.length ? chs.map(c => `<div class="rel-chip"><span style="cursor:pointer;color:var(--ac)" data-jump="${esc(c.id)}">${esc(c.id)} ${esc(c.title)}</span><span style="font-size:10.5px;color:var(--tx3)">${(STATUSES.find(s=>s.id===c.status)||STATUSES[0]).label}</span></div>`).join('') : '<span style="font-size:11px;color:var(--tx3)">なし</span>';
-
-    const rels = (tk.relatedIds || []).map(id => state.data.tickets.find(x => x.id === id)).filter(Boolean);
+    const rels = (tk.relatedIds||[]).map(id => state.data.tickets.find(x => x.id === id)).filter(Boolean);
     document.getElementById('relRelated').innerHTML = rels.length ? rels.map(r => `<div class="rel-chip"><span style="cursor:pointer;color:var(--ac)" data-jump="${esc(r.id)}">${esc(r.id)} ${esc(r.title)}</span><button type="button" class="btn btn-sm" data-unrel="${esc(r.id)}">✕</button></div>`).join('') : '<span style="font-size:11px;color:var(--tx3)">なし</span>';
-
     document.querySelectorAll('[data-jump]').forEach(el => { el.onclick = () => openTicketDrawer(el.dataset.jump, true); });
     document.querySelectorAll('[data-unrel]').forEach(btn => {
       btn.onclick = () => {
-        if (isDraft) return;
-        pushUndo();
-        const rid = btn.dataset.unrel;
-        tk.relatedIds = tk.relatedIds.filter(x => x !== rid);
-        const other = state.data.tickets.find(x => x.id === rid);
-        if (other) other.relatedIds = other.relatedIds.filter(x => x !== tk.id);
+        if (isDraft) return; pushUndo();
+        tk.relatedIds = tk.relatedIds.filter(x => x !== btn.dataset.unrel);
+        const o = state.data.tickets.find(x => x.id === btn.dataset.unrel);
+        if (o) o.relatedIds = o.relatedIds.filter(x => x !== tk.id);
         markDirty(); renderAll();
       };
     });
@@ -1991,56 +2152,36 @@
   function bindDrawerFields() {
     const sync = (field, elId) => {
       const el = document.getElementById(elId);
-      const evName = (el.tagName === 'SELECT' || el.type === 'date') ? 'change' : 'input';
-      el.addEventListener(evName, () => {
-        if (state.draft) {
-          state.draft[field] = el.value;
-          if ((field === 'title' || field === 'summary') && el.value.trim()) {
-            commitDraftIfNeeded(false);
-          }
-          return;
-        }
-        const tk = state.data.tickets.find(x => x.id === state.selId);
-        if (!tk) return;
-        tk[field] = el.value;
-        markDirty(); updateChrome(); renderMain();
+      el.addEventListener((el.tagName === 'SELECT' || el.type === 'date') ? 'change' : 'input', () => {
+        if (state.draft) { state.draft[field] = el.value; if ((field === 'title' || field === 'summary') && el.value.trim()) commitDraftIfNeeded(false); return; }
+        const tk = state.data.tickets.find(x => x.id === state.selId); if (!tk) return;
+        tk[field] = el.value; markDirty(); updateChrome(); renderMain();
       });
     };
-    sync('title','edTitle'); sync('status','edStatus'); sync('priority','edPrio');
-    sync('projectId','edProj'); sync('categoryId','edCat'); sync('start','edStart');
-    sync('due','edDue'); sync('reminder','edRem'); sync('requester','edReq');
-    sync('reporter','edRep'); sync('summary','edSum');
-
+    sync('title','edTitle'); sync('status','edStatus'); sync('priority','edPrio'); sync('projectId','edProj');
+    sync('categoryId','edCat'); sync('start','edStart'); sync('due','edDue'); sync('reminder','edRem');
+    sync('requester','edReq'); sync('reporter','edRep'); sync('summary','edSum');
     document.getElementById('btnDraftCommit').onclick = () => commitDraftIfNeeded(true);
     document.getElementById('btnCloseDr').onclick = closeDrawer;
     document.getElementById('drawerOverlay').onclick = closeDrawer;
     document.getElementById('btnBackHist').onclick = () => { if (state.navHist.length) openTicketDrawer(state.navHist.pop(), false); };
     document.getElementById('btnFloatToggle').onclick = () => { state.floating = !state.floating; showDrawer(); };
     document.getElementById('btnDelTk').onclick = () => {
-      const tk = state.data.tickets.find(x => x.id === state.selId);
-      if (!tk) return;
-      showConfirm('チケット削除', `${tk.id}「${tk.title}」を削除しますか？（Ctrl+Zで戻せます）`, () => {
+      const tk = state.data.tickets.find(x => x.id === state.selId); if (!tk) return;
+      showConfirm('チケット削除', `${tk.id}「${tk.title}」を削除しますか？`, () => {
         pushUndo();
         state.data.tickets = state.data.tickets.filter(x => x.id !== tk.id);
         state.data.tickets.forEach(x => { if (x.parentId === tk.id) x.parentId = null; x.relatedIds = x.relatedIds.filter(r => r !== tk.id); });
         state.data.schedules = state.data.schedules.filter(s => s.ticketId !== tk.id);
-        markDirty(); closeDrawer(); renderAll();
-        showToast({ title:`${tk.id} を削除しました`, duration:1800 });
+        markDirty(); closeDrawer(); renderAll(); showToast({ title:`${tk.id} を削除しました`, duration:1800 });
       }, '削除');
     };
-    document.getElementById('btnAddCh').onclick = () => {
-      const tk = state.draft ? commitDraftIfNeeded(true) : state.data.tickets.find(x => x.id === state.selId);
-      if (!tk) return;
-      openNewDraft({ parentId:tk.id, projectId:tk.projectId });
-    };
+    document.getElementById('btnAddCh').onclick = () => { const tk = state.draft ? commitDraftIfNeeded(true) : state.data.tickets.find(x => x.id === state.selId); if (tk) openNewDraft({ parentId:tk.id, projectId:tk.projectId }); };
     document.getElementById('btnPickP').onclick = () => openTicketPicker('parent');
     document.getElementById('btnPickR').onclick = () => openTicketPicker('related');
-
-    const hd = document.getElementById('drHeader');
-    hd.onmousedown = e => {
+    document.getElementById('drHeader').onmousedown = e => {
       if (!state.floating || e.target.closest('button')) return;
-      const dr = document.getElementById('drawer');
-      const rect = dr.getBoundingClientRect();
+      const dr = document.getElementById('drawer'), rect = dr.getBoundingClientRect();
       dr.style.transform = 'none'; dr.style.left = rect.left + 'px'; dr.style.top = rect.top + 'px';
       const ox = e.clientX - rect.left, oy = e.clientY - rect.top;
       const mm = ev => { dr.style.left = Math.max(0, Math.min(window.innerWidth-100, ev.clientX - ox)) + 'px'; dr.style.top = Math.max(0, Math.min(window.innerHeight-60, ev.clientY - oy)) + 'px'; };
@@ -2050,117 +2191,72 @@
   }
 
   function openTicketPicker(mode) {
-    const cur = state.draft ? commitDraftIfNeeded(true) : state.data.tickets.find(x => x.id === state.selId);
-    if (!cur) return;
+    const cur = state.draft ? commitDraftIfNeeded(true) : state.data.tickets.find(x => x.id === state.selId); if (!cur) return;
     document.getElementById('pickTtl').textContent = mode === 'parent' ? '親チケットを選択' : '関連チケットを追加';
     const qEl = document.getElementById('pickQ'); qEl.value = '';
     const renderL = () => {
       const q = qEl.value.trim().toLowerCase();
-      const cands = state.data.tickets.filter(t => t.id !== cur.id && (!q || `${t.id} ${t.title}`.toLowerCase().includes(q)));
-      document.getElementById('pickList').innerHTML = cands.map(t => `<button type="button" class="rel-chip" style="width:100%;text-align:left" data-pk="${esc(t.id)}"><span><b>${esc(t.id)}</b> ${esc(t.title)}</span><span style="font-size:10.5px;color:var(--tx3)">${esc(getProject(t.projectId).code)}</span></button>`).join('');
+      document.getElementById('pickList').innerHTML = state.data.tickets.filter(t => t.id !== cur.id && (!q || `${t.id} ${t.title}`.toLowerCase().includes(q)))
+        .map(t => `<button type="button" class="rel-chip" style="width:100%;text-align:left" data-pk="${esc(t.id)}"><span><b>${esc(t.id)}</b> ${esc(t.title)}</span><span style="font-size:10.5px;color:var(--tx3)">${esc(getProject(t.projectId).code)}</span></button>`).join('');
       document.querySelectorAll('[data-pk]').forEach(b => {
         b.onclick = () => {
-          pushUndo();
-          const tid = b.dataset.pk;
+          pushUndo(); const tid = b.dataset.pk;
           if (mode === 'parent') cur.parentId = tid;
           else {
             if (!cur.relatedIds.includes(tid)) cur.relatedIds.push(tid);
-            const other = state.data.tickets.find(x => x.id === tid);
-            if (other && !other.relatedIds.includes(cur.id)) other.relatedIds.push(cur.id);
+            const o = state.data.tickets.find(x => x.id === tid);
+            if (o && !o.relatedIds.includes(cur.id)) o.relatedIds.push(cur.id);
           }
           markDirty(); document.getElementById('mPick').classList.add('hidden'); renderAll();
         };
       });
     };
-    qEl.oninput = renderL; renderL();
-    document.getElementById('mPick').classList.remove('hidden');
+    qEl.oninput = renderL; renderL(); document.getElementById('mPick').classList.remove('hidden');
   }
 
-  // --- Copilot / Power Automate 受信箱（3タブ承認モーダル） ---
+  // --- 受信箱 ---
   function updateInboxBadge() {
     const cnt = state.inboxItems.length;
-    const el = document.getElementById('inboxCnt');
-    el.textContent = cnt; el.classList.toggle('hidden', cnt === 0);
+    const el = document.getElementById('inboxCnt'); el.textContent = cnt; el.classList.toggle('hidden', cnt === 0);
     const tc = document.getElementById('ibTabCnt'); if (tc) tc.textContent = cnt;
   }
-  function makeSourceId(it) {
-    return it.sourceId ? String(it.sourceId) : hashStr(`${it.title||''}|${it.requester||''}|${it.due||''}`);
-  }
-  function guessProjectId(hint) {
-    if (!hint) return 'proj_unassigned';
-    const h = String(hint).toLowerCase();
-    const hit = state.data.projects.find(p => p.code.toLowerCase() === h || p.name.toLowerCase().includes(h) || h.includes(p.name.toLowerCase()));
-    return hit ? hit.id : 'proj_unassigned';
-  }
-  function guessCategoryId(hint) {
-    if (!hint) return state.data.categories[0]?.id || 'cat_dev';
-    const h = String(hint).toLowerCase();
-    const hit = state.data.categories.find(c => c.name.toLowerCase().includes(h) || h.includes(c.name.toLowerCase()));
-    return hit ? hit.id : (state.data.categories[0]?.id || 'cat_dev');
-  }
-  function markProcessed(sid) {
-    if (!state.data.inboxProcessed.includes(sid)) {
-      state.data.inboxProcessed.push(sid);
-      if (state.data.inboxProcessed.length > 500) state.data.inboxProcessed.shift();
-    }
-  }
+  const makeSourceId = it => it.sourceId ? String(it.sourceId) : hashStr(`${it.title||''}|${it.requester||''}|${it.due||''}`);
+  const guessProjectId = h => { if (!h) return 'proj_unassigned'; const s = String(h).toLowerCase(); return (state.data.projects.find(p => p.code.toLowerCase() === s || p.name.toLowerCase().includes(s) || s.includes(p.name.toLowerCase())) || { id:'proj_unassigned' }).id; };
+  const guessCategoryId = h => { const fb = state.data.categories[0]?.id || 'cat_dev'; if (!h) return fb; const s = String(h).toLowerCase(); return (state.data.categories.find(c => c.name.toLowerCase().includes(s) || s.includes(c.name.toLowerCase())) || { id:fb }).id; };
+  function markProcessed(sid) { if (!state.data.inboxProcessed.includes(sid)) { state.data.inboxProcessed.push(sid); if (state.data.inboxProcessed.length > 500) state.data.inboxProcessed.shift(); } }
+
   function parseInboxPayload(rawText, sourceLabel) {
     let txt = String(rawText || '').trim();
-    const m = txt.match(/```(?:json)?\s*([\s\S]*?)```/i);
-    if (m) txt = m[1].trim();
-    const parsed = JSON.parse(txt);
-    const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
-    const procSet = new Set(state.data.inboxProcessed);
-    const fresh = [];
+    const m = txt.match(/```(?:json)?\s*([\s\S]*?)```/i); if (m) txt = m[1].trim();
+    const parsed = JSON.parse(txt), arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
+    const procSet = new Set(state.data.inboxProcessed), fresh = [];
     arr.forEach(it => {
       if (!it || !it.title) return;
-      const sid = makeSourceId(it);
-      if (procSet.has(sid)) return;
+      const sid = makeSourceId(it); if (procSet.has(sid)) return;
       fresh.push({
-        _sid: sid, _checked: true,
-        action: it.action === 'update' ? 'update' : 'new',
-        targetId: it.targetId || '',
-        title: String(it.title), summary: String(it.summary || ''),
-        priority: PRIOS[it.priority] ? it.priority : 'medium',
-        due: /^\d{4}-\d{2}-\d{2}$/.test(it.due||'') ? it.due : '',
-        requester: String(it.requester || ''), reporter: String(it.reporter || ''),
-        projectId: guessProjectId(it.projectHint || it.project),
-        categoryId: guessCategoryId(it.category)
+        _sid:sid, _checked:true, action:it.action==='update'?'update':'new', targetId:it.targetId||'',
+        title:String(it.title), summary:String(it.summary||''), priority:PRIOS[it.priority]?it.priority:'medium',
+        due:/^\d{4}-\d{2}-\d{2}$/.test(it.due||'')?it.due:'', requester:String(it.requester||''), reporter:String(it.reporter||''),
+        projectId:guessProjectId(it.projectHint||it.project), categoryId:guessCategoryId(it.category)
       });
     });
-    state.inboxItems = fresh;
-    state.inboxSource = sourceLabel;
-    updateInboxBadge();
-    return fresh.length;
+    state.inboxItems = fresh; state.inboxSource = sourceLabel; updateInboxBadge(); return fresh.length;
   }
 
   async function checkInboxFolder(manual=false) {
-    if (!state.dirHandle) {
-      if (manual) showToast({ title:'フォルダ未連携です', desc:'「ファイル > 保存フォルダを連携」またはJSON貼り付けをご利用ください', type:'warn' });
-      return;
-    }
-    const now = Date.now();
-    if (!manual && now - state.lastInboxCheck < 30000) return;
-    state.lastInboxCheck = now;
+    if (!state.dirHandle) { if (manual) showToast({ title:'フォルダ未連携です', type:'warn' }); return; }
+    if (!manual && Date.now() - state.lastInboxCheck < 30000) return;
+    state.lastInboxCheck = Date.now();
     try {
       const fh = await state.dirHandle.getFileHandle('taskdeck_inbox.json');
-      const f = await fh.getFile();
-      const cnt = parseInboxPayload(await f.text(), 'taskdeck_inbox.json');
-      if (cnt > 0) {
-        showToast({ title:`📥 新着タスク候補が ${cnt} 件あります`, desc:'クリックして受信箱で確認', type:'success', duration:4500, linkText:'受信箱を開く', onLink:openInboxModal });
-      } else if (manual) {
-        showToast({ title:'未処理の候補はありませんでした', duration:1800 });
-      }
+      const cnt = parseInboxPayload(await (await fh.getFile()).text(), 'taskdeck_inbox.json');
+      if (cnt > 0) showToast({ title:`📥 新着タスク候補が ${cnt} 件あります`, type:'success', duration:4500, linkText:'受信箱を開く', onLink:openInboxModal });
+      else if (manual) showToast({ title:'未処理の候補はありませんでした', duration:1800 });
       if (!document.getElementById('mInbox').classList.contains('hidden')) renderInboxModal();
-    } catch (_) {
-      if (manual) showToast({ title:'taskdeck_inbox.json が見つかりません', desc:'連携フォルダ内に配置してください', type:'warn' });
-    }
+    } catch (_) { if (manual) showToast({ title:'taskdeck_inbox.json が見つかりません', type:'warn' }); }
   }
 
-  function openInboxModal() {
-    renderInboxModal();
-    document.getElementById('mInbox').classList.remove('hidden');
-  }
+  function openInboxModal() { renderInboxModal(); document.getElementById('mInbox').classList.remove('hidden'); }
   function switchInboxTab(tab) {
     document.querySelectorAll('#ibTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.ibtab === tab));
     document.getElementById('ibPaneList').classList.toggle('hidden', tab !== 'list');
@@ -2178,100 +2274,70 @@
     document.getElementById('btnIbClearFile').classList.toggle('hidden', !state.dirHandle);
     document.getElementById('ibMetaInfo').textContent = state.inboxSource ? `読込元: ${state.inboxSource}` : '';
     const wrap = document.getElementById('ibListWrap');
-    if (!state.inboxItems.length) {
-      wrap.innerHTML = '<div style="padding:24px;text-align:center;color:var(--tx3)">未処理のタスク候補はありません。<br>フォルダ内の taskdeck_inbox.json を再確認するか、「JSON貼り付け取込」タブから取り込んでください。</div>';
-      return;
-    }
-    wrap.innerHTML = state.inboxItems.map((it, idx) => `
-      <div class="ib-card">
-        <div class="ib-hd">
-          <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer">
-            <input type="checkbox" data-ibchk="${idx}" ${it._checked?'checked':''} />
-            <span class="tag" style="background:${it.action==='update'?'#fef3c7':'#eef2ff'};color:${it.action==='update'?'#92400e':'#4338ca'}">${it.action==='update'?'更新追記 '+(it.targetId||''):'新規'}</span>
-            <span>${esc(it.title)}</span>
-          </label>
-          <div class="tb-g">
-            <select class="sel" style="height:24px" data-ibproj="${idx}">${sortedProjects().map(p => `<option value="${esc(p.id)}" ${p.id===it.projectId?'selected':''}>[${esc(p.code)}] ${esc(p.name)}</option>`).join('')}</select>
-            <button type="button" class="btn btn-sm btn-pri" data-ibok="${idx}">取込</button>
-            <button type="button" class="btn btn-sm btn-dng" data-ibng="${idx}">却下</button>
-          </div>
-        </div>
-        ${it.summary ? `<div style="font-size:12px;color:var(--tx2)">${esc(it.summary)}</div>` : ''}
-        <div class="ib-meta">
-          <span>優先:${(PRIOS[it.priority]||PRIOS.medium).label}</span>
-          <span>期日:${it.due||'未設定'}</span>
-          <span>依頼:${esc(it.requester||'-')}</span>
-          <span>報告:${esc(it.reporter||'-')}</span>
+    if (!state.inboxItems.length) { wrap.innerHTML = '<div style="padding:24px;text-align:center;color:var(--tx3)">未処理のタスク候補はありません。</div>'; return; }
+    wrap.innerHTML = state.inboxItems.map((it, idx) => `<div class="ib-card">
+      <div class="ib-hd">
+        <label style="display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer">
+          <input type="checkbox" data-ibchk="${idx}" ${it._checked?'checked':''} />
+          <span class="tag" style="background:${it.action==='update'?'#fef3c7':'#eef2ff'};color:${it.action==='update'?'#92400e':'#4338ca'}">${it.action==='update'?'更新追記 '+(it.targetId||''):'新規'}</span>
+          <span>${esc(it.title)}</span>
+        </label>
+        <div class="tb-g">
+          <select class="sel" style="height:24px" data-ibproj="${idx}">${sortedProjects().map(p => `<option value="${esc(p.id)}" ${p.id===it.projectId?'selected':''}>[${esc(p.code)}] ${esc(p.name)}</option>`).join('')}</select>
+          <button type="button" class="btn btn-sm btn-pri" data-ibok="${idx}">取込</button>
+          <button type="button" class="btn btn-sm btn-dng" data-ibng="${idx}">却下</button>
         </div>
       </div>
-    `).join('');
+      ${it.summary ? `<div style="font-size:12px;color:var(--tx2)">${esc(it.summary)}</div>` : ''}
+      <div class="ib-meta"><span>優先:${(PRIOS[it.priority]||PRIOS.medium).label}</span><span>期日:${it.due||'未設定'}</span><span>依頼:${esc(it.requester||'-')}</span><span>報告:${esc(it.reporter||'-')}</span></div>
+    </div>`).join('');
     wrap.querySelectorAll('[data-ibchk]').forEach(c => { c.onchange = () => { state.inboxItems[c.dataset.ibchk]._checked = c.checked; }; });
     wrap.querySelectorAll('[data-ibproj]').forEach(s => { s.onchange = () => { state.inboxItems[s.dataset.ibproj].projectId = s.value; }; });
     wrap.querySelectorAll('[data-ibok]').forEach(b => { b.onclick = () => approveInboxItems([Number(b.dataset.ibok)]); });
     wrap.querySelectorAll('[data-ibng]').forEach(b => { b.onclick = () => rejectInboxItems([Number(b.dataset.ibng)]); });
   }
-
   function approveInboxItems(indices) {
-    if (!indices.length) return;
-    pushUndo();
-    const idxSet = new Set(indices);
+    if (!indices.length) return; pushUndo();
+    const set = new Set(indices);
     indices.forEach(i => {
       const it = state.inboxItems[i]; if (!it) return;
       if (it.action === 'update' && it.targetId) {
-        const target = state.data.tickets.find(t => t.id === it.targetId);
-        if (target) {
-          target.summary = (target.summary ? target.summary + '\n' : '') + `[${todayStr()} 更新] ${it.summary || it.title}`;
-          if (it.due) target.due = it.due;
-          markProcessed(it._sid);
-          return;
-        }
+        const tg = state.data.tickets.find(t => t.id === it.targetId);
+        if (tg) { tg.summary = (tg.summary ? tg.summary + '\n' : '') + `[${todayStr()} 更新] ${it.summary||it.title}`; if (it.due) tg.due = it.due; markProcessed(it._sid); return; }
       }
-      const newId = 'TD-' + String(state.data.nextSeq++).padStart(3,'0');
-      state.data.tickets.unshift({
-        id:newId, title:it.title, status:'todo', priority:it.priority,
-        projectId:it.projectId, categoryId:it.categoryId, start:todayStr(), due:it.due,
-        reminder:'', requester:it.requester, reporter:it.reporter, summary:it.summary,
-        parentId:null, relatedIds:[]
-      });
+      state.data.tickets.unshift({ id:'TD-'+String(state.data.nextSeq++).padStart(3,'0'), title:it.title, status:'todo', priority:it.priority, projectId:it.projectId, categoryId:it.categoryId, start:todayStr(), due:it.due, reminder:'', requester:it.requester, reporter:it.reporter, summary:it.summary, parentId:null, relatedIds:[] });
       markProcessed(it._sid);
     });
-    state.inboxItems = state.inboxItems.filter((_, i) => !idxSet.has(i));
-    markDirty(); renderAll(); renderInboxModal();
-    showToast({ title:`${indices.length}件を取り込みました`, type:'success' });
+    state.inboxItems = state.inboxItems.filter((_, i) => !set.has(i));
+    markDirty(); renderAll(); renderInboxModal(); showToast({ title:`${indices.length}件を取り込みました`, type:'success' });
   }
-
   function rejectInboxItems(indices) {
-    if (!indices.length) return;
-    pushUndo();
-    const idxSet = new Set(indices);
+    if (!indices.length) return; pushUndo();
+    const set = new Set(indices);
     indices.forEach(i => { if (state.inboxItems[i]) markProcessed(state.inboxItems[i]._sid); });
-    state.inboxItems = state.inboxItems.filter((_, i) => !idxSet.has(i));
-    markDirty(); renderInboxModal();
-    showToast({ title:`${indices.length}件を却下しました`, duration:1800 });
+    state.inboxItems = state.inboxItems.filter((_, i) => !set.has(i));
+    markDirty(); renderInboxModal(); showToast({ title:`${indices.length}件を却下しました`, duration:1800 });
   }
 
-  // --- 管理モーダル群 ---
+  // --- 管理モーダル ---
   function openProjModal() {
     const renderP = () => {
       const list = sortedProjects();
-      document.getElementById('projList').innerHTML = list.map((p, i) => `
-        <div style="display:flex;gap:6px;align-items:center">
-          <input type="color" value="${esc(p.color)}" data-pc="${esc(p.id)}" style="width:30px;height:26px;border:none;background:none" />
-          <input type="text" class="inp" value="${esc(p.code)}" data-pcd="${esc(p.id)}" style="width:68px" maxlength="6" />
-          <input type="text" class="inp" value="${esc(p.name)}" data-pn="${esc(p.id)}" style="flex:1" />
-          <button type="button" class="btn btn-sm btn-out" data-pup="${i}" ${i===0?'disabled':''}>↑</button>
-          <button type="button" class="btn btn-sm btn-out" data-pdn="${i}" ${i===list.length-1?'disabled':''}>↓</button>
-          <button type="button" class="btn btn-sm btn-dng" data-pdel="${esc(p.id)}" ${p.id==='proj_unassigned'?'disabled':''}>削除</button>
-        </div>
-      `).join('');
+      document.getElementById('projList').innerHTML = list.map((p, i) => `<div style="display:flex;gap:6px;align-items:center">
+        <input type="color" value="${esc(p.color)}" data-pc="${esc(p.id)}" style="width:30px;height:26px;border:none;background:none" />
+        <input type="text" class="inp" value="${esc(p.code)}" data-pcd="${esc(p.id)}" style="width:68px" maxlength="6" />
+        <input type="text" class="inp" value="${esc(p.name)}" data-pn="${esc(p.id)}" style="flex:1" />
+        <button type="button" class="btn btn-sm btn-out" data-pup="${i}" ${i===0?'disabled':''}>↑</button>
+        <button type="button" class="btn btn-sm btn-out" data-pdn="${i}" ${i===list.length-1?'disabled':''}>↓</button>
+        <button type="button" class="btn btn-sm btn-dng" data-pdel="${esc(p.id)}" ${p.id==='proj_unassigned'?'disabled':''}>削除</button>
+      </div>`).join('');
       document.querySelectorAll('[data-pc]').forEach(el => el.onchange = () => { getProject(el.dataset.pc).color = el.value; markDirty(); renderAll(); });
       document.querySelectorAll('[data-pcd]').forEach(el => el.onchange = () => { getProject(el.dataset.pcd).code = el.value.trim()||'PJ'; markDirty(); renderAll(); });
       document.querySelectorAll('[data-pn]').forEach(el => el.onchange = () => { getProject(el.dataset.pn).name = el.value.trim()||'無題'; markDirty(); renderAll(); });
-      document.querySelectorAll('[data-pup]').forEach(b => b.onclick = () => { const i=Number(b.dataset.pup); const t=list[i].order; list[i].order=list[i-1].order; list[i-1].order=t; markDirty(); renderP(); renderAll(); });
-      document.querySelectorAll('[data-pdn]').forEach(b => b.onclick = () => { const i=Number(b.dataset.pdn); const t=list[i].order; list[i].order=list[i+1].order; list[i+1].order=t; markDirty(); renderP(); renderAll(); });
+      document.querySelectorAll('[data-pup]').forEach(b => b.onclick = () => { const i=Number(b.dataset.pup), t=list[i].order; list[i].order=list[i-1].order; list[i-1].order=t; markDirty(); renderP(); renderAll(); });
+      document.querySelectorAll('[data-pdn]').forEach(b => b.onclick = () => { const i=Number(b.dataset.pdn), t=list[i].order; list[i].order=list[i+1].order; list[i+1].order=t; markDirty(); renderP(); renderAll(); });
       document.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => {
-        const pid = b.dataset.pdel;
-        pushUndo();
+        const pid = b.dataset.pdel; pushUndo();
         state.data.tickets.forEach(t => { if (t.projectId === pid) t.projectId = 'proj_unassigned'; });
         state.data.projects = state.data.projects.filter(p => p.id !== pid);
         state.selProjs = state.selProjs.filter(x => x !== pid);
@@ -2281,10 +2347,8 @@
     renderP();
     document.getElementById('btnAddProj').onclick = () => {
       const name = document.getElementById('newProjName').value.trim(); if (!name) return;
-      const code = document.getElementById('newProjCode').value.trim() || name.slice(0,3).toUpperCase();
-      const color = document.getElementById('newProjCol').value;
       pushUndo();
-      state.data.projects.push({ id:'proj_'+Date.now(), name, code, color, order:state.data.projects.length });
+      state.data.projects.push({ id:'proj_'+Date.now(), name, code:document.getElementById('newProjCode').value.trim()||name.slice(0,3).toUpperCase(), color:document.getElementById('newProjCol').value, order:state.data.projects.length });
       document.getElementById('newProjName').value = ''; document.getElementById('newProjCode').value = '';
       markDirty(); renderP(); renderAll();
     };
@@ -2293,21 +2357,16 @@
 
   function openMastModal() {
     const renderC = () => {
-      document.getElementById('catList').innerHTML = state.data.categories.map(c => `
-        <div style="display:flex;gap:6px;align-items:center">
-          <input type="color" value="${esc(c.color)}" data-cc="${esc(c.id)}" style="width:30px;height:26px;border:none;background:none" />
-          <input type="text" class="inp" value="${esc(c.name)}" data-cn="${esc(c.id)}" style="flex:1" />
-          <button type="button" class="btn btn-sm btn-dng" data-cdel="${esc(c.id)}" ${state.data.categories.length<=1?'disabled':''}>削除</button>
-        </div>
-      `).join('');
+      document.getElementById('catList').innerHTML = state.data.categories.map(c => `<div style="display:flex;gap:6px;align-items:center">
+        <input type="color" value="${esc(c.color)}" data-cc="${esc(c.id)}" style="width:30px;height:26px;border:none;background:none" />
+        <input type="text" class="inp" value="${esc(c.name)}" data-cn="${esc(c.id)}" style="flex:1" />
+        <button type="button" class="btn btn-sm btn-dng" data-cdel="${esc(c.id)}" ${state.data.categories.length<=1?'disabled':''}>削除</button>
+      </div>`).join('');
       document.querySelectorAll('[data-cc]').forEach(el => el.onchange = () => { getCategory(el.dataset.cc).color = el.value; markDirty(); renderAll(); });
       document.querySelectorAll('[data-cn]').forEach(el => el.onchange = () => { getCategory(el.dataset.cn).name = el.value.trim()||'カテゴリ'; markDirty(); renderAll(); });
       document.querySelectorAll('[data-cdel]').forEach(b => b.onclick = () => {
-        const cid = b.dataset.cdel;
-        pushUndo();
-        state.data.categories = state.data.categories.filter(c => c.id !== cid);
-        const fb = state.data.categories[0].id;
-        state.data.tickets.forEach(t => { if (t.categoryId === cid) t.categoryId = fb; });
+        pushUndo(); state.data.categories = state.data.categories.filter(c => c.id !== b.dataset.cdel);
+        const fb = state.data.categories[0].id; state.data.tickets.forEach(t => { if (t.categoryId === b.dataset.cdel) t.categoryId = fb; });
         markDirty(); renderC(); renderAll();
       });
     };
@@ -2316,50 +2375,39 @@
     document.getElementById('mastRep').value = state.data.masters.reporters.join('\n');
     document.getElementById('btnAddCat').onclick = () => {
       const name = document.getElementById('newCatName').value.trim(); if (!name) return;
-      pushUndo();
-      state.data.categories.push({ id:'cat_'+Date.now(), name, color:document.getElementById('newCatCol').value });
-      document.getElementById('newCatName').value = '';
-      markDirty(); renderC(); renderAll();
+      pushUndo(); state.data.categories.push({ id:'cat_'+Date.now(), name, color:document.getElementById('newCatCol').value });
+      document.getElementById('newCatName').value = ''; markDirty(); renderC(); renderAll();
     };
     document.getElementById('btnSaveMast').onclick = () => {
       state.data.masters.requesters = document.getElementById('mastReq').value.split('\n').map(s=>s.trim()).filter(Boolean);
       state.data.masters.reporters = document.getElementById('mastRep').value.split('\n').map(s=>s.trim()).filter(Boolean);
-      markDirty(); updateChrome(); document.getElementById('mMast').classList.add('hidden');
-      showToast({ title:'マスタを保存しました', type:'success' });
+      markDirty(); updateChrome(); document.getElementById('mMast').classList.add('hidden'); showToast({ title:'マスタを保存しました', type:'success' });
     };
     document.getElementById('mMast').classList.remove('hidden');
   }
 
   async function openBackupModal() {
-    document.getElementById('bkStatusBox').innerHTML = `
-      <div><b>現在の連携状態:</b> ${state.dirHandle ? `📁 フォルダ連携（${esc(state.fileName)}）` : state.fileHandle ? `📄 単一ファイル連携（${esc(state.fileName)}）` : '未連携（ブラウザ保存）'}</div>
-      <div><b>最終日次バックアップ日:</b> ${state.lastBackupDate || '未実施'} / <b>次回ファイル名:</b> <code style="font-family:var(--mono)">${esc(getBackupFilename())}</code></div>
-    `;
+    document.getElementById('bkStatusBox').innerHTML = `<div><b>連携状態:</b> ${state.dirHandle ? `📁 フォルダ連携（${esc(state.fileName)}）` : state.fileHandle ? `📄 単一ファイル（${esc(state.fileName)}）` : '未連携（ブラウザ保存）'}</div>
+      <div><b>最終日次バックアップ:</b> ${state.lastBackupDate||'未実施'} / <b>次回名:</b> <code style="font-family:var(--mono)">${esc(getBackupFilename())}</code></div>`;
     document.getElementById('chkBkAutoDl').checked = state.autoDl;
     document.getElementById('bkDirFileInp').value = state.dirFileName;
-    const snaps = await listSnapshots();
-    const tb = document.getElementById('bkSnapTbody');
+    const snaps = await listSnapshots(), tb = document.getElementById('bkSnapTbody');
     tb.innerHTML = snaps.length ? snaps.map(s => `<tr>
-      <td style="font-family:var(--mono);font-weight:700">${esc(s.date)}</td>
-      <td style="font-family:var(--mono)">${esc(s.savedAt)}</td>
+      <td style="font-family:var(--mono);font-weight:700">${esc(s.date)}</td><td style="font-family:var(--mono)">${esc(s.savedAt)}</td>
       <td>${s.ticketCount}件</td><td>${s.projectCount}件</td>
       <td style="text-align:right">
         <button type="button" class="btn btn-sm btn-pri" data-sres="${esc(s.date)}">復元</button>
         <button type="button" class="btn btn-sm btn-out" data-sdl="${esc(s.date)}">DL</button>
         <button type="button" class="btn btn-sm btn-dng" data-sdel="${esc(s.date)}">削除</button>
-      </td>
-    </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--tx3)">スナップショットはまだありません</td></tr>';
+      </td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--tx3)">スナップショットはまだありません</td></tr>';
     tb.querySelectorAll('[data-sres]').forEach(b => b.onclick = () => {
       const rec = snaps.find(x => x.date === b.dataset.sres); if (!rec) return;
-      showConfirm('スナップショット復元', `${rec.date} のデータへ復元しますか？（Ctrl+Zで戻せます）`, () => {
+      showConfirm('スナップショット復元', `${rec.date} のデータへ復元しますか？`, () => {
         pushUndo(); state.data = normalizeData(JSON.parse(rec.json)); markDirty(); renderAll();
-        document.getElementById('mBackup').classList.add('hidden');
-        showToast({ title:`${rec.date} から復元しました`, type:'success' });
+        document.getElementById('mBackup').classList.add('hidden'); showToast({ title:`${rec.date} から復元しました`, type:'success' });
       }, '復元');
     });
-    tb.querySelectorAll('[data-sdl]').forEach(b => b.onclick = () => {
-      const rec = snaps.find(x => x.date === b.dataset.sdl); if (rec) downloadBlob(rec.json, `taskdeck_${rec.date.replace(/-/g,'')}.json`);
-    });
+    tb.querySelectorAll('[data-sdl]').forEach(b => b.onclick = () => { const rec = snaps.find(x => x.date === b.dataset.sdl); if (rec) downloadBlob(rec.json, `taskdeck_${rec.date.replace(/-/g,'')}.json`); });
     tb.querySelectorAll('[data-sdel]').forEach(b => b.onclick = async () => { await deleteSnapshot(b.dataset.sdel); openBackupModal(); });
     document.getElementById('mBackup').classList.remove('hidden');
   }
@@ -2372,147 +2420,94 @@
     refreshUpdModalUI();
     const renderL = () => {
       const q = qEl.value.trim().toLowerCase();
-      document.getElementById('logList').innerHTML = APP_CHANGELOG.filter(c => !q || `${c.version} ${c.items.join(' ')}`.toLowerCase().includes(q)).map(c => `
-        <div class="cl-it"><div class="cl-hd"><span class="cl-v">${esc(c.version)}</span><span class="cl-d">${esc(c.date)}</span></div>
-        <ul class="cl-ul">${c.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      `).join('');
+      document.getElementById('logList').innerHTML = APP_CHANGELOG.filter(c => !q || `${c.version} ${c.items.join(' ')}`.toLowerCase().includes(q)).map(c => `<div class="cl-it"><div class="cl-hd"><span class="cl-v">${esc(c.version)}</span><span class="cl-d">${esc(c.date)}</span></div><ul class="cl-ul">${c.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
     };
-    qEl.oninput = renderL; renderL();
-    document.getElementById('mLog').classList.remove('hidden');
+    qEl.oninput = renderL; renderL(); document.getElementById('mLog').classList.remove('hidden');
   }
 
   function refreshUpdModalUI() {
-    const pill = document.getElementById('updStatusPill');
-    if (!pill) return;
+    const pill = document.getElementById('updStatusPill'); if (!pill) return;
     pill.className = 'upd-pill';
-    if (state.updState === 'checking') {
-      pill.textContent = '確認中...';
-    } else if (state.updState === 'latest') {
-      pill.classList.add('ok');
-      pill.textContent = `最新版です (${APP_VERSION})`;
-    } else if (state.updState === 'available') {
-      pill.classList.add('new');
-      pill.textContent = `新バージョン ${state.latestVer} あり`;
-    } else if (state.updState === 'error') {
-      pill.classList.add('err');
-      pill.textContent = 'オフライン・URL未設定';
-    } else {
-      pill.textContent = '未確認';
-    }
+    if (state.updState === 'checking') pill.textContent = '確認中...';
+    else if (state.updState === 'latest') { pill.classList.add('ok'); pill.textContent = `最新版です (${APP_VERSION})`; }
+    else if (state.updState === 'available') { pill.classList.add('new'); pill.textContent = `新バージョン ${state.latestVer} あり`; }
+    else if (state.updState === 'error') { pill.classList.add('err'); pill.textContent = 'オフライン・URL未設定'; }
+    else pill.textContent = '未確認';
   }
 
-  // --- Audipo2方式 更新チェック & 最新版へ更新 ---
   async function checkUpdate(manual=false) {
     const url = state.updUrl || './index.html';
-    state.updState = 'checking';
-    refreshUpdModalUI();
+    state.updState = 'checking'; refreshUpdModalUI();
     try {
       const res = await fetch(url + (url.includes('?')?'&':'?') + 't=' + Date.now(), { cache:'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const txt = await res.text();
-      const m = txt.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+      const txt = await res.text(), m = txt.match(/const\s+APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
       if (!m) throw new Error('バージョン表記が見つかりません');
       state.latestVer = m[1];
       const badge = document.getElementById('verBadge');
       if (m[1] !== APP_VERSION) {
-        state.updState = 'available';
-        badge.classList.add('has-upd'); badge.textContent = `${APP_VERSION} → ${m[1]}`;
-        showToast({ title:`新しいバージョン (${m[1]}) が利用可能です`, desc:'更新履歴画面の「最新版に更新」から反映できます', type:'warn', duration:5000, linkText:'更新履歴を開く', onLink:openChangelogModal });
+        state.updState = 'available'; badge.classList.add('has-upd'); badge.textContent = `${APP_VERSION} → ${m[1]}`;
+        showToast({ title:`新しいバージョン (${m[1]}) が利用可能です`, type:'warn', duration:5000, linkText:'更新履歴を開く', onLink:openChangelogModal });
       } else {
-        state.updState = 'latest';
-        badge.classList.remove('has-upd'); badge.textContent = APP_VERSION;
+        state.updState = 'latest'; badge.classList.remove('has-upd'); badge.textContent = APP_VERSION;
         if (manual) showToast({ title:`最新版です (${APP_VERSION})`, type:'success' });
       }
-      refreshUpdModalUI();
-      return { ok:true, version:m[1], html:txt };
+      refreshUpdModalUI(); return { ok:true, version:m[1], html:txt };
     } catch (e) {
-      state.updState = 'error';
-      refreshUpdModalUI();
+      state.updState = 'error'; refreshUpdModalUI();
       if (manual) showToast({ title:'更新チェックできませんでした', desc:e.message, type:'warn' });
       return { ok:false, error:e };
     }
   }
 
   async function applyLatestUpdate() {
-    saveLocalMirror();
-    await saveDailySnapshot(false);
-    if (state.fileHandle || state.dirHandle) {
-      await writeToDisk(false);
-    }
-
+    saveLocalMirror(); await saveDailySnapshot(false);
+    if (state.fileHandle || state.dirHandle) await writeToDisk(false);
     const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
     const hasCustomUrl = !!state.updUrl.trim();
-
     if (isHttp && !hasCustomUrl) {
       try {
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if (navigator.serviceWorker) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.unregister()));
-        }
+        if ('caches' in window) await Promise.all((await caches.keys()).map(k => caches.delete(k)));
+        if (navigator.serviceWorker) await Promise.all((await navigator.serviceWorker.getRegistrations()).map(r => r.unregister()));
       } catch (_) {}
-      const u = new URL(location.href);
-      u.searchParams.set('updated', String(Date.now()));
-      location.replace(u.toString());
-      return;
+      const u = new URL(location.href); u.searchParams.set('updated', String(Date.now())); location.replace(u.toString()); return;
     }
-
     if (!hasCustomUrl) {
-      document.getElementById('updCfgPanel').classList.remove('hidden');
-      document.getElementById('logUpdUrlInp').focus();
-      showToast({ title:'更新元URLを設定してください', desc:'file:// 運用時は最新の index.html のURLを入力してください', type:'warn', duration:4000 });
-      return;
+      document.getElementById('updCfgPanel').classList.remove('hidden'); document.getElementById('logUpdUrlInp').focus();
+      showToast({ title:'更新元URLを設定してください', type:'warn', duration:3500 }); return;
     }
-
-    const res = await checkUpdate(true);
-    if (!res || !res.ok || !res.html) return;
-
+    const res = await checkUpdate(true); if (!res || !res.ok || !res.html) return;
     try {
       if (state.dirHandle) {
         const fh = await state.dirHandle.getFileHandle('index.html', { create:true });
-        const w = await fh.createWritable();
-        await w.write(res.html); await w.close();
-        showToast({ title:`連携フォルダの index.html を ${res.version} に更新しました`, desc:'ブラウザを再読み込み（F5）すると最新版が起動します', type:'success', duration:6000 });
-        return;
+        const w = await fh.createWritable(); await w.write(res.html); await w.close();
+        showToast({ title:`連携フォルダの index.html を ${res.version} に更新しました`, desc:'F5で再読み込みしてください', type:'success', duration:6000 }); return;
       }
       if (window.showSaveFilePicker) {
         const fh = await window.showSaveFilePicker({ suggestedName:'index.html', types:[{ description:'HTML', accept:{'text/html':['.html']} }] });
-        const w = await fh.createWritable();
-        await w.write(res.html); await w.close();
-        showToast({ title:`index.html (${res.version}) を保存しました`, desc:'保存したファイルを開き直すか F5 で再読み込みしてください', type:'success', duration:6000 });
-        return;
+        const w = await fh.createWritable(); await w.write(res.html); await w.close();
+        showToast({ title:`index.html (${res.version}) を保存しました`, type:'success', duration:5000 }); return;
       }
       downloadBlob(res.html, 'index.html', 'text/html;charset=utf-8');
-      showToast({ title:`最新の index.html (${res.version}) をダウンロードしました`, desc:'既存ファイルを置き換えて再読み込みしてください', type:'success', duration:6000 });
-    } catch (e) {
-      if (e.name !== 'AbortError') showToast({ title:'更新ファイルの保存に失敗しました', desc:e.message, type:'error' });
-    }
+    } catch (e) { if (e.name !== 'AbortError') showToast({ title:'更新ファイルの保存に失敗しました', desc:e.message, type:'error' }); }
   }
 
-  // --- メニュー操作 & コマンド実行 ---
-  function closeMenus() {
-    document.querySelectorAll('.m-item.open').forEach(el => el.classList.remove('open'));
+  function closeMenus() { document.querySelectorAll('.m-item.open').forEach(el => el.classList.remove('open')); }
+  function copyText(txt) {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove();
   }
 
   function runCmd(cmd) {
     closeMenus();
-    if (cmd === 'file-new') {
-      showConfirm('新規データ作成', '現在のデータをクリアして空のワークスペースを作成しますか？', () => {
-        pushUndo(); state.data = normalizeData({ tickets:[], schedules:[], projects:[{id:'proj_unassigned',name:'未分類',code:'GEN',color:'#64748b',order:0}] });
-        markDirty(); renderAll();
-      }, '新規作成');
-    } else if (cmd === 'file-open') openJSONFile();
+    if (cmd === 'file-new') showConfirm('新規データ作成', '現在のデータをクリアしますか？', () => { pushUndo(); state.data = normalizeData({ tickets:[], schedules:[], projects:[{id:'proj_unassigned',name:'未分類',code:'GEN',color:'#64748b',order:0}] }); markDirty(); renderAll(); }, '新規作成');
+    else if (cmd === 'file-open') openJSONFile();
     else if (cmd === 'file-recon' && state.pendingHandle) activateHandle(state.pendingHandle, state.pendingKind);
     else if (cmd === 'file-save') writeToDisk(true);
     else if (cmd === 'file-save-as') saveAsJSON();
     else if (cmd === 'file-dir') linkFolder();
-    else if (cmd === 'file-autosave') {
-      state.autoSave = !state.autoSave; savePrefs(); updateChrome();
-      if (state.autoSave && state.dirtyLocal && (state.fileHandle || state.dirHandle)) writeToDisk(false);
-    } else if (cmd === 'file-autodl') { state.autoDl = !state.autoDl; savePrefs(); updateChrome(); }
+    else if (cmd === 'file-autosave') { state.autoSave = !state.autoSave; savePrefs(); updateChrome(); if (state.autoSave && state.dirtyLocal && (state.fileHandle || state.dirHandle)) writeToDisk(false); }
+    else if (cmd === 'file-autodl') { state.autoDl = !state.autoDl; savePrefs(); updateChrome(); }
     else if (cmd === 'file-backup' || cmd === 't-backup') openBackupModal();
     else if (cmd === 't-inbox') openInboxModal();
     else if (cmd === 'file-summary') downloadBlob(buildSummaryMarkdown(), 'taskdeck_summary.md', 'text/markdown;charset=utf-8');
@@ -2520,11 +2515,9 @@
     else if (cmd === 'file-csv') {
       const head = ['ID','プロジェクト','タイトル','状態','優先度','カテゴリ','開始日','期日','リマインド','依頼元','報告先','概要'];
       const rows = state.data.tickets.map(t => [t.id, getProject(t.projectId).name, t.title, (STATUSES.find(s=>s.id===t.status)||STATUSES[0]).label, (PRIOS[t.priority]||PRIOS.medium).label, getCategory(t.categoryId).name, t.start, t.due, t.reminder, t.requester, t.reporter, t.summary]);
-      const csv = '\uFEFF' + [head, ...rows].map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
-      downloadBlob(csv, `taskdeck_${dateCompact()}.csv`, 'text/csv;charset=utf-8');
-    } else if (cmd === 'file-sample') {
-      showConfirm('サンプル読込', 'サンプルデータで上書きしますか？（Ctrl+Zで戻せます）', () => { pushUndo(); state.data = defaultData(); markDirty(); renderAll(); }, '読込');
-    } else if (cmd === 'ed-new') openNewDraft();
+      downloadBlob('\uFEFF' + [head, ...rows].map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\r\n'), `taskdeck_${dateCompact()}.csv`, 'text/csv;charset=utf-8');
+    } else if (cmd === 'file-sample') showConfirm('サンプル読込', 'サンプルデータで上書きしますか？', () => { pushUndo(); state.data = defaultData(); markDirty(); renderAll(); }, '読込');
+    else if (cmd === 'ed-new') openNewDraft();
     else if (cmd === 'ed-undo') doUndo();
     else if (cmd === 'ed-redo') doRedo();
     else if (cmd === 'ed-find') document.getElementById('qSearch').focus();
@@ -2556,36 +2549,16 @@
     else if (cmd === 'h-about') document.getElementById('mAbout').classList.remove('hidden');
   }
 
-  function copyText(txt) {
-    const ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch (_) {}
-    ta.remove();
-  }
-
-  // --- 初期化 ---
   function init() {
     loadPrefs();
-    try {
-      const saved = localStorage.getItem(LS_DATA);
-      if (saved) state.data = normalizeData(JSON.parse(saved));
-    } catch (_) {}
+    try { const saved = localStorage.getItem(LS_DATA); if (saved) state.data = normalizeData(JSON.parse(saved)); } catch (_) {}
 
-    // メニューバー
     document.querySelectorAll('.m-trig').forEach(trig => {
-      trig.onclick = e => {
-        e.stopPropagation();
-        const item = trig.closest('.m-item');
-        const wasOpen = item.classList.contains('open');
-        closeMenus();
-        if (!wasOpen) item.classList.add('open');
-      };
+      trig.onclick = e => { e.stopPropagation(); const item = trig.closest('.m-item'), was = item.classList.contains('open'); closeMenus(); if (!was) item.classList.add('open'); };
     });
-    document.querySelectorAll('.m-act[data-cmd]').forEach(btn => { btn.onclick = () => runCmd(btn.dataset.cmd); });
+    document.querySelectorAll('.m-act[data-cmd]').forEach(b => { b.onclick = () => runCmd(b.dataset.cmd); });
     document.addEventListener('click', closeMenus);
 
-    // ツールバー
     document.querySelectorAll('.v-btn').forEach(b => { b.onclick = () => { state.view = b.dataset.view; savePrefs(); renderAll(); }; });
     document.getElementById('qSearch').oninput = e => { state.q = e.target.value; renderMain(); };
     document.getElementById('fCat').onchange = e => { state.fCat = e.target.value; renderMain(); };
@@ -2605,120 +2578,74 @@
       else openJSONFile();
     };
 
-    // フォールバックファイル入力
     document.getElementById('fileInp').onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
-      try {
-        state.data = normalizeData(JSON.parse(await f.text()));
-        state.fileName = f.name; saveLocalMirror(); renderAll();
-        showToast({ title:'JSONを読み込みました', desc:f.name, type:'success' });
-      } catch (err) { showToast({ title:'読込エラー', desc:err.message, type:'error' }); }
+      try { state.data = normalizeData(JSON.parse(await f.text())); state.fileName = f.name; saveLocalMirror(); renderAll(); showToast({ title:'JSONを読み込みました', desc:f.name, type:'success' }); }
+      catch (err) { showToast({ title:'読込エラー', desc:err.message, type:'error' }); }
       e.target.value = '';
     };
 
-    // モーダル閉じる
     document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => document.getElementById(b.dataset.close).classList.add('hidden'); });
     document.getElementById('cfNo').onclick = () => document.getElementById('mConfirm').classList.add('hidden');
     document.getElementById('cfYes').onclick = () => { document.getElementById('mConfirm').classList.add('hidden'); if (confirmCb) confirmCb(); confirmCb = null; };
 
-    // スケジュール作業枠編集モーダル
     document.getElementById('btnSeSave').onclick = () => {
       const it = state.data.schedules.find(x => x.id === state.editSchId);
       if (it) {
-        const sM = hhmmToMin(document.getElementById('seStart').value);
-        const eM = hhmmToMin(document.getElementById('seEnd').value);
+        const sM = hhmmToMin(document.getElementById('seStart').value), eM = hhmmToMin(document.getElementById('seEnd').value);
         if (eM <= sM) return showToast({ title:'終了時刻は開始時刻より後にしてください', type:'warn' });
-        pushUndo(); it.startMin = sM; it.endMin = eM; it.memo = document.getElementById('seMemo').value.trim();
-        markDirty(); renderMain();
+        pushUndo(); it.startMin = sM; it.endMin = eM; it.memo = document.getElementById('seMemo').value.trim(); markDirty(); renderMain();
       }
       document.getElementById('mSchEdit').classList.add('hidden');
     };
     document.getElementById('btnSeDel').onclick = () => {
-      pushUndo();
-      state.data.schedules = state.data.schedules.filter(x => x.id !== state.editSchId);
-      markDirty(); renderMain();
-      document.getElementById('mSchEdit').classList.add('hidden');
+      pushUndo(); state.data.schedules = state.data.schedules.filter(x => x.id !== state.editSchId);
+      markDirty(); renderMain(); document.getElementById('mSchEdit').classList.add('hidden');
       showToast({ title:'時間枠を削除しました', duration:1800 });
     };
 
-    // バックアップモーダル内ボタン
     document.getElementById('btnBkNow').onclick = () => runDailyBackupIfNeeded(true);
     document.getElementById('btnBkSnapNow').onclick = async () => { await saveDailySnapshot(true); openBackupModal(); };
     document.getElementById('btnBkDir').onclick = linkFolder;
     document.getElementById('chkBkAutoDl').onchange = e => { state.autoDl = e.target.checked; savePrefs(); updateChrome(); };
-    document.getElementById('btnBkDirFileSave').onclick = () => {
-      const v = document.getElementById('bkDirFileInp').value.trim();
-      if (v) { state.dirFileName = v.endsWith('.json') ? v : v + '.json'; savePrefs(); showToast({ title:'保存ファイル名を更新しました', desc:state.dirFileName, type:'success' }); }
-    };
+    document.getElementById('btnBkDirFileSave').onclick = () => { const v = document.getElementById('bkDirFileInp').value.trim(); if (v) { state.dirFileName = v.endsWith('.json') ? v : v + '.json'; savePrefs(); showToast({ title:'保存ファイル名を更新しました', desc:state.dirFileName, type:'success' }); } };
 
-    // 受信箱モーダル内イベント
     document.querySelectorAll('#ibTabs .tab-btn').forEach(b => { b.onclick = () => switchInboxTab(b.dataset.ibtab); });
     document.getElementById('btnIbReload').onclick = () => checkInboxFolder(true);
-    document.getElementById('btnIbApproveSel').onclick = () => {
-      const idxs = state.inboxItems.map((x,i) => x._checked ? i : -1).filter(i => i >= 0);
-      approveInboxItems(idxs);
-    };
+    document.getElementById('btnIbApproveSel').onclick = () => approveInboxItems(state.inboxItems.map((x,i) => x._checked ? i : -1).filter(i => i >= 0));
     document.getElementById('btnIbRejectAll').onclick = () => rejectInboxItems(state.inboxItems.map((_,i) => i));
     document.getElementById('btnIbClearFile').onclick = async () => {
       if (!state.dirHandle) return;
       try {
         const fh = await state.dirHandle.getFileHandle('taskdeck_inbox.json', { create:true });
-        const w = await fh.createWritable();
-        await w.write(JSON.stringify({ generatedAt:new Date().toISOString(), items:[] }, null, 2));
-        await w.close();
-        state.inboxItems = []; renderInboxModal();
-        showToast({ title:'taskdeck_inbox.json を空にしました', type:'success' });
+        const w = await fh.createWritable(); await w.write(JSON.stringify({ generatedAt:new Date().toISOString(), items:[] }, null, 2)); await w.close();
+        state.inboxItems = []; renderInboxModal(); showToast({ title:'taskdeck_inbox.json を空にしました', type:'success' });
       } catch (e) { showToast({ title:'クリア失敗', desc:e.message, type:'error' }); }
     };
     document.getElementById('btnCopyPrompt').onclick = () => {
-      const p = `以下のメール・議事録から、私（担当者）が対応すべきタスクだけを抽出し、JSON形式で出力してください。\n既存タスク（taskdeck_summary.md）と重複するものは除外し、既存チケットへの進捗連絡は action:"update", targetId:"TD-XXX" としてください。\n出力フォーマット:\n{"items":[{"sourceId":"一意ID","action":"new","title":"件名","summary":"詳細","priority":"urgent|high|medium|low","due":"YYYY-MM-DD","requester":"依頼元","reporter":"報告先","projectHint":"プロジェクト名","category":"カテゴリ"}]}`;
-      copyText(p); showToast({ title:'抽出用プロンプトをコピーしました', type:'success' });
+      copyText('以下のメール・議事録から、私（担当者）が対応すべきタスクだけを抽出し、JSON形式で出力してください。\n既存タスク（taskdeck_summary.md）と重複するものは除外し、既存チケットへの進捗連絡は action:"update", targetId:"TD-XXX" としてください。\n出力フォーマット:\n{"items":[{"sourceId":"一意ID","action":"new","title":"件名","summary":"詳細","priority":"urgent|high|medium|low","due":"YYYY-MM-DD","requester":"依頼元","reporter":"報告先","projectHint":"プロジェクト名","category":"カテゴリ"}]}');
+      showToast({ title:'抽出用プロンプトをコピーしました', type:'success' });
     };
     document.getElementById('btnIbParsePaste').onclick = () => {
-      try {
-        const cnt = parseInboxPayload(document.getElementById('ibPasteTxt').value, '手動貼り付け');
-        switchInboxTab('list'); renderInboxModal();
-        showToast({ title:`${cnt}件の候補を解析しました`, type:'success' });
-      } catch (e) { showToast({ title:'JSON解析エラー', desc:e.message, type:'error' }); }
+      try { const cnt = parseInboxPayload(document.getElementById('ibPasteTxt').value, '手動貼り付け'); switchInboxTab('list'); renderInboxModal(); showToast({ title:`${cnt}件の候補を解析しました`, type:'success' }); }
+      catch (e) { showToast({ title:'JSON解析エラー', desc:e.message, type:'error' }); }
     };
     document.getElementById('chkAutoSummary').onchange = e => { state.autoSummary = e.target.checked; savePrefs(); };
     document.getElementById('chkAutoInbox').onchange = e => { state.autoInbox = e.target.checked; savePrefs(); };
-    document.getElementById('btnResetIbProc').onclick = () => {
-      state.data.inboxProcessed = []; markDirty();
-      document.getElementById('ibProcCnt').textContent = '0';
-      showToast({ title:'処理済み履歴をリセットしました', type:'success' });
-    };
+    document.getElementById('btnResetIbProc').onclick = () => { state.data.inboxProcessed = []; markDirty(); document.getElementById('ibProcCnt').textContent = '0'; showToast({ title:'処理済み履歴をリセットしました', type:'success' }); };
     document.getElementById('btnCopySummary').onclick = () => { copyText(buildSummaryMarkdown()); showToast({ title:'summary.md をコピーしました', type:'success' }); };
     document.getElementById('btnDlSummary').onclick = () => downloadBlob(buildSummaryMarkdown(), 'taskdeck_summary.md', 'text/markdown;charset=utf-8');
-    document.getElementById('btnDlSampleInbox').onclick = () => {
-      const sample = { generatedAt:new Date().toISOString(), items:[{ sourceId:'sample-'+Date.now(), action:'new', title:'サンプル：定例資料の数値確認', summary:'Power Automate連携テスト用の候補です。', priority:'high', due:addDays(todayStr(),2), requester:'営業部 佐藤', reporter:'部長 田中', projectHint:'ERP', category:'確認' }] };
-      downloadBlob(JSON.stringify(sample, null, 2), 'taskdeck_inbox.json');
-    };
+    document.getElementById('btnDlSampleInbox').onclick = () => downloadBlob(JSON.stringify({ generatedAt:new Date().toISOString(), items:[{ sourceId:'sample-'+Date.now(), action:'new', title:'サンプル：定例資料の数値確認', summary:'Power Automate連携テスト用の候補です。', priority:'high', due:addDays(todayStr(),2), requester:'営業部 佐藤', reporter:'部長 田中', projectHint:'ERP', category:'確認' }] }, null, 2), 'taskdeck_inbox.json');
 
-    // 更新URL保存 & 更新履歴モーダル内ボタン
-    document.getElementById('btnSaveUrl').onclick = () => {
-      state.updUrl = document.getElementById('updUrlInp').value.trim(); savePrefs();
-      document.getElementById('mUpdUrl').classList.add('hidden'); checkUpdate(true);
-    };
+    document.getElementById('btnSaveUrl').onclick = () => { state.updUrl = document.getElementById('updUrlInp').value.trim(); savePrefs(); document.getElementById('mUpdUrl').classList.add('hidden'); checkUpdate(true); };
     document.getElementById('btnLogCheckUpd').onclick = () => checkUpdate(true);
     document.getElementById('btnLogApplyUpd').onclick = () => applyLatestUpdate();
-    document.getElementById('btnLogToggleCfg').onclick = () => {
-      document.getElementById('updCfgPanel').classList.toggle('hidden');
-    };
-    document.getElementById('btnLogSaveUrl').onclick = () => {
-      state.updUrl = document.getElementById('logUpdUrlInp').value.trim();
-      savePrefs();
-      checkUpdate(true);
-    };
-    document.getElementById('chkAutoUpdBoot').onchange = e => {
-      state.autoCheckUpd = e.target.checked;
-      savePrefs();
-    };
+    document.getElementById('btnLogToggleCfg').onclick = () => document.getElementById('updCfgPanel').classList.toggle('hidden');
+    document.getElementById('btnLogSaveUrl').onclick = () => { state.updUrl = document.getElementById('logUpdUrlInp').value.trim(); savePrefs(); checkUpdate(true); };
+    document.getElementById('chkAutoUpdBoot').onchange = e => { state.autoCheckUpd = e.target.checked; savePrefs(); };
 
-    // ドロワーフォーム連携
     bindDrawerFields();
 
-    // ショートカットキー（e.code ベースで日本語IME有効時も確実に反応）
     document.addEventListener('keydown', e => {
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.code === 'KeyS') { e.preventDefault(); if (e.shiftKey) saveAsJSON(); else writeToDisk(true); return; }
@@ -2735,42 +2662,26 @@
       if (e.isComposing || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || mod || e.altKey) return;
       if (document.querySelector('.m-bg:not(.hidden)')) return;
 
-      const code = e.code;
-      const viewMap = { Digit1:'board', Digit2:'schedule', Digit3:'tree', Digit4:'grid' };
-      const nextView = viewMap[code] || ({'1':'board','2':'schedule','3':'tree','4':'grid'}[e.key]);
+      const nextView = { Digit1:'board', Digit2:'schedule', Digit3:'tree', Digit4:'grid' }[e.code] || ({'1':'board','2':'schedule','3':'tree','4':'grid'}[e.key]);
       if (nextView) { e.preventDefault(); state.view = nextView; savePrefs(); renderAll(); return; }
-
-      if (code === 'KeyQ') { e.preventDefault(); state.selProjs = []; savePrefs(); renderAll(); return; }
-
-      const pIdx = PROJ_KEYS.indexOf(code);
+      if (e.code === 'KeyQ') { e.preventDefault(); state.selProjs = []; savePrefs(); renderAll(); return; }
+      const pIdx = PROJ_KEYS.indexOf(e.code);
       if (pIdx >= 0) {
         const list = sortedProjects();
         if (list[pIdx]) {
-          e.preventDefault();
-          const pid = list[pIdx].id;
-          if (e.shiftKey || state.multiProj) {
-            if (state.selProjs.includes(pid)) state.selProjs = state.selProjs.filter(x => x !== pid);
-            else state.selProjs.push(pid);
-          } else {
-            state.selProjs = [pid];
-          }
+          e.preventDefault(); const pid = list[pIdx].id;
+          if (e.shiftKey || state.multiProj) state.selProjs = state.selProjs.includes(pid) ? state.selProjs.filter(x => x !== pid) : [...state.selProjs, pid];
+          else state.selProjs = [pid];
           savePrefs(); renderAll(); return;
         }
       }
-
-      if (code === 'KeyN') { e.preventDefault(); openNewDraft(); return; }
-      if (code === 'Slash' || e.key === '/') { e.preventDefault(); document.getElementById('qSearch').focus(); return; }
+      if (e.code === 'KeyN') { e.preventDefault(); openNewDraft(); return; }
+      if (e.code === 'Slash' || e.key === '/') { e.preventDefault(); document.getElementById('qSearch').focus(); }
     });
 
-    // 60秒ごとにスケジュール赤点線＆現在時刻ピルを自動追従
-    setInterval(() => { updateScheduleNowLine(); }, 60000);
-
-    // タブ復帰時：赤点線更新＆受信箱チェック
+    setInterval(updateScheduleNowLine, 60000);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        updateScheduleNowLine();
-        if (state.dirHandle && state.autoInbox) checkInboxFolder(false);
-      }
+      if (!document.hidden) { updateScheduleNowLine(); if (state.dirHandle && state.autoInbox) checkInboxFolder(false); }
     });
 
     renderAll();
