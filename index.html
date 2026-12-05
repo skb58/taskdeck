@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v11.1 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
+  <title>TaskDeck v11.2 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
   <style>
     :root {
       --bg:#f8fafc; --sf:#ffffff; --sub:#f1f5f9; --bd:#e2e8f0; --bd2:#cbd5e1;
@@ -417,14 +417,14 @@
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v11.1)・最新版へ更新</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v11.2)・最新版へ更新</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v11.1</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v11.2</div>
   </nav>
 
   <!-- ツールバー -->
@@ -464,7 +464,7 @@
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v11.1</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v11.2</button>
     </div>
   </header>
 
@@ -527,10 +527,10 @@
           <div><label class="f-lbl" for="edRep">報告先</label><input type="text" id="edRep" class="inp" list="dlRep" placeholder="例: 部長 田中" /></div>
         </div>
         <div>
-          <label class="f-lbl" for="edReqLink">依頼元リンク（Slack / Teams 等）</label>
+          <label class="f-lbl" for="edReqLink">依頼元リンク（Slack / Teams / Outlook / Jira / SharePoint 等）</label>
           <div class="lnk-inp-row">
             <span id="edReqLinkIco" class="lnk-prev-ico"></span>
-            <input type="url" id="edReqLink" class="inp" placeholder="https://app.slack.com/... や https://teams.microsoft.com/..." />
+            <input type="url" id="edReqLink" class="inp" placeholder="Slack / Teams / Outlook / Jira / SharePoint のURL..." />
             <button type="button" id="btnOpenReqLink" class="btn btn-sm btn-out" title="リンクを新しいタブで開く" disabled>開く ↗</button>
           </div>
         </div>
@@ -753,12 +753,12 @@
 </div></div>
 
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v11.1)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v11.2)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd">
     <div class="upd-bar">
       <div class="upd-row">
         <div class="tb-g">
-          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v11.1</code></span>
+          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v11.2</code></span>
           <span id="updStatusPill" class="upd-pill">未確認</span>
         </div>
         <div class="tb-g">
@@ -786,7 +786,7 @@
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v11.1</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v11.2</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
     <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカル完結・外部依存ゼロ・ボード並び替え＆子チケット1行表示＆週間計画（縦30分）＆日次バックアップ＆Copilot受信箱連携</div>
   </div>
@@ -800,8 +800,9 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v11.1';
+  const APP_VERSION = 'v11.2';
   const APP_CHANGELOG = [
+    { version:'v11.2', date:'2026-12-05', items:['依頼元リンクの自動判定＆専用アイコン表示に Outlook・Jira・SharePoint を追加（Slack / Teams とあわせて5サービス＋汎用リンクに対応）'] },
     { version:'v11.1', date:'2026-12-05', items:['チケット編集項目に「依頼元リンク（Slack / Teams 等）」と「成果物」テキストボックスを追加（検索・CSVエクスポート・サマリー出力にも対応）','依頼元リンクが記入されているチケットについて、ボード・子チケット・時間割・ツリー・グリッドのタイトル右に文字サイズのアイコン（Slack／Teams専用アイコン＋汎用リンクアイコン）を表示し、クリックで直接開けるよう実装'] },
     { version:'v11', date:'2026-12-05', items:['更新確認で新バージョンを検出した際、更新先の変更履歴（APP_CHANGELOG）を自動取得し、更新履歴リストの最上部に「🆕 未適用」として変更内容を表示するよう改善','週間計画（縦30分）の左ペイン2列表示で幅を狭くした際、プロジェクトごとに列の境界がズレる問題を解消（minmax(0, 1fr)固定＆カード・子チケットのmin-width:0制御で全プロジェクトの中央境界線を統一）'] },
     { version:'v10.13', date:'2026-12-05', items:['ボード画面での並び順（sortOrder）を時間割（週間計画の左パレット・日単位ガント・横時間割）へ反映','週間計画（縦30分）の左パレットに子チケットの親直下インデント＆1行コンパクト表示を追加（時間割へのD&D配置・配置済み薄表示・点滅ハイライト・丸ドット状態切替・折りたたみ対応）','日単位ガント・横時間割でも親チケット直下への子チケット整列＆インデント表示と「ボード順」ソートに対応'] },
@@ -857,6 +858,9 @@
     if (!u) return '';
     if (/(^https?:\/\/[^/]*slack\.com\b|^slack:\/\/|\.slack\.com\b)/.test(u)) return 'slack';
     if (/(^https?:\/\/[^/]*teams\.(microsoft|live)\.com\b|^msteams:|teams\.cloud\.microsoft\b)/.test(u)) return 'teams';
+    if (/(^https?:\/\/[^/]*outlook\.(office|office365|live|cloud\.microsoft)\b|^outlook:|outlook\.com\b|^mailto:)/.test(u)) return 'outlook';
+    if (/(^https?:\/\/[^/]*atlassian\.net\/(jira|browse)\b|^https?:\/\/[^/]*jira\.|\/jira(\/|$|\?)|atlassian\.com\/software\/jira)/.test(u)) return 'jira';
+    if (/(^https?:\/\/[^/]*sharepoint(-df)?\.com\b|^https?:\/\/[^/]*sharepoint\.)/.test(u)) return 'sharepoint';
     return 'link';
   }
   function getLinkSvg(kind) {
@@ -878,6 +882,31 @@
         + '<path fill="#fff" d="M5.2 10.2h5.6v1.4H8.8v4.7H7.2v-4.7H5.2v-1.4z"/>'
         + '</svg>';
     }
+    if (kind === 'outlook') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true">'
+        + '<rect x="7" y="4" width="14" height="16" rx="2" fill="#1490DF"/>'
+        + '<path fill="#0078D4" d="M7 9l7 4.5L21 9v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z"/>'
+        + '<path fill="#28A8EA" d="M21 9l-7 4.5L7 9V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3z"/>'
+        + '<rect x="2" y="7" width="11" height="11" rx="2" fill="#0364B8"/>'
+        + '<circle cx="7.5" cy="12.5" r="3" fill="none" stroke="#fff" stroke-width="1.7"/>'
+        + '</svg>';
+    }
+    if (kind === 'jira') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true">'
+        + '<path fill="#2684FF" d="M21.2 3.2H11.5a4.2 4.2 0 0 0 4.2 4.2h1.7v1.7a4.2 4.2 0 0 0 4.2 4.2V3.6c0-.2-.2-.4-.4-.4z"/>'
+        + '<path fill="#0052CC" d="M16.4 8H6.7a4.2 4.2 0 0 0 4.2 4.2h1.7v1.7a4.2 4.2 0 0 0 4.2 4.2V8.4c0-.2-.2-.4-.4-.4z"/>'
+        + '<path fill="#2684FF" d="M11.6 12.8H2.4a4.2 4.2 0 0 0 4.2 4.2h1.7v1.7a4.2 4.2 0 0 0 4.2 4.2v-9.7c0-.2-.2-.4-.4-.4z" opacity=".85"/>'
+        + '</svg>';
+    }
+    if (kind === 'sharepoint') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true">'
+        + '<circle cx="14.5" cy="8.5" r="5" fill="#036C70"/>'
+        + '<circle cx="17.5" cy="14.5" r="4" fill="#1A9BA1"/>'
+        + '<circle cx="12.5" cy="17.5" r="3.5" fill="#37C6D0"/>'
+        + '<rect x="2" y="7" width="11" height="11" rx="2" fill="#038387"/>'
+        + '<path fill="#fff" d="M9.7 10.6c-.4-.3-1-.5-1.8-.5-.7 0-1.1.2-1.1.6 0 .4.4.6 1.3.9 1.4.4 2.1.9 2.1 2 0 1.2-1 2-2.6 2-1 0-1.9-.3-2.4-.7l.6-1.1c.5.3 1.2.6 1.8.6.7 0 1.1-.2 1.1-.7 0-.4-.3-.6-1.2-.9-1.4-.4-2.1-1-2.1-2 0-1.1.9-1.9 2.5-1.9.9 0 1.7.2 2.2.6l-.4 1.1z"/>'
+        + '</svg>';
+    }
     return '<svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       + '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>'
       + '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
@@ -886,13 +915,14 @@
   function normalizeHref(url) {
     const u = String(url || '').trim();
     if (!u) return '';
-    return /^(https?:|slack:|msteams:|mailto:)/i.test(u) ? u : 'https://' + u;
+    return /^(https?:|slack:|msteams:|outlook:|mailto:)/i.test(u) ? u : 'https://' + u;
   }
   function reqLinkIconHTML(t, size='sm') {
     const raw = String(t?.requesterLink || '').trim();
     if (!raw) return '';
     const kind = detectLinkKind(raw);
-    const label = kind === 'slack' ? 'Slack' : kind === 'teams' ? 'Teams' : '依頼元リンク';
+    const labelMap = { slack:'Slack', teams:'Teams', outlook:'Outlook', jira:'Jira', sharepoint:'SharePoint', link:'依頼元リンク' };
+    const label = labelMap[kind] || '依頼元リンク';
     const href = normalizeHref(raw);
     return `<a class="req-lnk-ico ${size==='xs'?'xs':''}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${label}を開く: ${esc(raw)}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()">${getLinkSvg(kind)}</a>`;
   }
