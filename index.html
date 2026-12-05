@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v11 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
+  <title>TaskDeck v11.1 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
   <style>
     :root {
       --bg:#f8fafc; --sf:#ffffff; --sub:#f1f5f9; --bd:#e2e8f0; --bd2:#cbd5e1;
@@ -124,7 +124,19 @@
     .t-bar{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:7px 0 0 7px}
     .t-row1{display:flex;align-items:center;gap:5px;min-width:0}
     .t-id{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--tx3);flex-shrink:0}
-    .t-ttl{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+    .t-ttl-wrap{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+    .t-ttl{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;min-width:0}
+    .sub-ttl-wrap{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+    .req-lnk-ico{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;flex-shrink:0;border-radius:3px;vertical-align:middle;text-decoration:none;transition:transform .1s,background .1s;pointer-events:auto}
+    .req-lnk-ico svg{width:13px;height:13px;display:block}
+    .req-lnk-ico.xs{width:13px;height:13px}
+    .req-lnk-ico.xs svg{width:11.5px;height:11.5px}
+    .req-lnk-ico:hover{transform:scale(1.18);background:rgba(15,23,42,.08)}
+    .wk-ev .req-lnk-ico{background:rgba(255,255,255,.92);border-radius:3px;width:14px;height:14px;display:inline-flex;vertical-align:-2px;margin-left:3px;pointer-events:auto}
+    .wk-ev .req-lnk-ico svg{width:11px;height:11px}
+    .lnk-inp-row{display:flex;align-items:center;gap:5px}
+    .lnk-inp-row .inp{flex:1;min-width:0}
+    .lnk-prev-ico{width:24px;height:28px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
     .t-card.done .t-ttl{text-decoration:line-through;color:var(--tx2)}
     .t-row2{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:10.5px;color:var(--tx2)}
     .tag{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;white-space:nowrap}
@@ -148,7 +160,7 @@
     .sub-dot{width:10px;height:10px;border-radius:99px;flex-shrink:0;border:1.5px solid rgba(15,23,42,.15);cursor:pointer;transition:transform .1s}
     .sub-dot:hover{transform:scale(1.25)}
     .sub-id{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--tx3);flex-shrink:0}
-    .sub-ttl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--tx)}
+    .sub-ttl{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--tx)}
     .sub-meta{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;font-family:var(--mono);font-size:10px;color:var(--tx3)}
     .parent-ref-tag{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border-radius:4px;background:#f1f5f9;border:1px solid var(--bd);color:var(--tx2);font-family:var(--mono);font-size:9.5px;font-weight:700}
 
@@ -405,14 +417,14 @@
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v11)・最新版へ更新</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v11.1)・最新版へ更新</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v11</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v11.1</div>
   </nav>
 
   <!-- ツールバー -->
@@ -452,7 +464,7 @@
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v11</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v11.1</button>
     </div>
   </header>
 
@@ -515,8 +527,20 @@
           <div><label class="f-lbl" for="edRep">報告先</label><input type="text" id="edRep" class="inp" list="dlRep" placeholder="例: 部長 田中" /></div>
         </div>
         <div>
+          <label class="f-lbl" for="edReqLink">依頼元リンク（Slack / Teams 等）</label>
+          <div class="lnk-inp-row">
+            <span id="edReqLinkIco" class="lnk-prev-ico"></span>
+            <input type="url" id="edReqLink" class="inp" placeholder="https://app.slack.com/... や https://teams.microsoft.com/..." />
+            <button type="button" id="btnOpenReqLink" class="btn btn-sm btn-out" title="リンクを新しいタブで開く" disabled>開く ↗</button>
+          </div>
+        </div>
+        <div>
           <label class="f-lbl" for="edSum">概要・メモ</label>
           <textarea id="edSum" placeholder="背景・手順・確認事項など..."></textarea>
+        </div>
+        <div>
+          <label class="f-lbl" for="edDeliverable">成果物</label>
+          <textarea id="edDeliverable" style="min-height:58px" placeholder="成果物のURL・ファイルパス・アウトプット内容など..."></textarea>
         </div>
         <div class="rel-box">
           <div style="display:flex;justify-content:space-between;align-items:center">
@@ -729,12 +753,12 @@
 </div></div>
 
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v11)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v11.1)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd">
     <div class="upd-bar">
       <div class="upd-row">
         <div class="tb-g">
-          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v11</code></span>
+          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v11.1</code></span>
           <span id="updStatusPill" class="upd-pill">未確認</span>
         </div>
         <div class="tb-g">
@@ -762,7 +786,7 @@
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v11</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v11.1</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
     <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカル完結・外部依存ゼロ・ボード並び替え＆子チケット1行表示＆週間計画（縦30分）＆日次バックアップ＆Copilot受信箱連携</div>
   </div>
@@ -776,8 +800,9 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v11';
+  const APP_VERSION = 'v11.1';
   const APP_CHANGELOG = [
+    { version:'v11.1', date:'2026-12-05', items:['チケット編集項目に「依頼元リンク（Slack / Teams 等）」と「成果物」テキストボックスを追加（検索・CSVエクスポート・サマリー出力にも対応）','依頼元リンクが記入されているチケットについて、ボード・子チケット・時間割・ツリー・グリッドのタイトル右に文字サイズのアイコン（Slack／Teams専用アイコン＋汎用リンクアイコン）を表示し、クリックで直接開けるよう実装'] },
     { version:'v11', date:'2026-12-05', items:['更新確認で新バージョンを検出した際、更新先の変更履歴（APP_CHANGELOG）を自動取得し、更新履歴リストの最上部に「🆕 未適用」として変更内容を表示するよう改善','週間計画（縦30分）の左ペイン2列表示で幅を狭くした際、プロジェクトごとに列の境界がズレる問題を解消（minmax(0, 1fr)固定＆カード・子チケットのmin-width:0制御で全プロジェクトの中央境界線を統一）'] },
     { version:'v10.13', date:'2026-12-05', items:['ボード画面での並び順（sortOrder）を時間割（週間計画の左パレット・日単位ガント・横時間割）へ反映','週間計画（縦30分）の左パレットに子チケットの親直下インデント＆1行コンパクト表示を追加（時間割へのD&D配置・配置済み薄表示・点滅ハイライト・丸ドット状態切替・折りたたみ対応）','日単位ガント・横時間割でも親チケット直下への子チケット整列＆インデント表示と「ボード順」ソートに対応'] },
     { version:'v10.12', date:'2026-12-05', items:['ボード画面でチケットの並び替え（sortOrder永続化・青い挿入ガイドライン表示・別列/別スイムレーンへの位置指定挿入）に対応','子チケットを親チケット直下へインデント＋ツリー縦線＆L字コネクタ付きの1行コンパクト表示（丸ドットクリックでステータス循環切替・進捗バッジ・折りたたみ対応）','ボードツールバーに「子: 親に集約」トグル（既定ON）を追加し、同じ親配下の子チケット同士のドラッグ＆ドロップ並び替えにも対応'] },
@@ -826,6 +851,51 @@
   const nowHHMM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const hashStr = s => { let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h)^s.charCodeAt(i); return 'h_'+(h>>>0).toString(36); };
+
+  function detectLinkKind(url) {
+    const u = String(url || '').trim().toLowerCase();
+    if (!u) return '';
+    if (/(^https?:\/\/[^/]*slack\.com\b|^slack:\/\/|\.slack\.com\b)/.test(u)) return 'slack';
+    if (/(^https?:\/\/[^/]*teams\.(microsoft|live)\.com\b|^msteams:|teams\.cloud\.microsoft\b)/.test(u)) return 'teams';
+    return 'link';
+  }
+  function getLinkSvg(kind) {
+    if (kind === 'slack') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true">'
+        + '<path fill="#E01E5A" d="M5.2 15.2a2 2 0 1 1-2-2h2v2zm1 0a2 2 0 1 1 4 0v5a2 2 0 1 1-4 0v-5z"/>'
+        + '<path fill="#36C5F0" d="M8.8 5.2a2 2 0 1 1 2-2v2h-2zm0 1a2 2 0 1 1 0 4h-5a2 2 0 1 1 0-4h5z"/>'
+        + '<path fill="#2EB67D" d="M18.8 8.8a2 2 0 1 1 2 2h-2v-2zm-1 0a2 2 0 1 1-4 0v-5a2 2 0 1 1 4 0v5z"/>'
+        + '<path fill="#ECB22E" d="M15.2 18.8a2 2 0 1 1-2 2v-2h2zm0-1a2 2 0 1 1 0-4h5a2 2 0 1 1 0 4h-5z"/>'
+        + '</svg>';
+    }
+    if (kind === 'teams') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true">'
+        + '<circle cx="17.5" cy="7" r="2.5" fill="#5059C9"/>'
+        + '<path fill="#5059C9" d="M15.5 10.5h4.2c1 0 1.8.8 1.8 1.8v4.2a3 3 0 0 1-3 3h-1.2a3 3 0 0 1-3-3v-4.2c0-1 .5-1.8 1.2-1.8z"/>'
+        + '<circle cx="12.5" cy="5.5" r="3" fill="#7B83EB"/>'
+        + '<path fill="#7B83EB" d="M8 9.5h8.2c1.1 0 2 .9 2 2v5a4.5 4.5 0 0 1-4.5 4.5h-1.2A4.5 4.5 0 0 1 8 16.5v-7z"/>'
+        + '<rect x="2.5" y="7.5" width="11" height="11" rx="2" fill="#4B53BC"/>'
+        + '<path fill="#fff" d="M5.2 10.2h5.6v1.4H8.8v4.7H7.2v-4.7H5.2v-1.4z"/>'
+        + '</svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>'
+      + '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
+      + '</svg>';
+  }
+  function normalizeHref(url) {
+    const u = String(url || '').trim();
+    if (!u) return '';
+    return /^(https?:|slack:|msteams:|mailto:)/i.test(u) ? u : 'https://' + u;
+  }
+  function reqLinkIconHTML(t, size='sm') {
+    const raw = String(t?.requesterLink || '').trim();
+    if (!raw) return '';
+    const kind = detectLinkKind(raw);
+    const label = kind === 'slack' ? 'Slack' : kind === 'teams' ? 'Teams' : '依頼元リンク';
+    const href = normalizeHref(raw);
+    return `<a class="req-lnk-ico ${size==='xs'?'xs':''}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${label}を開く: ${esc(raw)}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()">${getLinkSvg(kind)}</a>`;
+  }
 
   const defaultData = () => {
     const t = todayStr();
@@ -915,6 +985,7 @@
       t.title = String(t.title || ''); t.summary = String(t.summary || '');
       t.start = t.start || ''; t.due = t.due || ''; t.reminder = t.reminder || '';
       t.requester = t.requester || ''; t.reporter = t.reporter || '';
+      t.requesterLink = String(t.requesterLink || ''); t.deliverable = String(t.deliverable || '');
       if (t.parentId === undefined) t.parentId = null;
       if (typeof t.sortOrder !== 'number' || !Number.isFinite(t.sortOrder)) t.sortOrder = (idx + 1) * 10;
     });
@@ -1123,6 +1194,8 @@
       const ov = tk.due && tk.due < t ? ' [期限超過]' : '';
       lines.push(`- **${tk.id}** [${pr.code}] ${tk.title} | 状態:${st} | 優先:${prio} | 期日:${tk.due||'未設定'}${ov} | 依頼:${tk.requester||'-'} | 報告:${tk.reporter||'-'}`);
       if (tk.summary) lines.push(`  - 概要: ${tk.summary.replace(/\r?\n/g,' ')}`);
+      if (tk.requesterLink) lines.push(`  - 依頼元リンク: ${tk.requesterLink}`);
+      if (tk.deliverable) lines.push(`  - 成果物: ${tk.deliverable.replace(/\r?\n/g,' ')}`);
     });
     return lines.join('\n');
   }
@@ -1368,7 +1441,7 @@
       if (state.fOv && !isOverdue(t)) return false;
       if (q) {
         const pr = getProject(t.projectId);
-        const hay = `${t.id} ${t.title} ${t.summary} ${t.requester} ${t.reporter} ${pr.name} ${pr.code}`.toLowerCase();
+        const hay = `${t.id} ${t.title} ${t.summary} ${t.deliverable||''} ${t.requester} ${t.reporter} ${t.requesterLink||''} ${pr.name} ${pr.code}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1459,7 +1532,7 @@
     return `<div class="sub-card ${cls}" draggable="true" data-subtid="${esc(t.id)}" data-parentid="${esc(t.parentId||'')}">
       <span class="sub-dot" data-subdot="${esc(t.id)}" style="background:${st.color}" title="クリックで状態切替（現在: ${st.label}）"></span>
       <span class="sub-id">${esc(t.id)}</span>
-      <span class="sub-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>
+      <span class="sub-ttl-wrap"><span class="sub-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t, 'xs')}</span>
       <span class="sub-meta">
         ${prioMark ? `<span title="優先度: ${prio.label}">${prioMark}</span>` : ''}
         ${rm ? '<span title="リマインド">🔔</span>' : ''}
@@ -1482,7 +1555,7 @@
         <div class="t-row1">
           <span class="t-id">${esc(t.id)}</span>
           <span class="tag" style="background:${esc(pr.color)}1a;color:${esc(pr.color)}">${esc(pr.code)}</span>
-          <span class="t-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>
+          <span class="t-ttl-wrap"><span class="t-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t)}</span>
         </div>
         <div class="t-row2">
           <span style="display:inline-flex;gap:4px;align-items:center;min-width:0;overflow:hidden;flex-wrap:wrap">
@@ -1979,7 +2052,7 @@
             ${isSub ? '<span class="sch-sub-arrow">↳</span>' : ''}
             <span class="t-id">${esc(t.id)}</span>
             ${isSub ? '' : `<span class="tag" style="background:${esc(pr.color)}1a;color:${esc(pr.color)}">${esc(pr.code)}</span>`}
-            <span class="t-ttl">${esc(t.title||'(無題)')}</span>
+            <span class="t-ttl-wrap"><span class="t-ttl">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t, isSub?'xs':'sm')}</span>
           </div>
           <div class="sch-grid">${cells}${bar}</div>
         </div>`;
@@ -2011,7 +2084,7 @@
             ${isSub ? '<span class="sch-sub-arrow">↳</span>' : ''}
             <span class="t-id">${esc(t.id)}</span>
             ${isSub ? '' : `<span class="tag" style="background:${esc(pr.color)}1a;color:${esc(pr.color)}">${esc(pr.code)}</span>`}
-            <span class="t-ttl">${esc(t.title||'(無題)')}</span>
+            <span class="t-ttl-wrap"><span class="t-ttl">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t, isSub?'xs':'sm')}</span>
           </div>
           <div class="sch-grid" data-trow="${esc(t.id)}">${cells}${bars}</div>
         </div>`;
@@ -2169,7 +2242,7 @@
       return `<div class="wk-sub-card ${isPlaced?'placed ':''}${t.status==='done'?'done':''}" data-wktid="${esc(t.id)}" data-placed="${isPlaced?'1':'0'}">
         <span class="sub-dot" data-wksubdot="${esc(t.id)}" style="background:${st.color}" title="クリックで状態切替（現在: ${st.label}）"></span>
         <span class="sub-id">${esc(t.id)}</span>
-        <span class="sub-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>
+        <span class="sub-ttl-wrap"><span class="sub-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t, 'xs')}</span>
         <span class="sub-meta">
           ${prioMark ? `<span title="優先度: ${prio.label}">${prioMark}</span>` : ''}
           ${isPlaced ? `<span class="wk-placed-tag" title="クリックで時間割の位置を点滅表示">📍${esc(badgeTxt)}</span>` : (t.due ? `<span style="${isOverdue(t)?'color:#dc2626;font-weight:700':''}">${t.due.slice(5)}</span>` : '')}
@@ -2195,7 +2268,7 @@
           <div class="t-row1">
             <span class="t-id">${esc(t.id)}</span>
             <span class="tag" style="background:${esc(pr.color)}1a;color:${esc(pr.color)}">${esc(pr.code)}</span>
-            <span class="t-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>
+            <span class="t-ttl-wrap"><span class="t-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t)}</span>
           </div>
           <div class="t-row2">
             <span style="display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap">
@@ -2293,7 +2366,7 @@
         const wPct = 100 / ev._cols, lPct = ev._col * wPct;
         return `<div class="wk-ev" data-wkev="${esc(ev.id)}" data-evtid="${esc(tk.id)}" style="top:${top}px;height:${h}px;left:calc(${lPct}% + 2px);width:calc(${wPct}% - 4px);background:${esc(pr.color)}" title="${minToHHMM(ev.startMin)}-${minToHHMM(ev.endMin)} [${esc(pr.code)}] ${esc(tk.title)}">
           <div class="wk-ev-tm">${minToHHMM(ev.startMin)}-${minToHHMM(ev.endMin)} [${esc(pr.code)}]</div>
-          <div class="wk-ev-ttl">${esc(tk.title||'(無題)')}</div>
+          <div class="wk-ev-ttl">${esc(tk.title||'(無題)')}${reqLinkIconHTML(tk, 'xs')}</div>
           <button type="button" class="wk-ev-del" data-wkevdel="${esc(ev.id)}">×</button>
           <div class="wk-ev-rz" data-wkevrz="${esc(ev.id)}"></div>
         </div>`;
@@ -2418,7 +2491,7 @@
     // v10.11 Pointer Events ベースのカスタムドラッグ（均一半透明ゴースト＆左上基準スナップ）
     const startWeekCustomDrag = (downEv, opts) => {
       if (downEv.button !== 0) return;
-      if (downEv.target.closest('.wk-ev-del') || downEv.target.closest('.wk-ev-rz') || downEv.target.closest('.sub-toggle') || downEv.target.closest('.sub-dot')) return;
+      if (downEv.target.closest('.wk-ev-del') || downEv.target.closest('.wk-ev-rz') || downEv.target.closest('.sub-toggle') || downEv.target.closest('.sub-dot') || downEv.target.closest('.req-lnk-ico')) return;
       const originEl = opts.el;
       const rect = originEl.getBoundingClientRect();
       const startX = downEv.clientX, startY = downEv.clientY;
@@ -2632,7 +2705,7 @@
         <span class="t-id">${esc(t.id)}</span>
         <span class="tag" style="background:${esc(pr.color)}1a;color:${esc(pr.color)}">${esc(pr.code)}</span>
         <span class="tag" style="background:${st.color}1a;color:${st.color}">${st.label}</span>
-        <span class="t-ttl">${esc(t.title||'(無題)')}</span>
+        <span class="t-ttl-wrap"><span class="t-ttl">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t)}</span>
         ${ch.length ? `<span style="font-size:11px;color:var(--tx3)"><span class="prog-mini"><i style="width:${pct}%"></i></span> ${doneCh}/${ch.length}</span>` : ''}
         <span style="font-family:var(--mono);font-size:11px;color:${isOverdue(t)?'#dc2626':'var(--tx3)'}">${t.due||''}</span>
       </div>`;
@@ -2657,7 +2730,7 @@
       return `<tr class="${state.selId===t.id?'grid-selected':''}" draggable="true" data-tid="${esc(t.id)}">
         <td style="font-family:var(--mono);font-weight:700">${esc(t.id)}</td>
         <td><span class="tag" style="background:${esc(pr.color)}1a;color:${esc(pr.color)}">${esc(pr.code)}</span></td>
-        <td style="font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis">${esc(t.title||'(無題)')}</td>
+        <td style="font-weight:600;max-width:280px"><div class="t-ttl-wrap"><span class="t-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t)}</div></td>
         <td><span class="tag" style="background:${st.color}1a;color:${st.color}">${st.label}</span></td>
         <td><span class="tag" style="background:${prio.bg};color:${prio.fg}">${prio.label}</span></td>
         <td><span class="tag" style="background:${esc(cat.color)}1a;color:${esc(cat.color)}">${esc(cat.name)}</span></td>
@@ -2697,7 +2770,7 @@
       id:'NEW', title:'', status:opts.status||'todo', priority:'medium',
       projectId:opts.projectId||(state.selProjs.length===1?state.selProjs[0]:'proj_unassigned'),
       categoryId:state.data.categories[0]?.id||'cat_dev',
-      start:todayStr(), due:'', reminder:'', requester:'', reporter:'', summary:'',
+      start:todayStr(), due:'', reminder:'', requester:'', requesterLink:'', reporter:'', summary:'', deliverable:'',
       parentId:opts.parentId||null, relatedIds:[]
     };
     state.floating = true; showDrawer();
@@ -2747,7 +2820,10 @@
     document.getElementById('edCat').value = tk.categoryId; document.getElementById('edStart').value = tk.start||'';
     document.getElementById('edDue').value = tk.due||''; document.getElementById('edRem').value = tk.reminder||'';
     document.getElementById('edReq').value = tk.requester||''; document.getElementById('edRep').value = tk.reporter||'';
+    document.getElementById('edReqLink').value = tk.requesterLink||'';
+    updateReqLinkPreview(tk.requesterLink||'');
     document.getElementById('edSum').value = tk.summary||'';
+    document.getElementById('edDeliverable').value = tk.deliverable||'';
 
     const pt = tk.parentId ? state.data.tickets.find(x => x.id === tk.parentId) : null;
     document.getElementById('relParent').innerHTML = pt ? `<div class="rel-chip"><span style="cursor:pointer;color:var(--ac)" data-jump="${esc(pt.id)}">${esc(pt.id)} ${esc(pt.title)}</span><button type="button" class="btn btn-sm" id="btnClrP">✕</button></div>` : '<span style="font-size:11px;color:var(--tx3)">未設定</span>';
@@ -2771,6 +2847,14 @@
     });
   }
 
+  function updateReqLinkPreview(url) {
+    const raw = String(url || '').trim();
+    const icoEl = document.getElementById('edReqLinkIco');
+    const btnEl = document.getElementById('btnOpenReqLink');
+    if (icoEl) icoEl.innerHTML = raw ? `<span class="req-lnk-ico" style="pointer-events:none">${getLinkSvg(detectLinkKind(raw))}</span>` : '<span style="color:var(--tx3);font-size:12px">🔗</span>';
+    if (btnEl) btnEl.disabled = !raw;
+  }
+
   function bindDrawerFields() {
     const sync = (field, elId) => {
       const el = document.getElementById(elId);
@@ -2783,6 +2867,12 @@
     sync('title','edTitle'); sync('status','edStatus'); sync('priority','edPrio'); sync('projectId','edProj');
     sync('categoryId','edCat'); sync('start','edStart'); sync('due','edDue'); sync('reminder','edRem');
     sync('requester','edReq'); sync('reporter','edRep'); sync('summary','edSum');
+    sync('requesterLink','edReqLink'); sync('deliverable','edDeliverable');
+    document.getElementById('edReqLink').addEventListener('input', e => updateReqLinkPreview(e.target.value));
+    document.getElementById('btnOpenReqLink').onclick = () => {
+      const u = normalizeHref(document.getElementById('edReqLink').value);
+      if (u) window.open(u, '_blank', 'noopener,noreferrer');
+    };
     document.getElementById('btnDraftCommit').onclick = () => commitDraftIfNeeded(true);
     document.getElementById('btnCloseDr').onclick = closeDrawer;
     document.getElementById('drawerOverlay').onclick = closeDrawer;
@@ -2927,7 +3017,7 @@
         const tg = state.data.tickets.find(t => t.id === it.targetId);
         if (tg) { tg.summary = (tg.summary ? tg.summary + '\n' : '') + `[${todayStr()} 更新] ${it.summary||it.title}`; if (it.due) tg.due = it.due; markProcessed(it._sid); return; }
       }
-      state.data.tickets.unshift({ id:'TD-'+String(state.data.nextSeq++).padStart(3,'0'), title:it.title, status:'todo', priority:it.priority, projectId:it.projectId, categoryId:it.categoryId, start:todayStr(), due:it.due, reminder:'', requester:it.requester, reporter:it.reporter, summary:it.summary, parentId:null, relatedIds:[], sortOrder:(state.data.tickets.reduce((m, t) => Math.max(m, t.sortOrder || 0), 0) + 10) });
+      state.data.tickets.unshift({ id:'TD-'+String(state.data.nextSeq++).padStart(3,'0'), title:it.title, status:'todo', priority:it.priority, projectId:it.projectId, categoryId:it.categoryId, start:todayStr(), due:it.due, reminder:'', requester:it.requester, requesterLink:it.requesterLink||'', reporter:it.reporter, summary:it.summary, deliverable:it.deliverable||'', parentId:null, relatedIds:[], sortOrder:(state.data.tickets.reduce((m, t) => Math.max(m, t.sortOrder || 0), 0) + 10) });
       markProcessed(it._sid);
     });
     state.inboxItems = state.inboxItems.filter((_, i) => !set.has(i));
@@ -3241,8 +3331,8 @@
     else if (cmd === 'file-summary') downloadBlob(buildSummaryMarkdown(), 'taskdeck_summary.md', 'text/markdown;charset=utf-8');
     else if (cmd === 'file-summary-copy') { copyText(buildSummaryMarkdown()); showToast({ title:'summary.md をコピーしました', type:'success' }); }
     else if (cmd === 'file-csv') {
-      const head = ['ID','プロジェクト','タイトル','状態','優先度','カテゴリ','開始日','期日','リマインド','依頼元','報告先','概要'];
-      const rows = state.data.tickets.map(t => [t.id, getProject(t.projectId).name, t.title, (STATUSES.find(s=>s.id===t.status)||STATUSES[0]).label, (PRIOS[t.priority]||PRIOS.medium).label, getCategory(t.categoryId).name, t.start, t.due, t.reminder, t.requester, t.reporter, t.summary]);
+      const head = ['ID','プロジェクト','タイトル','状態','優先度','カテゴリ','開始日','期日','リマインド','依頼元','依頼元リンク','報告先','概要','成果物'];
+      const rows = state.data.tickets.map(t => [t.id, getProject(t.projectId).name, t.title, (STATUSES.find(s=>s.id===t.status)||STATUSES[0]).label, (PRIOS[t.priority]||PRIOS.medium).label, getCategory(t.categoryId).name, t.start, t.due, t.reminder, t.requester, t.requesterLink||'', t.reporter, t.summary, t.deliverable||'']);
       downloadBlob('\uFEFF' + [head, ...rows].map(r => r.map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\r\n'), `taskdeck_${dateCompact()}.csv`, 'text/csv;charset=utf-8');
     } else if (cmd === 'file-sample') showConfirm('サンプル読込', 'サンプルデータで上書きしますか？', () => { pushUndo(); state.data = defaultData(); markDirty(); renderAll(); }, '読込');
     else if (cmd === 'ed-new') openNewDraft();
