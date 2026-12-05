@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v10.13 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
+  <title>TaskDeck v10.14 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
   <style>
     :root {
       --bg:#f8fafc; --sf:#ffffff; --sub:#f1f5f9; --bd:#e2e8f0; --bd2:#cbd5e1;
@@ -204,24 +204,26 @@
     .wk-seg button{flex:1;padding:3px 5px;border-radius:4px;font-size:11px;font-weight:700;color:var(--tx2);white-space:nowrap}
     .wk-seg button.active{background:#fff;color:var(--ac);box-shadow:0 1px 2px rgba(0,0,0,.08)}
     .wk-left-opt{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:var(--tx2);flex-wrap:wrap}
-    .wk-2col-hd{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 7px;background:var(--sub);border-bottom:1px solid var(--bd);font-size:11px;font-weight:700;color:var(--tx2);flex-shrink:0}
-    .wk-2col-hd > div{display:flex;align-items:center;justify-content:space-between;padding:2px 6px;border-radius:4px;background:#fff;border:1px solid var(--bd)}
-    .wk-left-bd{flex:1;overflow-y:auto;padding:7px;display:flex;flex-direction:column;gap:6px}
-    .wk-2col-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:start}
-    .wk-2col-col{display:flex;flex-direction:column;gap:5px;min-height:46px;padding:4px;border-radius:6px;background:rgba(241,245,249,.6);border:1px dashed transparent;transition:.12s}
+    .wk-2col-hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:4px 12px;background:var(--sub);border-bottom:1px solid var(--bd);font-size:11px;font-weight:700;color:var(--tx2);flex-shrink:0}
+    .wk-2col-hd > div{display:flex;align-items:center;justify-content:space-between;min-width:0;padding:2px 6px;border-radius:4px;background:#fff;border:1px solid var(--bd);overflow:hidden}
+    .wk-left-bd{flex:1;overflow-y:auto;overflow-x:hidden;padding:7px;display:flex;flex-direction:column;gap:6px}
+    .wk-2col-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:start;width:100%}
+    .wk-2col-col{display:flex;flex-direction:column;gap:5px;min-width:0;max-width:100%;min-height:46px;padding:4px;border-radius:6px;background:rgba(241,245,249,.6);border:1px dashed transparent;transition:.12s;overflow:hidden}
     .wk-2col-col.drag-over{background:var(--ac-bg);border-color:var(--ac)}
-    .wk-pgrp-bd.two-col{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px}
+    .wk-pgrp-bd.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:5px;width:100%}
     .wk-drop-hint{position:absolute;inset:8px;background:rgba(254,226,226,.92);border:2px dashed #ef4444;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#b91c1c;font-weight:800;font-size:12.5px;text-align:center;z-index:20;pointer-events:none}
     .wk-pgrp{border:1px solid var(--bd);border-radius:7px;background:#fff;overflow:hidden;flex-shrink:0}
     .wk-pgrp-hd{padding:5px 8px;background:var(--sub);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:700;cursor:pointer}
     .wk-pgrp-bd{padding:5px;display:flex;flex-direction:column;gap:5px}
-    .wk-card{position:relative;display:flex;flex-direction:column;gap:3px;padding:5px 7px 5px 10px;border:1px solid var(--bd);border-radius:6px;background:#fff;cursor:grab;transition:.12s}
+    .wk-card{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%;overflow:hidden;padding:5px 7px 5px 10px;border:1px solid var(--bd);border-radius:6px;background:#fff;cursor:grab;transition:.12s}
+    .wk-card .t-row1,.wk-card .t-row2{min-width:0;overflow:hidden}
+    .wk-card .t-row2{flex-wrap:wrap;row-gap:2px}
     .wk-card:hover{border-color:#94a3b8;box-shadow:0 1px 4px rgba(15,23,42,.07)}
     .wk-card.placed{opacity:.46;background:#f8fafc;border-style:dashed;cursor:pointer}
     .wk-card.placed:hover{opacity:.8;border-color:var(--ac)}
-    .wk-group{display:flex;flex-direction:column}
-    .wk-sub-list{margin-left:14px;padding-left:9px;border-left:2px solid var(--bd2);display:flex;flex-direction:column;gap:3px;margin-top:3px}
-    .wk-sub-card{position:relative;display:flex;align-items:center;gap:5px;height:24px;padding:0 6px;background:#fff;border:1px solid var(--bd);border-radius:5px;white-space:nowrap;cursor:grab;font-size:11px;box-sizing:border-box;transition:.1s}
+    .wk-group{display:flex;flex-direction:column;min-width:0;max-width:100%}
+    .wk-sub-list{margin-left:12px;padding-left:8px;border-left:2px solid var(--bd2);display:flex;flex-direction:column;gap:3px;margin-top:3px;min-width:0;max-width:calc(100% - 12px)}
+    .wk-sub-card{position:relative;display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;overflow:hidden;height:24px;padding:0 6px;background:#fff;border:1px solid var(--bd);border-radius:5px;white-space:nowrap;cursor:grab;font-size:11px;box-sizing:border-box;transition:.1s}
     .wk-sub-card::before{content:'';position:absolute;left:-11px;top:50%;width:9px;height:2px;background:var(--bd2);pointer-events:none}
     .wk-sub-card:hover{border-color:#94a3b8;background:#f8fafc}
     .wk-sub-card.placed{opacity:.48;background:#f8fafc;border-style:dashed;cursor:pointer}
@@ -311,6 +313,8 @@
     .ib-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:var(--tx2)}
     .code-pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:7px;font-family:var(--mono);font-size:11px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
     .cl-it{border:1px solid var(--bd);border-radius:8px;padding:9px 11px;background:#fff}
+    .cl-it.is-new{border:1.5px solid #f59e0b;background:#fffbeb}
+    .cl-new-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:99px;background:#f59e0b;color:#fff;font-size:10px;font-weight:800;margin-left:6px}
     .cl-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
     .cl-v{font-weight:800;color:var(--ac);font-family:var(--mono)}
     .cl-d{font-size:11px;color:var(--tx3);font-family:var(--mono)}
@@ -401,14 +405,14 @@
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.13)・最新版へ更新</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.14)・最新版へ更新</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v10.13</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v10.14</div>
   </nav>
 
   <!-- ツールバー -->
@@ -448,7 +452,7 @@
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.13</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.14</button>
     </div>
   </header>
 
@@ -725,12 +729,12 @@
 </div></div>
 
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.13)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.14)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd">
     <div class="upd-bar">
       <div class="upd-row">
         <div class="tb-g">
-          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v10.13</code></span>
+          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v10.14</code></span>
           <span id="updStatusPill" class="upd-pill">未確認</span>
         </div>
         <div class="tb-g">
@@ -758,7 +762,7 @@
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.13</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.14</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
     <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカル完結・外部依存ゼロ・ボード並び替え＆子チケット1行表示＆週間計画（縦30分）＆日次バックアップ＆Copilot受信箱連携</div>
   </div>
@@ -772,8 +776,9 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v10.13';
+  const APP_VERSION = 'v10.14';
   const APP_CHANGELOG = [
+    { version:'v10.14', date:'2026-12-05', items:['更新確認で新バージョンを検出した際、更新先の変更履歴（APP_CHANGELOG）を自動取得し、更新履歴リストの最上部に「🆕 未適用」として変更内容を表示するよう改善','週間計画（縦30分）の左ペイン2列表示で幅を狭くした際、プロジェクトごとに列の境界がズレる問題を解消（minmax(0, 1fr)固定＆カード・子チケットのmin-width:0制御で全プロジェクトの中央境界線を統一）'] },
     { version:'v10.13', date:'2026-12-05', items:['ボード画面での並び順（sortOrder）を時間割（週間計画の左パレット・日単位ガント・横時間割）へ反映','週間計画（縦30分）の左パレットに子チケットの親直下インデント＆1行コンパクト表示を追加（時間割へのD&D配置・配置済み薄表示・点滅ハイライト・丸ドット状態切替・折りたたみ対応）','日単位ガント・横時間割でも親チケット直下への子チケット整列＆インデント表示と「ボード順」ソートに対応'] },
     { version:'v10.12', date:'2026-12-05', items:['ボード画面でチケットの並び替え（sortOrder永続化・青い挿入ガイドライン表示・別列/別スイムレーンへの位置指定挿入）に対応','子チケットを親チケット直下へインデント＋ツリー縦線＆L字コネクタ付きの1行コンパクト表示（丸ドットクリックでステータス循環切替・進捗バッジ・折りたたみ対応）','ボードツールバーに「子: 親に集約」トグル（既定ON）を追加し、同じ親配下の子チケット同士のドラッグ＆ドロップ並び替えにも対応'] },
     { version:'v10.11', date:'2026-12-05', items:['週間計画（縦30分）のドラッグ＆ドロップをPointer Eventsベースのカスタムドラッグへ刷新し、カード全体を均一な半透明（opacity: 0.72）で表示','マウス位置ではなく半透明チケットの「左上座標」を基準に曜日列・30分刻み開始時刻を判定し、ドロップ先プレビューガイドをリアルタイム表示','左パレット→時間割配置、時間割内30分ずらし移動、時間割→左パレット解除、左パレット2列間の未着手⇔ToDo移動のすべてで均一半透明ゴースト＆スクロール位置維持に対応'] },
@@ -873,7 +878,7 @@
     fileName: '', lastSavedAt: '', lastBackupDate: '', dirtyLocal: false, saving: false,
     saveTimer: null, justDraggedAt: 0,
     inboxItems: [], inboxSource: '', lastInboxCheck: 0,
-    updUrl: '', latestVer: '', autoCheckUpd: false, updState: 'idle'
+    updUrl: '', latestVer: '', autoCheckUpd: false, updState: 'idle', remoteChangelog: []
   };
 
   function normalizeData(raw) {
@@ -3029,17 +3034,115 @@
     document.getElementById('mBackup').classList.remove('hidden');
   }
 
+  function extractRemoteChangelog(htmlText) {
+    const m = htmlText.match(/const\s+APP_CHANGELOG\s*=\s*\[/);
+    if (!m) return [];
+    let i = m.index + m[0].length - 1, depth = 0, inStr = '', escaped = false, endIdx = -1;
+    for (; i < htmlText.length; i++) {
+      const c = htmlText[i];
+      if (inStr) {
+        if (escaped) { escaped = false; continue; }
+        if (c === '\\') { escaped = true; continue; }
+        if (c === inStr) inStr = '';
+        continue;
+      }
+      if (c === "'" || c === '"' || c === '`') { inStr = c; continue; }
+      if (c === '[') depth++;
+      else if (c === ']') { depth--; if (depth === 0) { endIdx = i; break; } }
+    }
+    if (endIdx < 0) return [];
+    const raw = htmlText.slice(m.index + m[0].length - 1, endIdx + 1);
+    const readStr = (str, pos) => {
+      const q = str[pos]; let out = '', p = pos + 1;
+      while (p < str.length) {
+        const ch = str[p];
+        if (ch === '\\' && p + 1 < str.length) {
+          const nx = str[p + 1];
+          out += nx === 'n' ? '\n' : nx === 't' ? '\t' : nx;
+          p += 2; continue;
+        }
+        if (ch === q) return { val:out, next:p + 1 };
+        out += ch; p++;
+      }
+      return { val:out, next:p };
+    };
+    const entries = [];
+    let p = 0;
+    while (p < raw.length) {
+      const ob = raw.indexOf('{', p);
+      if (ob < 0) break;
+      let d = 0, q = '', escF = false, cb = -1;
+      for (let k = ob; k < raw.length; k++) {
+        const ch = raw[k];
+        if (q) {
+          if (escF) { escF = false; continue; }
+          if (ch === '\\') { escF = true; continue; }
+          if (ch === q) q = '';
+          continue;
+        }
+        if (ch === "'" || ch === '"' || ch === '`') { q = ch; continue; }
+        if (ch === '{') d++;
+        else if (ch === '}') { d--; if (d === 0) { cb = k; break; } }
+      }
+      if (cb < 0) break;
+      const objStr = raw.slice(ob, cb + 1);
+      const vm = objStr.match(/version\s*:\s*(['"])/);
+      const dm = objStr.match(/date\s*:\s*(['"])/);
+      const im = objStr.match(/items\s*:\s*\[/);
+      const ver = vm ? readStr(objStr, vm.index + vm[0].length - 1).val : '';
+      const dt = dm ? readStr(objStr, dm.index + dm[0].length - 1).val : '';
+      const items = [];
+      if (im) {
+        let ip = im.index + im[0].length;
+        while (ip < objStr.length) {
+          while (ip < objStr.length && /[\s,]/.test(objStr[ip])) ip++;
+          if (objStr[ip] === ']') break;
+          if (objStr[ip] === "'" || objStr[ip] === '"' || objStr[ip] === '`') {
+            const r = readStr(objStr, ip);
+            items.push(r.val); ip = r.next;
+          } else ip++;
+        }
+      }
+      if (ver) entries.push({ version:ver, date:dt, items });
+      p = cb + 1;
+    }
+    return entries;
+  }
+
+  function renderChangelogList() {
+    const listEl = document.getElementById('logList');
+    const qEl = document.getElementById('logSearch');
+    if (!listEl) return;
+    const q = (qEl ? qEl.value : '').trim().toLowerCase();
+    const matchQ = c => !q || `${c.version} ${c.date||''} ${(c.items||[]).join(' ')}`.toLowerCase().includes(q);
+    let html = '';
+    if (state.updState === 'available') {
+      const newEntries = (state.remoteChangelog || []).filter(matchQ);
+      if (newEntries.length) {
+        html += newEntries.map(c => `<div class="cl-it is-new">
+          <div class="cl-hd"><span><span class="cl-v">${esc(c.version)}</span><span class="cl-new-badge">🆕 未適用</span></span><span class="cl-d">${esc(c.date||'')}</span></div>
+          <ul class="cl-ul">${(c.items||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        </div>`).join('');
+      } else if (!q && (!state.remoteChangelog || !state.remoteChangelog.length)) {
+        html += `<div class="cl-it is-new">
+          <div class="cl-hd"><span><span class="cl-v">${esc(state.latestVer)}</span><span class="cl-new-badge">🆕 未適用</span></span><span class="cl-d">新着</span></div>
+          <div style="font-size:12px;color:var(--tx2)">更新先の変更内容を読み取れませんでした。「🔄 最新版に更新」で適用できます。</div>
+        </div>`;
+      }
+    }
+    html += APP_CHANGELOG.filter(matchQ).map(c => `<div class="cl-it"><div class="cl-hd"><span class="cl-v">${esc(c.version)}</span><span class="cl-d">${esc(c.date)}</span></div><ul class="cl-ul">${c.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+    listEl.innerHTML = html || '<div style="padding:16px;text-align:center;color:var(--tx3)">該当する更新履歴がありません</div>';
+  }
+
   function openChangelogModal() {
     const qEl = document.getElementById('logSearch'); qEl.value = '';
     document.getElementById('updCurVer').textContent = APP_VERSION;
     document.getElementById('logUpdUrlInp').value = state.updUrl;
     document.getElementById('chkAutoUpdBoot').checked = state.autoCheckUpd;
     refreshUpdModalUI();
-    const renderL = () => {
-      const q = qEl.value.trim().toLowerCase();
-      document.getElementById('logList').innerHTML = APP_CHANGELOG.filter(c => !q || `${c.version} ${c.items.join(' ')}`.toLowerCase().includes(q)).map(c => `<div class="cl-it"><div class="cl-hd"><span class="cl-v">${esc(c.version)}</span><span class="cl-d">${esc(c.date)}</span></div><ul class="cl-ul">${c.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
-    };
-    qEl.oninput = renderL; renderL(); document.getElementById('mLog').classList.remove('hidden');
+    qEl.oninput = renderChangelogList;
+    renderChangelogList();
+    document.getElementById('mLog').classList.remove('hidden');
   }
 
   function refreshUpdModalUI() {
@@ -3063,13 +3166,21 @@
       state.latestVer = m[1];
       const badge = document.getElementById('verBadge');
       if (m[1] !== APP_VERSION) {
+        const remoteAll = extractRemoteChangelog(txt);
+        const curIdx = remoteAll.findIndex(c => c.version === APP_VERSION);
+        const curSet = new Set(APP_CHANGELOG.map(c => c.version));
+        state.remoteChangelog = curIdx > 0 ? remoteAll.slice(0, curIdx) : remoteAll.filter(c => !curSet.has(c.version));
         state.updState = 'available'; badge.classList.add('has-upd'); badge.textContent = `${APP_VERSION} → ${m[1]}`;
-        showToast({ title:`新しいバージョン (${m[1]}) が利用可能です`, type:'warn', duration:5000, linkText:'更新履歴を開く', onLink:openChangelogModal });
+        const firstDesc = state.remoteChangelog[0]?.items?.[0] || '';
+        showToast({ title:`新しいバージョン (${m[1]}) が利用可能です`, desc:firstDesc, type:'warn', duration:5500, linkText:'更新内容を見る', onLink:openChangelogModal });
       } else {
+        state.remoteChangelog = [];
         state.updState = 'latest'; badge.classList.remove('has-upd'); badge.textContent = APP_VERSION;
         if (manual) showToast({ title:`最新版です (${APP_VERSION})`, type:'success' });
       }
-      refreshUpdModalUI(); return { ok:true, version:m[1], html:txt };
+      refreshUpdModalUI();
+      if (!document.getElementById('mLog').classList.contains('hidden')) renderChangelogList();
+      return { ok:true, version:m[1], html:txt };
     } catch (e) {
       state.updState = 'error'; refreshUpdModalUI();
       if (manual) showToast({ title:'更新チェックできませんでした', desc:e.message, type:'warn' });
