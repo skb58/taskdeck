@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v10.5 — ローカル完結・高密度タスク管理 &amp; Copilot連携</title>
+  <title>TaskDeck v10.7 — ローカル完結・高密度タスク管理 &amp; Copilot連携</title>
   <style>
     :root {
       --bg:#f8fafc; --sf:#ffffff; --sub:#f1f5f9; --bd:#e2e8f0; --bd2:#cbd5e1;
@@ -151,18 +151,20 @@
     .g-dropzone{flex:1;text-align:center;padding:6px;border-radius:5px;background:#fff;border:1px solid var(--bd2);font-weight:700;font-size:12px}
     .g-dropzone.drag-over{background:var(--ac);color:#fff}
 
-    /* スケジュール */
+    /* スケジュール（v10.7：2段ヘッダー＆現在時刻ピル専用帯） */
     .sch-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
     .sch-wrap{border:1px solid var(--bd);border-radius:8px;background:#fff;overflow:auto;position:relative;max-height:calc(100vh - 205px)}
     .sch-inner{position:relative;display:inline-block;min-width:100%}
     .sch-row{display:flex;border-bottom:1px solid var(--bd);min-height:32px;position:relative}
-    .sch-hd{position:sticky;top:0;z-index:5;background:var(--sub);font-weight:700;font-size:11px}
+    .sch-hd{position:sticky;top:0;z-index:6;background:var(--sub);font-weight:700;font-size:11px;height:46px;min-height:46px;border-bottom:1px solid var(--bd2)}
     .sch-lbl{flex-shrink:0;border-right:2px solid var(--bd2);padding:4px 8px;display:flex;align-items:center;gap:5px;position:sticky;left:0;z-index:3;background:#fff;overflow:hidden;cursor:pointer}
-    .sch-hd .sch-lbl{z-index:6;background:var(--sub);cursor:default}
-    .sch-resizer{position:absolute;right:-3px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:8}
+    .sch-hd .sch-lbl{z-index:8;background:var(--sub);cursor:default}
+    .sch-resizer{position:absolute;right:-3px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:9}
     .sch-resizer:hover{background:rgba(79,70,229,.35)}
     .sch-grid{position:relative;display:flex;flex:1}
+    .sch-hd .sch-grid{overflow:visible}
     .sch-cell{border-right:1px solid #f1f5f9;height:100%;flex-shrink:0}
+    .sch-hd .sch-cell{display:flex;align-items:flex-start;justify-content:center;padding-top:5px;border-right-color:#e2e8f0;line-height:1.15}
     .sch-cell.wknd{background:#f8fafc}
     .sch-cell.today{background:#eef2ff}
     .sch-item{position:absolute;top:4px;bottom:4px;border-radius:5px;background:var(--ac);color:#fff;font-size:10.5px;font-weight:600;padding:0 20px 0 6px;display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap;cursor:grab;box-shadow:0 1px 3px rgba(0,0,0,.15);z-index:2}
@@ -173,10 +175,10 @@
     .sch-item .h-l{left:0} .sch-item .h-r{right:0}
     .sch-tip{position:fixed;z-index:90;background:#0f172a;color:#fff;padding:4px 8px;border-radius:5px;font-size:11px;font-family:var(--mono);pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 
-    /* v10.5 スケジュール現在日時・縦の赤点線インジケーター */
-    .sch-now-line{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #ef4444;pointer-events:none;z-index:7}
-    .sch-now-badge{position:sticky;top:2px;display:inline-flex;align-items:center;gap:3px;transform:translateX(-50%);background:#ef4444;color:#fff;font-family:var(--mono);font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:99px;white-space:nowrap;box-shadow:0 1px 4px rgba(239,68,68,.45);pointer-events:none;line-height:1.25}
+    /* v10.7 現在日時インジケーター：ヘッダー下段専用帯ピル ＋ ボディ貫通の縦赤点線 */
+    .sch-now-pill{position:absolute;bottom:2px;display:inline-flex;align-items:center;gap:3px;height:17px;padding:0 6px;border-radius:99px;background:#ef4444;color:#fff;font-family:var(--mono);font-size:9.5px;font-weight:800;line-height:1;white-space:nowrap;box-shadow:0 1px 4px rgba(239,68,68,.4);pointer-events:none;z-index:7}
     .sch-now-dot{width:5px;height:5px;border-radius:99px;background:#fff;flex-shrink:0}
+    .sch-now-line{position:absolute;top:46px;bottom:0;width:0;border-left:2px dashed #ef4444;pointer-events:none;z-index:5}
 
     /* 詳細ドロワー & フローティングウインドウ */
     .dr-ov{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:44}
@@ -214,6 +216,13 @@
     .cl-v{font-weight:800;color:var(--ac);font-family:var(--mono)}
     .cl-d{font-size:11px;color:var(--tx3);font-family:var(--mono)}
     .cl-ul{padding-left:18px;font-size:12px;line-height:1.55;color:var(--tx2)}
+    .upd-bar{background:var(--sub);border:1px solid var(--bd);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:8px}
+    .upd-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+    .upd-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:#e2e8f0;color:var(--tx2)}
+    .upd-pill.ok{background:#d1fae5;color:#065f46}
+    .upd-pill.new{background:#fef3c7;color:#92400e}
+    .upd-pill.err{background:#fee2e2;color:#991b1b}
+    .upd-cfg{border-top:1px solid var(--bd);padding-top:8px;display:flex;flex-direction:column;gap:7px;font-size:12px}
     .toast-box{position:fixed;right:14px;bottom:14px;z-index:95;display:flex;flex-direction:column;gap:7px;pointer-events:none;max-width:380px}
     .toast{pointer-events:auto;background:#0f172a;color:#fff;padding:9px 12px;border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.22);font-size:12px}
     .toast.success{background:#065f46} .toast.warn{background:#92400e} .toast.error{background:#991b1b}
@@ -293,14 +302,14 @@
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.5)</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.7)・最新版へ更新</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v10.5</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v10.7</div>
   </nav>
 
   <!-- ツールバー -->
@@ -341,7 +350,7 @@
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.5</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.7</button>
     </div>
   </header>
 
@@ -599,37 +608,73 @@
 </div></div>
 
 <div id="mStat" class="m-bg hidden"><div class="m-card"><div class="m-hd"><h3 class="m-ttl">データ統計</h3><button type="button" class="btn btn-sm" data-close="mStat">✕</button></div><div class="m-bd" id="statBd"></div></div></div>
-<div id="mRem" class="m-bg hidden"><div class="m-hd"><h3 class="m-ttl">🔔 リマインド対象一覧</h3><button type="button" class="btn btn-sm" data-close="mRem">✕</button></div><div class="m-bd" id="remBd"></div></div>
-<div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.5)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
-  <div class="m-bd"><input type="text" id="logSearch" class="inp" placeholder="バージョンや内容で絞り込み..." /><div id="logList" style="display:flex;flex-direction:column;gap:8px"></div></div>
-</div></div>
-<div id="mUpdUrl" class="m-bg hidden"><div class="m-card sm">
-  <div class="m-hd"><h3 class="m-ttl">更新チェックURL設定</h3><button type="button" class="btn btn-sm" data-close="mUpdUrl">✕</button></div>
-  <div class="m-bd"><label class="f-lbl">空欄時は ./index.html を参照</label><input type="text" id="updUrlInp" class="inp" placeholder="https://.../index.html" /></div>
-  <div class="m-ft"><button type="button" id="btnSaveUrl" class="btn btn-pri">保存してチェック</button></div>
-</div></div>
+<div id="mRem" class="m-bg hidden"><div class="m-card"><div class="m-hd"><h3 class="m-ttl">🔔 リマインド対象一覧</h3><button type="button" class="btn btn-sm" data-close="mRem">✕</button></div><div class="m-bd" id="remBd"></div></div></div>
+
 <div id="mGuide" class="m-bg hidden"><div class="m-card">
-  <div class="m-hd"><h3 class="m-ttl">ショートカット＆操作ガイド</h3><button type="button" class="btn btn-sm" data-close="mGuide">✕</button></div>
-  <div class="m-bd" style="font-size:12px;line-height:1.75">
-    <div><b>1 / 2 / 3 / 4</b>: ビュー切替（1:ボード / 2:スケジュール / 3:階層ツリー / 4:グリッド）</div>
-    <div><b>Q</b>: すべてのプロジェクトを表示（絞り込み解除）</div>
-    <div><b>W / E / R / T ... (Y,U,I,O,P)</b>: 並び順にプロジェクト切替（<b>Shift併用</b>で複数選択トグル）</div>
-    <div><b>N</b>: 新規チケット作成（中央ウインドウ・未入力なら自動破棄） / <b>/</b>: 検索フォーカス / <b>Esc</b>: 閉じる</div>
-    <div><b>Ctrl+S</b>: 上書き保存 / <b>Ctrl+Shift+S</b>: 名前を付けて保存 / <b>Ctrl+O</b>: JSONを開く</div>
-    <div><b>Ctrl+Z</b>: 元に戻す / <b>Ctrl+Y (Cmd+Shift+Z)</b>: やり直す</div>
-    <div><b>スケジュール</b>: 現在日時・現在時刻に縦の赤点線を自動表示（1分ごとに追従）。時間モードでは空セルクリック/ドラッグで作成、ブロックの「×」または右クリックで即削除、クリックで編集・削除モーダルを開きます。</div>
-    <div style="margin-top:4px;color:var(--tx2)">※物理キー（<code>e.code</code>）で判定するため、日本語IMEがONの状態でも単一キー操作が動作します（入力欄フォーカス中・モーダル表示中・修飾キー併用時は安全のため無効化）。</div>
+  <div class="m-hd"><h3 class="m-ttl">ショートカット一覧</h3><button type="button" class="btn btn-sm" data-close="mGuide">✕</button></div>
+  <div class="m-bd" style="font-size:12px;line-height:1.8">
+    <div><span class="kbd-cap">1</span> ボード / <span class="kbd-cap">2</span> スケジュール / <span class="kbd-cap">3</span> ツリー / <span class="kbd-cap">4</span> グリッド</div>
+    <div><span class="kbd-cap">Q</span> すべてのプロジェクト / <span class="kbd-cap">W</span><span class="kbd-cap">E</span><span class="kbd-cap">R</span><span class="kbd-cap">T</span>... プロジェクト順切替（<b>Shift</b>併用で複数選択）</div>
+    <div><span class="kbd-cap">N</span> 新規チケット作成 / <span class="kbd-cap">/</span> 検索フォーカス / <span class="kbd-cap">Esc</span> パネル・モーダルを閉じる</div>
+    <div><b>Ctrl+S</b> 上書き保存 / <b>Ctrl+Shift+S</b> 名前を付けて保存 / <b>Ctrl+O</b> JSONを開く</div>
+    <div><b>Ctrl+Z</b> 元に戻す / <b>Ctrl+Y</b> やり直す</div>
+    <div style="color:var(--tx3);font-size:11px;margin-top:4px">※物理キー判定（e.code）のため日本語IMEがONでも反応します。</div>
+  </div>
+  <div class="m-ft"><button type="button" class="btn btn-pri" data-close="mGuide">閉じる</button></div>
+</div></div>
+
+<div id="mUpdUrl" class="m-bg hidden"><div class="m-card sm">
+  <div class="m-hd"><h3 class="m-ttl">更新URL設定</h3><button type="button" class="btn btn-sm" data-close="mUpdUrl">✕</button></div>
+  <div class="m-bd">
+    <label class="f-lbl" for="updUrlInp">更新チェック先 index.html のURL</label>
+    <input type="text" id="updUrlInp" class="inp" placeholder="空欄時は ./index.html" />
+    <div style="font-size:11px;color:var(--tx3)">例: https://example.github.io/taskdeck/index.html</div>
+  </div>
+  <div class="m-ft"><button type="button" class="btn btn-out" data-close="mUpdUrl">キャンセル</button><button type="button" id="btnSaveUrl" class="btn btn-pri">保存して確認</button></div>
+</div></div>
+
+<div id="mLog" class="m-bg hidden"><div class="m-card lg">
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.7)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-bd">
+    <!-- アップデート操作バー -->
+    <div class="upd-bar">
+      <div class="upd-row">
+        <div class="tb-g">
+          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v10.7</code></span>
+          <span id="updStatusPill" class="upd-pill">未確認</span>
+        </div>
+        <div class="tb-g">
+          <button type="button" id="btnLogCheckUpd" class="btn btn-sm btn-out">🔍 更新を確認</button>
+          <button type="button" id="btnLogApplyUpd" class="btn btn-sm btn-pri">🔄 最新版に更新</button>
+          <button type="button" id="btnLogToggleCfg" class="btn btn-sm btn-out" title="更新元URL設定">⚙ 設定</button>
+        </div>
+      </div>
+      <div id="updCfgPanel" class="upd-cfg hidden">
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="text" id="logUpdUrlInp" class="inp" style="flex:1" placeholder="更新元URL（空欄時は ./index.html。例: https://.../index.html）" />
+          <button type="button" id="btnLogSaveUrl" class="btn btn-sm btn-pri">保存して確認</button>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--tx2)">
+          <input type="checkbox" id="chkAutoUpdBoot" />
+          <span>起動時に自動で更新を確認する</span>
+        </label>
+        <div style="font-size:11px;color:var(--tx3)">※ローカルファイル（file://）運用時は、GitHub Pages や社内Webサーバー上の index.html URL を設定すると最新版を取得して保存できます。</div>
+      </div>
+    </div>
+    <input type="text" id="logSearch" class="inp" placeholder="バージョンや内容で絞り込み..." />
+    <div id="logList" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 </div></div>
+
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.5</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.7</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
     <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカルPC完結・外部依存ゼロ・日次バックアップ＆Copilot/PA受信箱連携</div>
   </div>
 </div></div>
+
 <div id="mConfirm" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl" id="cfTtl">確認</h3></div>
   <div class="m-bd"><p id="cfMsg" style="font-size:12px;line-height:1.6"></p></div>
@@ -638,9 +683,11 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v10.5';
+  const APP_VERSION = 'v10.7';
   const APP_RELEASE_DATE = '2026-12-05';
   const APP_CHANGELOG = [
+    { version:'v10.7', date:'2026-12-05', items:['スケジュール現在時刻ラベルをヘッダー下段の専用帯へ分離し、時間目盛り・日付ヘッダーとの重なりおよび上端での見切れを解消','現在時刻ピルの左右端クランプ調整と、ヘッダー下端から全チケット行へ途切れず伸びる縦赤点線インジケーターを実装'] },
+    { version:'v10.6', date:'2026-12-05', items:['更新履歴（バージョン履歴）モーダル上部に「🔍 更新を確認」「🔄 最新版に更新」「⚙ 更新元URL設定」バーを追加','「最新版に更新」実行前に現在データ（localStorage・連携JSON・IndexedDBスナップショット）を自動保存し、HTTP/HTTPS環境ではキャッシュクリア付き再読み込み、file://環境では更新元URLから最新 index.html を取得して保存・上書きに対応'] },
     { version:'v10.5', date:'2026-12-05', items:['スケジュール画面の日単位ガントモード・時間割モード（07-22/0-24）双方に、現在日・現在時刻を示す縦の赤点線インジケーター（上端時刻バッジ付き）を追加','赤点線は pointer-events:none で操作を妨げず、60秒ごと・タブ復帰時・左ラベル列幅ドラッグ調整時に自動で現在位置へ追従'] },
     { version:'v10.4', date:'2026-12-05', items:['スケジュール時間モードの各時間枠に「×」削除ボタン・右クリック即削除・クリック編集/削除モーダルを追加し、クリック時の意図しない重複作成を防止','時間モードのサブツールバーに「この日の時間枠をクリア」ボタン（確認・Undo対応）を追加','左上ビュー切替ボタン・表示メニュー・1〜4ショートカットの並び順を「1:ボード / 2:スケジュール / 3:ツリー / 4:グリッド」へ統一'] },
     { version:'v10.3', date:'2026-12-05', items:['ボードカード選択時にフォーム用 .sel (height:28px) とCSS競合して1行目だけ囲われ2行目がはみ出すバグを根本修正','ボード(.card-selected)・ツリー(.tree-selected)・グリッド(.grid-selected)の選択クラスを完全分離し、カードの高さを常に自動伸縮(height:auto / flex-direction:column)へ固定'] },
@@ -722,21 +769,16 @@
     swimlane: true, collapsedLanes: {}, compact: false, showDone: true,
     gridSort: { key:'id', dir:1 },
     sch: { mode:'day', gran:60, range:'07-22', date:todayStr(), daysStart:addDays(todayStr(),-3), daysCount:28, crossProj:true, sort:'proj', labelW:240 },
-    // 編集ドロワー / ドラフト / フローティング
     selId: null, draft: null, floating: false, navHist: [],
     editSchId: null,
-    // Undo / Redo
     undo: [], redo: [],
-    // 保存・連携・バックアップ
     autoSave: true, autoDl: true, autoSummary: true, autoInbox: true,
     dirFileName: 'taskdeck.json',
     fileHandle: null, dirHandle: null, pendingHandle: null, pendingKind: null,
     fileName: '', lastSavedAt: '', lastBackupDate: '', dirtyLocal: false, saving: false,
     saveTimer: null, justDraggedAt: 0,
-    // 受信箱
     inboxItems: [], inboxSource: '', lastInboxCheck: 0,
-    // 更新チェック
-    updUrl: '', latestVer: ''
+    updUrl: '', latestVer: '', autoCheckUpd: false, updState: 'idle'
   };
 
   // --- データ正規化（v1〜v10互換） ---
@@ -806,7 +848,7 @@
         view:state.view, selProjs:state.selProjs, multiProj:state.multiProj,
         swimlane:state.swimlane, collapsedLanes:state.collapsedLanes, compact:state.compact, showDone:state.showDone,
         sch:state.sch, autoSave:state.autoSave, autoDl:state.autoDl, autoSummary:state.autoSummary, autoInbox:state.autoInbox,
-        dirFileName:state.dirFileName, lastBackupDate:state.lastBackupDate, updUrl:state.updUrl
+        dirFileName:state.dirFileName, lastBackupDate:state.lastBackupDate, updUrl:state.updUrl, autoCheckUpd:state.autoCheckUpd
       }));
     } catch (_) {}
   }
@@ -829,6 +871,7 @@
       if (p.dirFileName) state.dirFileName = p.dirFileName;
       if (p.lastBackupDate) state.lastBackupDate = p.lastBackupDate;
       if (p.updUrl) state.updUrl = p.updUrl;
+      if (typeof p.autoCheckUpd === 'boolean') state.autoCheckUpd = p.autoCheckUpd;
     } catch (_) {}
   }
 
@@ -880,7 +923,6 @@
         tx.objectStore('snaps').put(rec);
         tx.oncomplete = res; tx.onerror = () => rej(tx.error);
       });
-      // 30日超を削除
       const all = await listSnapshots();
       if (all.length > 30) {
         const old = all.slice(30);
@@ -1129,7 +1171,6 @@
       state.dirHandle = dh; state.fileHandle = null; state.pendingHandle = null;
       state.fileName = `${dh.name}/${state.dirFileName}`;
       await idbPutHandle('lastDir', dh); await idbPutHandle('lastKind', 'dir');
-      // 既存本体ファイルがあれば読み込み確認、なければ現在データを書き出し
       try {
         const fh = await dh.getFileHandle(state.dirFileName);
         const f = await fh.getFile();
@@ -1193,7 +1234,7 @@
   }
   function hideReconBar() { document.getElementById('reconBar').classList.add('hidden'); }
 
-  // --- 保存ステータスバッジ更新（v10.1仕様） ---
+  // --- 保存ステータスバッジ更新 ---
   function updateSaveStatus() {
     const badge = document.getElementById('saveBadge');
     const dot = document.getElementById('sDot');
@@ -1268,13 +1309,11 @@
     document.getElementById('btnMultiProj').classList.toggle('on', state.multiProj);
     document.getElementById('mainVp').classList.toggle('compact', state.compact);
 
-    // カテゴリプルダウン
     const fCat = document.getElementById('fCat');
     const curCat = fCat.value;
     fCat.innerHTML = '<option value="">全カテゴリ</option>' + state.data.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
     fCat.value = curCat;
 
-    // プロジェクト切替ピル
     const pills = document.getElementById('projPills');
     const allActive = state.selProjs.length === 0;
     let html = `<button type="button" class="p-pill ${allActive?'active':''}" data-pid="__ALL__"><span>すべて</span><span class="kbd-cap">Q</span></button>`;
@@ -1306,7 +1345,6 @@
       };
     });
 
-    // datalist
     document.getElementById('dlReq').innerHTML = state.data.masters.requesters.map(x => `<option value="${esc(x)}"></option>`).join('');
     document.getElementById('dlRep').innerHTML = state.data.masters.reporters.map(x => `<option value="${esc(x)}"></option>`).join('');
     updateSaveStatus();
@@ -1443,7 +1481,7 @@
     });
   }
 
-  // --- 2. スケジュールビュー（日単位ガント / 時間割モード ＋ 現在日時・縦赤点線） ---
+  // --- 2. スケジュールビュー（v10.7：2段ヘッダー専用帯の現在時刻ピル＋ボディ貫通の縦赤点線） ---
   function getScheduleNowInfo() {
     const s = state.sch;
     const now = new Date();
@@ -1455,7 +1493,8 @@
       if (idx < 0 || idx >= s.daysCount) return null;
       const cw = 34;
       const offsetPx = (idx + nowMin / 1440) * cw;
-      return { offsetPx, label:`今日 ${hhmm}` };
+      const totalW = s.daysCount * cw;
+      return { offsetPx, totalW, label:`今日 ${hhmm}` };
     } else {
       if (s.date !== tStr) return null;
       const startM = s.range === '0-24' ? 0 : 420;
@@ -1463,31 +1502,53 @@
       if (nowMin < startM || nowMin > endM) return null;
       const step = s.gran;
       const cw = step <= 15 ? 26 : step <= 30 ? 34 : 52;
+      const slotCount = Math.ceil((endM - startM) / step);
       const offsetPx = ((nowMin - startM) / step) * cw;
-      return { offsetPx, label:hhmm };
+      const totalW = slotCount * cw;
+      return { offsetPx, totalW, label:hhmm };
     }
   }
 
   function updateScheduleNowLine() {
     if (state.view !== 'schedule') return;
     const inner = document.getElementById('schInner');
-    if (!inner) return;
+    const hdGrid = document.getElementById('schHdGrid');
+    if (!inner || !hdGrid) return;
+
+    let pill = document.getElementById('schNowPill');
     let line = document.getElementById('schNowLine');
     const info = getScheduleNowInfo();
+
     if (!info) {
+      if (pill) pill.remove();
       if (line) line.remove();
       return;
     }
+
+    // 1) ヘッダー下段専用帯に現在時刻ピルを配置（目盛り文字と重ならず、stickyヘッダーに常時追従）
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.id = 'schNowPill';
+      pill.className = 'sch-now-pill';
+      pill.innerHTML = `<span class="sch-now-dot"></span><span id="schNowTxt"></span>`;
+      hdGrid.appendChild(pill);
+    }
+    const txt = document.getElementById('schNowTxt');
+    if (txt) txt.textContent = info.label;
+
+    // タイムライン左右端で見切れないよう水平位置をクランプ
+    const pillW = pill.offsetWidth || (info.label.length > 5 ? 64 : 44);
+    const clampedLeft = Math.max(2, Math.min(Math.max(2, info.totalW - pillW - 2), info.offsetPx - pillW / 2));
+    pill.style.left = clampedLeft + 'px';
+
+    // 2) ボディ側にヘッダー下端(46px)から真っ直ぐ下に伸びる縦の赤点線を配置
     if (!line) {
       line = document.createElement('div');
       line.id = 'schNowLine';
       line.className = 'sch-now-line';
-      line.innerHTML = `<div class="sch-now-badge"><span class="sch-now-dot"></span><span id="schNowTxt"></span></div>`;
       inner.appendChild(line);
     }
     line.style.left = (state.sch.labelW + info.offsetPx) + 'px';
-    const txt = document.getElementById('schNowTxt');
-    if (txt) txt.textContent = info.label;
   }
 
   function renderSchedule(vp) {
@@ -1525,13 +1586,14 @@
 
     let body = '';
     const tStr = todayStr();
+    const wdays = ['日','月','火','水','木','金','土'];
     if (s.mode === 'day') {
       const cw = 34;
       const days = Array.from({length:s.daysCount}, (_,i) => addDays(s.daysStart, i));
       const hdCells = days.map(d => {
         const dt = new Date(d+'T00:00:00'), wd = dt.getDay();
         const cls = (d===tStr?'today ':'') + (wd===0||wd===6?'wknd':'');
-        return `<div class="sch-cell ${cls}" style="width:${cw}px;display:flex;align-items:center;justify-content:center;font-family:var(--mono)">${d.slice(8)}</div>`;
+        return `<div class="sch-cell ${cls}" style="width:${cw}px;font-family:var(--mono);font-size:10px" title="${d}(${wdays[wd]})">${Number(d.slice(8))}<span style="font-size:9px;opacity:.75">${wdays[wd]}</span></div>`;
       }).join('');
       const rows = list.map(t => {
         const pr = getProject(t.projectId);
@@ -1561,7 +1623,7 @@
       body = `<div class="sch-wrap"><div class="sch-inner" id="schInner">
         <div class="sch-row sch-hd">
           <div class="sch-lbl" style="width:${s.labelW}px"><span>チケット (${list.length})</span><div class="sch-resizer" id="schResizer"></div></div>
-          <div class="sch-grid">${hdCells}</div>
+          <div class="sch-grid" id="schHdGrid">${hdCells}</div>
         </div>${rows}
       </div></div>`;
     } else {
@@ -1571,7 +1633,7 @@
       const cw = step <= 15 ? 26 : step <= 30 ? 34 : 52;
       const slots = [];
       for (let m = startM; m < endM; m += step) slots.push(m);
-      const hdCells = slots.map(m => `<div class="sch-cell" style="width:${cw}px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px">${minToHHMM(m)}</div>`).join('');
+      const hdCells = slots.map(m => `<div class="sch-cell" style="width:${cw}px;font-family:var(--mono);font-size:10px">${minToHHMM(m)}</div>`).join('');
       const rows = list.map(t => {
         const pr = getProject(t.projectId);
         const cells = slots.map(() => `<div class="sch-cell" style="width:${cw}px"></div>`).join('');
@@ -1595,17 +1657,16 @@
       body = `<div class="sch-wrap"><div class="sch-inner" id="schInner">
         <div class="sch-row sch-hd">
           <div class="sch-lbl" style="width:${s.labelW}px"><span>チケット (${list.length})</span><div class="sch-resizer" id="schResizer"></div></div>
-          <div class="sch-grid">${hdCells}</div>
+          <div class="sch-grid" id="schHdGrid">${hdCells}</div>
         </div>${rows}
       </div></div>`;
     }
 
     vp.innerHTML = ctrl + body;
 
-    // 現在日時・縦の赤点線を配置
+    // 現在日時ピル（ヘッダー専用帯）＆縦の赤点線（ボディ貫通）を配置
     updateScheduleNowLine();
 
-    // イベント
     document.getElementById('schModeDay').onclick = () => { s.mode = 'day'; savePrefs(); renderMain(); };
     document.getElementById('schModeTime').onclick = () => { s.mode = 'time'; savePrefs(); renderMain(); };
     const pw = document.getElementById('schPrevW'); if (pw) pw.onclick = () => { s.daysStart = addDays(s.daysStart, -7); savePrefs(); renderMain(); };
@@ -1632,7 +1693,6 @@
     vp.querySelectorAll('.sch-lbl[data-open]').forEach(el => { el.onclick = () => openTicketDrawer(el.dataset.open); });
     vp.querySelectorAll('.sch-item[data-gtid]').forEach(el => { el.onclick = () => openTicketDrawer(el.dataset.gtid); });
 
-    // 左ラベル列幅のドラッグ調整（赤点線もリアルタイム追従）
     const resizer = document.getElementById('schResizer');
     if (resizer) {
       resizer.onmousedown = e => {
@@ -1900,7 +1960,6 @@
     document.getElementById('edRep').value = tk.reporter || '';
     document.getElementById('edSum').value = tk.summary || '';
 
-    // 親・子・関連
     const pEl = document.getElementById('relParent');
     const pt = tk.parentId ? state.data.tickets.find(x => x.id === tk.parentId) : null;
     pEl.innerHTML = pt ? `<div class="rel-chip"><span style="cursor:pointer;color:var(--ac)" data-jump="${esc(pt.id)}">${esc(pt.id)} ${esc(pt.title)}</span><button type="button" class="btn btn-sm" id="btnClrP">✕</button></div>` : '<span style="font-size:11px;color:var(--tx3)">未設定</span>';
@@ -1977,7 +2036,6 @@
     document.getElementById('btnPickP').onclick = () => openTicketPicker('parent');
     document.getElementById('btnPickR').onclick = () => openTicketPicker('related');
 
-    // フローティングウインドウのドラッグ移動
     const hd = document.getElementById('drHeader');
     hd.onmousedown = e => {
       if (!state.floating || e.target.closest('button')) return;
@@ -2192,7 +2250,7 @@
     showToast({ title:`${indices.length}件を却下しました`, duration:1800 });
   }
 
-  // --- 管理モーダル群（プロジェクト / マスタ / バックアップ / 統計 / リマインド / 更新履歴） ---
+  // --- 管理モーダル群 ---
   function openProjModal() {
     const renderP = () => {
       const list = sortedProjects();
@@ -2308,6 +2366,10 @@
 
   function openChangelogModal() {
     const qEl = document.getElementById('logSearch'); qEl.value = '';
+    document.getElementById('updCurVer').textContent = APP_VERSION;
+    document.getElementById('logUpdUrlInp').value = state.updUrl;
+    document.getElementById('chkAutoUpdBoot').checked = state.autoCheckUpd;
+    refreshUpdModalUI();
     const renderL = () => {
       const q = qEl.value.trim().toLowerCase();
       document.getElementById('logList').innerHTML = APP_CHANGELOG.filter(c => !q || `${c.version} ${c.items.join(' ')}`.toLowerCase().includes(q)).map(c => `
@@ -2319,9 +2381,31 @@
     document.getElementById('mLog').classList.remove('hidden');
   }
 
-  // --- Audipo2方式 更新チェック ---
+  function refreshUpdModalUI() {
+    const pill = document.getElementById('updStatusPill');
+    if (!pill) return;
+    pill.className = 'upd-pill';
+    if (state.updState === 'checking') {
+      pill.textContent = '確認中...';
+    } else if (state.updState === 'latest') {
+      pill.classList.add('ok');
+      pill.textContent = `最新版です (${APP_VERSION})`;
+    } else if (state.updState === 'available') {
+      pill.classList.add('new');
+      pill.textContent = `新バージョン ${state.latestVer} あり`;
+    } else if (state.updState === 'error') {
+      pill.classList.add('err');
+      pill.textContent = 'オフライン・URL未設定';
+    } else {
+      pill.textContent = '未確認';
+    }
+  }
+
+  // --- Audipo2方式 更新チェック & 最新版へ更新 ---
   async function checkUpdate(manual=false) {
     const url = state.updUrl || './index.html';
+    state.updState = 'checking';
+    refreshUpdModalUI();
     try {
       const res = await fetch(url + (url.includes('?')?'&':'?') + 't=' + Date.now(), { cache:'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -2331,17 +2415,88 @@
       state.latestVer = m[1];
       const badge = document.getElementById('verBadge');
       if (m[1] !== APP_VERSION) {
+        state.updState = 'available';
         badge.classList.add('has-upd'); badge.textContent = `${APP_VERSION} → ${m[1]}`;
-        showToast({ title:`新しいバージョン (${m[1]}) が利用可能です`, desc:'再読み込みで反映されます', type:'warn', duration:5000 });
-      } else if (manual) {
-        showToast({ title:`最新版です (${APP_VERSION})`, type:'success' });
+        showToast({ title:`新しいバージョン (${m[1]}) が利用可能です`, desc:'更新履歴画面の「最新版に更新」から反映できます', type:'warn', duration:5000, linkText:'更新履歴を開く', onLink:openChangelogModal });
+      } else {
+        state.updState = 'latest';
+        badge.classList.remove('has-upd'); badge.textContent = APP_VERSION;
+        if (manual) showToast({ title:`最新版です (${APP_VERSION})`, type:'success' });
       }
+      refreshUpdModalUI();
+      return { ok:true, version:m[1], html:txt };
     } catch (e) {
+      state.updState = 'error';
+      refreshUpdModalUI();
       if (manual) showToast({ title:'更新チェックできませんでした', desc:e.message, type:'warn' });
+      return { ok:false, error:e };
     }
   }
 
-  // --- コマンド実行 ---
+  async function applyLatestUpdate() {
+    saveLocalMirror();
+    await saveDailySnapshot(false);
+    if (state.fileHandle || state.dirHandle) {
+      await writeToDisk(false);
+    }
+
+    const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+    const hasCustomUrl = !!state.updUrl.trim();
+
+    if (isHttp && !hasCustomUrl) {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if (navigator.serviceWorker) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (_) {}
+      const u = new URL(location.href);
+      u.searchParams.set('updated', String(Date.now()));
+      location.replace(u.toString());
+      return;
+    }
+
+    if (!hasCustomUrl) {
+      document.getElementById('updCfgPanel').classList.remove('hidden');
+      document.getElementById('logUpdUrlInp').focus();
+      showToast({ title:'更新元URLを設定してください', desc:'file:// 運用時は最新の index.html のURLを入力してください', type:'warn', duration:4000 });
+      return;
+    }
+
+    const res = await checkUpdate(true);
+    if (!res || !res.ok || !res.html) return;
+
+    try {
+      if (state.dirHandle) {
+        const fh = await state.dirHandle.getFileHandle('index.html', { create:true });
+        const w = await fh.createWritable();
+        await w.write(res.html); await w.close();
+        showToast({ title:`連携フォルダの index.html を ${res.version} に更新しました`, desc:'ブラウザを再読み込み（F5）すると最新版が起動します', type:'success', duration:6000 });
+        return;
+      }
+      if (window.showSaveFilePicker) {
+        const fh = await window.showSaveFilePicker({ suggestedName:'index.html', types:[{ description:'HTML', accept:{'text/html':['.html']} }] });
+        const w = await fh.createWritable();
+        await w.write(res.html); await w.close();
+        showToast({ title:`index.html (${res.version}) を保存しました`, desc:'保存したファイルを開き直すか F5 で再読み込みしてください', type:'success', duration:6000 });
+        return;
+      }
+      downloadBlob(res.html, 'index.html', 'text/html;charset=utf-8');
+      showToast({ title:`最新の index.html (${res.version}) をダウンロードしました`, desc:'既存ファイルを置き換えて再読み込みしてください', type:'success', duration:6000 });
+    } catch (e) {
+      if (e.name !== 'AbortError') showToast({ title:'更新ファイルの保存に失敗しました', desc:e.message, type:'error' });
+    }
+  }
+
+  // --- メニュー操作 & コマンド実行 ---
+  function closeMenus() {
+    document.querySelectorAll('.m-item.open').forEach(el => el.classList.remove('open'));
+  }
+
   function runCmd(cmd) {
     closeMenus();
     if (cmd === 'file-new') {
@@ -2409,23 +2564,22 @@
     ta.remove();
   }
 
-  function closeMenus() { document.querySelectorAll('.m-item.open').forEach(el => el.classList.remove('open')); }
-
-  // --- 初期化 & グローバルイベント ---
+  // --- 初期化 ---
   function init() {
     loadPrefs();
     try {
       const saved = localStorage.getItem(LS_DATA);
       if (saved) state.data = normalizeData(JSON.parse(saved));
-    } catch (_) { state.data = defaultData(); }
+    } catch (_) {}
 
     // メニューバー
-    document.querySelectorAll('.m-trig').forEach(tr => {
-      tr.onclick = e => {
+    document.querySelectorAll('.m-trig').forEach(trig => {
+      trig.onclick = e => {
         e.stopPropagation();
-        const item = tr.parentElement, was = item.classList.contains('open');
+        const item = trig.closest('.m-item');
+        const wasOpen = item.classList.contains('open');
         closeMenus();
-        if (!was) item.classList.add('open');
+        if (!wasOpen) item.classList.add('open');
       };
     });
     document.querySelectorAll('.m-act[data-cmd]').forEach(btn => { btn.onclick = () => runCmd(btn.dataset.cmd); });
@@ -2541,10 +2695,24 @@
       downloadBlob(JSON.stringify(sample, null, 2), 'taskdeck_inbox.json');
     };
 
-    // 更新URL保存
+    // 更新URL保存 & 更新履歴モーダル内ボタン
     document.getElementById('btnSaveUrl').onclick = () => {
       state.updUrl = document.getElementById('updUrlInp').value.trim(); savePrefs();
       document.getElementById('mUpdUrl').classList.add('hidden'); checkUpdate(true);
+    };
+    document.getElementById('btnLogCheckUpd').onclick = () => checkUpdate(true);
+    document.getElementById('btnLogApplyUpd').onclick = () => applyLatestUpdate();
+    document.getElementById('btnLogToggleCfg').onclick = () => {
+      document.getElementById('updCfgPanel').classList.toggle('hidden');
+    };
+    document.getElementById('btnLogSaveUrl').onclick = () => {
+      state.updUrl = document.getElementById('logUpdUrlInp').value.trim();
+      savePrefs();
+      checkUpdate(true);
+    };
+    document.getElementById('chkAutoUpdBoot').onchange = e => {
+      state.autoCheckUpd = e.target.checked;
+      savePrefs();
     };
 
     // ドロワーフォーム連携
@@ -2563,21 +2731,17 @@
         if (openM) { openM.classList.add('hidden'); return; }
         if (!document.getElementById('drawer').classList.contains('hidden')) { closeDrawer(); return; }
       }
-      // 入力中・変換中・モーダル表示中・修飾キー併用時は単一キー無効
       const tag = document.activeElement?.tagName;
       if (e.isComposing || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || mod || e.altKey) return;
       if (document.querySelector('.m-bg:not(.hidden)')) return;
 
       const code = e.code;
-      // 1〜4: ビュー切替（1:ボード / 2:スケジュール / 3:ツリー / 4:グリッド）
       const viewMap = { Digit1:'board', Digit2:'schedule', Digit3:'tree', Digit4:'grid' };
       const nextView = viewMap[code] || ({'1':'board','2':'schedule','3':'tree','4':'grid'}[e.key]);
       if (nextView) { e.preventDefault(); state.view = nextView; savePrefs(); renderAll(); return; }
 
-      // Q: すべてのプロジェクト
       if (code === 'KeyQ') { e.preventDefault(); state.selProjs = []; savePrefs(); renderAll(); return; }
 
-      // W, E, R, T... : プロジェクト順切替（Shift併用で複数選択トグル）
       const pIdx = PROJ_KEYS.indexOf(code);
       if (pIdx >= 0) {
         const list = sortedProjects();
@@ -2598,7 +2762,7 @@
       if (code === 'Slash' || e.key === '/') { e.preventDefault(); document.getElementById('qSearch').focus(); return; }
     });
 
-    // 60秒ごとにスケジュール赤点線を自動追従
+    // 60秒ごとにスケジュール赤点線＆現在時刻ピルを自動追従
     setInterval(() => { updateScheduleNowLine(); }, 60000);
 
     // タブ復帰時：赤点線更新＆受信箱チェック
@@ -2612,6 +2776,7 @@
     renderAll();
     saveDailySnapshot(false);
     tryRestoreHandleOnBoot();
+    if (state.autoCheckUpd) checkUpdate(false);
   }
 
   init();
