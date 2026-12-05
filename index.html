@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v10.8 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
+  <title>TaskDeck v10.9 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
   <style>
     :root {
       --bg:#f8fafc; --sf:#ffffff; --sub:#f1f5f9; --bd:#e2e8f0; --bd2:#cbd5e1;
@@ -222,6 +222,8 @@
     .wk-slot.drag-over{background:rgba(79,70,229,.16)}
     .wk-ev{position:absolute;border-radius:6px;padding:3px 18px 4px 6px;color:#fff;font-size:11px;overflow:hidden;cursor:grab;box-shadow:0 1px 4px rgba(15,23,42,.18);border:1px solid rgba(255,255,255,.35);z-index:3;display:flex;flex-direction:column;gap:1px;user-select:none}
     .wk-ev:hover{filter:brightness(1.04);z-index:5}
+    .wk-ev.dragging-self{opacity:.42}
+    .wk-days-grid.is-dragging-slot .wk-ev{pointer-events:none!important}
     .wk-ev-tm{font-family:var(--mono);font-size:9.5px;opacity:.92;line-height:1.15;pointer-events:none}
     .wk-ev-ttl{font-weight:700;font-size:11px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;pointer-events:none}
     .wk-ev-del{position:absolute;right:2px;top:2px;width:15px;height:15px;border-radius:99px;background:rgba(15,23,42,.35);color:#fff;font-size:11px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;z-index:4}
@@ -357,14 +359,14 @@
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.8)・最新版へ更新</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.9)・最新版へ更新</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v10.8</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v10.9</div>
   </nav>
 
   <!-- ツールバー -->
@@ -404,7 +406,7 @@
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.8</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.9</button>
     </div>
   </header>
 
@@ -681,12 +683,12 @@
 </div></div>
 
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.8)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.9)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd">
     <div class="upd-bar">
       <div class="upd-row">
         <div class="tb-g">
-          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v10.8</code></span>
+          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v10.9</code></span>
           <span id="updStatusPill" class="upd-pill">未確認</span>
         </div>
         <div class="tb-g">
@@ -714,7 +716,7 @@
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.8</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.9</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
     <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカル完結・外部依存ゼロ・週間計画（縦30分）＆日次バックアップ＆Copilot受信箱連携</div>
   </div>
@@ -728,8 +730,9 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v10.8';
+  const APP_VERSION = 'v10.9';
   const APP_CHANGELOG = [
+    { version:'v10.9', date:'2026-12-05', items:['週間計画（縦30分）で予定の移動・リサイズ・追加・削除・解除後に右時間割と左パレットの縦スクロール位置を維持するよう改善','ドラッグ中は時間割上の予定ブロックを pointer-events: none 化し、自分自身に被る時間帯への30分ずらし移動を可能に修正'] },
     { version:'v10.8', date:'2026-12-05', items:['スケジュールに第3モード「🗓 週間計画（縦30分）」を追加（既存時間枠データと完全共有）','左ペイン：未着手＋ToDo / ToDoのみ / 未着手のみ切替、未配置のみ表示、PJ別線引き＆折りたたみ、配置済みの薄表示＆クリック時の点滅ハイライト＆別週自動ジャンプ','右ペイン：縦軸30分刻み週間時間割（平日/1週間/土日のみ、08-20/00-24、終日・期日帯、現在時刻の横赤点線、重複自動横分割）','左→右D&D配置、右→左D&D解除、右内ドラッグ移動・下端30分リサイズ・×/右クリック削除に対応'] },
     { version:'v10.7', date:'2026-12-05', items:['スケジュール2段stickyヘッダー＋現在時刻ピル専用帯により、目盛りとの重なり・見切れを解消'] },
     { version:'v10.6', date:'2026-12-05', items:['更新履歴モーダルに「更新を確認」「最新版に更新」「更新元URL設定」を追加'] },
@@ -813,7 +816,8 @@
     sch: {
       mode:'week', gran:60, range:'07-22', date:todayStr(), daysStart:addDays(todayStr(),-3), daysCount:28, crossProj:true, sort:'proj', labelW:240,
       weekStart:getMondayOf(todayStr()), weekDays:'weekdays', weekRange:'08-20',
-      weekStatus:'both', weekUnplacedOnly:false, weekGroupProj:true, weekLeftW:290, weekCollapsed:{}
+      weekStatus:'both', weekUnplacedOnly:false, weekGroupProj:true, weekLeftW:290, weekCollapsed:{},
+      weekScrollTop:0, weekLeftScrollTop:0
     },
     selId: null, draft: null, floating: false, navHist: [],
     editSchId: null, undo: [], redo: [],
@@ -1759,6 +1763,10 @@
 
   function renderWeekPlanner(vp, ctrl) {
     const s = state.sch;
+    const prevCalScroll = document.getElementById('wkCalScroll');
+    const prevLeftScroll = document.getElementById('wkLeftBd');
+    if (prevCalScroll) s.weekScrollTop = prevCalScroll.scrollTop;
+    if (prevLeftScroll) s.weekLeftScrollTop = prevLeftScroll.scrollTop;
     if (!s.weekStart) s.weekStart = getMondayOf(todayStr());
     const tStr = todayStr(), wdays = ['日','月','火','水','木','金','土'];
     const days = s.weekDays === 'weekdays' ? [0,1,2,3,4].map(i => addDays(s.weekStart, i))
@@ -1875,19 +1883,30 @@
               <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="wkGrpChk" ${s.weekGroupProj?'checked':''} />PJ別線引</label>
             </div>
           </div>
-          <div class="wk-left-bd">${leftListHTML}</div>
+          <div class="wk-left-bd" id="wkLeftBd">${leftListHTML}</div>
           <div class="wk-drop-hint hidden" id="wkDropHint"><span>↩ ここにドロップして</span><span>時間割から外す（左へ戻す）</span></div>
         </aside>
         <div class="wk-splitter" id="wkSplitter"></div>
         <section class="wk-right">
           <div class="wk-cal-hd"><div class="wk-time-gutter">${Number(days[0].slice(5,7))}月</div><div class="wk-day-cols-hd">${hdCols}</div></div>
           <div class="wk-allday"><div class="wk-time-gutter" style="font-size:9.5px">期日</div><div class="wk-allday-cols">${allDayCols}</div></div>
-          <div class="wk-cal-scroll"><div class="wk-cal-body" style="height:${totalH}px">
+          <div class="wk-cal-scroll" id="wkCalScroll"><div class="wk-cal-body" style="height:${totalH}px">
             <div class="wk-time-axis" style="height:${totalH}px">${timeLabels}</div>
             <div class="wk-days-grid" id="wkDaysGrid" style="height:${totalH}px">${dayColsHTML}</div>
           </div></div>
         </section>
       </div>`;
+
+    const calScrollEl = document.getElementById('wkCalScroll');
+    const leftBdEl = document.getElementById('wkLeftBd');
+    if (calScrollEl) {
+      calScrollEl.scrollTop = s.weekScrollTop || 0;
+      calScrollEl.onscroll = () => { s.weekScrollTop = calScrollEl.scrollTop; };
+    }
+    if (leftBdEl) {
+      leftBdEl.scrollTop = s.weekLeftScrollTop || 0;
+      leftBdEl.onscroll = () => { s.weekLeftScrollTop = leftBdEl.scrollTop; };
+    }
 
     const d0 = days[0], d1 = days[days.length-1];
     document.getElementById('wkPeriodLbl').textContent = `${d0.slice(0,4)}年 ${Number(d0.slice(5,7))}/${Number(d0.slice(8))}〜${Number(d1.slice(5,7))}/${Number(d1.slice(8))}`;
@@ -1936,10 +1955,23 @@
 
     let dragPayload = null;
     const dropHint = document.getElementById('wkDropHint');
+    const daysGrid = document.getElementById('wkDaysGrid');
+    const clearDragVisual = () => {
+      dragPayload = null;
+      if (daysGrid) daysGrid.classList.remove('is-dragging-slot');
+      leftPane.classList.remove('drop-remove-active');
+      dropHint.classList.add('hidden');
+      vp.querySelectorAll('.wk-ev.dragging-self').forEach(el => el.classList.remove('dragging-self'));
+    };
+
     vp.querySelectorAll('.wk-card').forEach(card => {
       card.onclick = () => { if (card.dataset.placed === '1') flashTicketInWeek(card.dataset.wktid); else openTicketDrawer(card.dataset.wktid); };
-      card.ondragstart = e => { dragPayload = { kind:'ticket', tid:card.dataset.wktid }; e.dataTransfer.setData('text/plain', JSON.stringify(dragPayload)); };
-      card.ondragend = () => { dragPayload = null; };
+      card.ondragstart = e => {
+        dragPayload = { kind:'ticket', tid:card.dataset.wktid };
+        e.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
+        setTimeout(() => { if (daysGrid) daysGrid.classList.add('is-dragging-slot'); }, 0);
+      };
+      card.ondragend = clearDragVisual;
     });
 
     const deleteEv = eid => {
@@ -1955,8 +1987,12 @@
         if (e.target.closest('.wk-ev-rz') || e.target.closest('.wk-ev-del')) { e.preventDefault(); return; }
         dragPayload = { kind:'event', eid }; e.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
         leftPane.classList.add('drop-remove-active'); dropHint.classList.remove('hidden');
+        setTimeout(() => {
+          evEl.classList.add('dragging-self');
+          if (daysGrid) daysGrid.classList.add('is-dragging-slot');
+        }, 0);
       };
-      evEl.ondragend = () => { dragPayload = null; leftPane.classList.remove('drop-remove-active'); dropHint.classList.add('hidden'); };
+      evEl.ondragend = clearDragVisual;
     });
     vp.querySelectorAll('[data-wkevrz]').forEach(rz => {
       rz.onmousedown = e => {
@@ -1974,8 +2010,8 @@
 
     leftPane.ondragover = e => { if (dragPayload && dragPayload.kind === 'event') { e.preventDefault(); leftPane.classList.add('drop-remove-active'); dropHint.classList.remove('hidden'); } };
     leftPane.ondrop = e => {
-      leftPane.classList.remove('drop-remove-active'); dropHint.classList.add('hidden');
       let p = dragPayload; if (!p) { try { p = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (_) {} }
+      clearDragVisual();
       if (p && p.kind === 'event' && p.eid) { e.preventDefault(); deleteEv(p.eid); }
     };
     vp.querySelectorAll('.wk-slot').forEach(slot => {
@@ -1984,6 +2020,7 @@
       slot.ondrop = e => {
         e.preventDefault(); slot.classList.remove('drag-over');
         let p = dragPayload; if (!p) { try { p = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (_) {} }
+        clearDragVisual();
         if (!p) return;
         const date = slot.dataset.date, m = Number(slot.dataset.min);
         if (p.kind === 'ticket' && p.tid) {
