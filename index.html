@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v10.2 — ローカル完結・高密度タスク管理 &amp; Copilot連携</title>
+  <title>TaskDeck v10.3 — ローカル完結・高密度タスク管理 &amp; Copilot連携</title>
   <style>
     :root {
       --bg:#f8fafc; --sf:#ffffff; --sub:#f1f5f9; --bd:#e2e8f0; --bd2:#cbd5e1;
@@ -120,25 +120,25 @@
     .lane{background:#fff;border:1px solid var(--bd);border-radius:9px;margin-bottom:10px;overflow:hidden}
     .lane-hd{padding:6px 10px;background:var(--sub);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:8px}
     .lane-bd{padding:8px}
-    .t-card{position:relative;background:#fff;border:1px solid var(--bd);border-radius:7px;padding:6px 8px 6px 11px;cursor:pointer;transition:.1s}
+    .t-card{position:relative;display:flex;flex-direction:column;gap:4px;height:auto;flex-shrink:0;overflow:visible;box-sizing:border-box;background:#fff;border:1px solid var(--bd);border-radius:7px;padding:6px 8px 6px 11px;cursor:pointer;transition:.1s}
     .t-card:hover{border-color:#94a3b8;box-shadow:0 2px 5px rgba(15,23,42,.06)}
-    .t-card.sel{border-color:var(--ac);background:#f5f7ff;box-shadow:0 0 0 1px var(--ac)}
+    .t-card.card-selected{display:flex;flex-direction:column;gap:4px;height:auto;flex-shrink:0;overflow:visible;box-sizing:border-box;border-color:var(--ac);background:#f5f7ff;box-shadow:0 0 0 1px var(--ac)}
     .t-card.done{opacity:.65}
     .t-card.rem{border-color:#f59e0b;background:#fffbeb}
+    .t-card.rem.card-selected{border-color:var(--ac);background:#f5f7ff;box-shadow:0 0 0 1px var(--ac)}
     .t-bar{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:7px 0 0 7px}
     .t-row1{display:flex;align-items:center;gap:5px;min-width:0}
     .t-id{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--tx3);flex-shrink:0}
     .t-ttl{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
     .t-card.done .t-ttl{text-decoration:line-through;color:var(--tx2)}
-    .t-row2{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:4px;font-size:10.5px;color:var(--tx2)}
+    .t-row2{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:10.5px;color:var(--tx2)}
     .tag{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:700;white-space:nowrap}
-    .compact .t-card{padding:4px 7px 4px 10px}
-    .compact .t-row2{margin-top:2px}
+    .compact .t-card{padding:4px 7px 4px 10px;gap:2px}
 
     /* ツリー & グリッド */
     .tree-row{position:relative;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;background:#fff;border:1px solid var(--bd);border-radius:7px;margin-bottom:4px;cursor:pointer}
     .tree-row:hover{border-color:#94a3b8}
-    .tree-row.sel{border-color:var(--ac);background:#f5f7ff}
+    .tree-row.tree-selected{border-color:var(--ac);background:#f5f7ff}
     .prog-mini{width:46px;height:6px;background:var(--sub);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle}
     .prog-mini > i{display:block;height:100%;background:var(--ok)}
     .g-tbl{width:100%;border-collapse:collapse;background:#fff;font-size:12px}
@@ -146,7 +146,7 @@
     .g-tbl th{background:var(--sub);font-size:11px;color:var(--tx2);position:sticky;top:0;z-index:2;cursor:pointer}
     .g-tbl th:hover{color:var(--ac)}
     .g-tbl tr:hover td{background:#f8fafc}
-    .g-tbl tr.sel td{background:#eef2ff}
+    .g-tbl tr.grid-selected td{background:#eef2ff}
     .g-dropbar{display:flex;gap:6px;margin-bottom:8px;padding:6px;background:#eef2ff;border:1px dashed var(--ac);border-radius:7px}
     .g-dropzone{flex:1;text-align:center;padding:6px;border-radius:5px;background:#fff;border:1px solid var(--bd2);font-weight:700;font-size:12px}
     .g-dropzone.drag-over{background:var(--ac);color:#fff}
@@ -284,14 +284,14 @@
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.2)</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v10.3)</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v10.2</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v10.3</div>
   </nav>
 
   <!-- ツールバー -->
@@ -332,7 +332,7 @@
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.2</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v10.3</button>
     </div>
   </header>
 
@@ -592,7 +592,7 @@
 <div id="mStat" class="m-bg hidden"><div class="m-card"><div class="m-hd"><h3 class="m-ttl">データ統計</h3><button type="button" class="btn btn-sm" data-close="mStat">✕</button></div><div class="m-bd" id="statBd"></div></div></div>
 <div id="mRem" class="m-bg hidden"><div class="m-card"><div class="m-hd"><h3 class="m-ttl">🔔 リマインド対象一覧</h3><button type="button" class="btn btn-sm" data-close="mRem">✕</button></div><div class="m-bd" id="remBd"></div></div></div>
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.2)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v10.3)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd"><input type="text" id="logSearch" class="inp" placeholder="バージョンや内容で絞り込み..." /><div id="logList" style="display:flex;flex-direction:column;gap:8px"></div></div>
 </div></div>
 <div id="mUpdUrl" class="m-bg hidden"><div class="m-card sm">
@@ -615,7 +615,7 @@
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.2</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v10.3</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
     <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカルPC完結・外部依存ゼロ・日次バックアップ＆Copilot/PA受信箱連携</div>
   </div>
@@ -628,9 +628,10 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v10.2';
+  const APP_VERSION = 'v10.3';
   const APP_RELEASE_DATE = '2026-12-05';
   const APP_CHANGELOG = [
+    { version:'v10.3', date:'2026-12-05', items:['ボードカード選択時にフォーム用 .sel (height:28px) とCSS競合して1行目だけ囲われ2行目がはみ出すバグを根本修正','ボード(.card-selected)・ツリー(.tree-selected)・グリッド(.grid-selected)の選択クラスを完全分離し、カードの高さを常に自動伸縮(height:auto / flex-direction:column)へ固定'] },
     { version:'v10.2', date:'2026-12-05', items:['e.codeベースの堅牢なショートカットキー処理へ刷新（日本語IME有効時でも動作、入力欄・モーダル・修飾キー時の誤動作を防止）','1〜4キーでビュー切替（ボード/ツリー/グリッド/スケジュール）、Qですべてのプロジェクト、W/E/R/T/Y/U/I/O/Pで並び順プロジェクト切替（Shift併用で複数選択）を追加','ビュー切替ボタンとプロジェクトピルにキーキャップバッジを表示'] },
     { version:'v10.1', date:'2026-12-05', items:['ローカルJSON自動保存OFF時の右上ステータスバッジを「手動保存」／「手動保存（未保存）」へ即時切替する修正','自動保存OFF時の未保存変更（dirtyLocal）をアンバー系ハイライトで明示し、クリックまたはCtrl+Sで保存後に即座に「手動保存」へ戻るよう改善','未連携時の右上バッジ表示を「未連携（ブラウザ保存）」へ統一'] },
     { version:'v10', date:'2026-12-05', items:['フォルダ連携時に Copilot / Power Automate 向け taskdeck_summary.md を自動出力（ON/OFF切替・手動DL/コピー対応）','taskdeck_inbox.json 自動検知＆承認モーダル（3タブ構成：候補一覧・JSON貼り付け取込・連携設定）と sourceId 重複排除（最大500件FIFO）を追加','Copilot抽出用プロンプト1クリックコピー・projectHint自動推測・既存チケット追記更新(action=update)に対応'] },
@@ -1372,7 +1373,7 @@
   function cardHtml(t){
     const p=PRIOS[t.priority]||PRIOS.medium, pr=getProj(t.projectId), cat=getCat(t.categoryId);
     const ov=isOverdue(t), rm=isRemind(t), ch=getChildren(t.id), chD=ch.filter(c=>c.status==='完了').length;
-    return `<div class="t-card ${state.selectedId===t.id?'sel':''} ${t.status==='完了'?'done':''} ${rm?'rem':''}" draggable="true" data-ticket-open="1" data-id="${esc(t.id)}">
+    return `<div class="t-card ${state.selectedId===t.id?'card-selected':''} ${t.status==='完了'?'done':''} ${rm?'rem':''}" draggable="true" data-ticket-open="1" data-id="${esc(t.id)}">
       <div class="t-bar" style="background:${p.c}"></div>
       <div class="t-row1">
         <span class="t-id">${esc(t.id)}</span>
@@ -1484,7 +1485,7 @@
       const ks=kids.get(n.id)||[], col=state.collapsedTree.has(n.id), p=PRIOS[n.priority]||PRIOS.medium, pr=getProj(n.projectId);
       const doneK=ks.filter(k=>k.status==='完了').length;
       const pct=ks.length?Math.round((doneK/ks.length)*100):0;
-      out.push(`<div class="tree-row ${state.selectedId===n.id?'sel':''}" style="margin-left:${d*22}px" data-ticket-open="1" data-id="${esc(n.id)}">
+      out.push(`<div class="tree-row ${state.selectedId===n.id?'tree-selected':''}" style="margin-left:${d*22}px" data-ticket-open="1" data-id="${esc(n.id)}">
         <div class="t-bar" style="background:${p.c}"></div>
         <button type="button" class="btn btn-sm" data-ttog="${esc(n.id)}" style="${ks.length?'':'visibility:hidden'}">${col?'▸':'▾'}</button>
         <span class="t-id">${esc(n.id)}</span>
@@ -1525,7 +1526,7 @@
         <thead><tr>${mkTh('id','ID')}${mkTh('proj','PJ')}${mkTh('status','ステータス')}${mkTh('prio','優先度')}${mkTh('title','タイトル')}<th>カテゴリ</th>${mkTh('due','期日')}<th>リマインド</th><th>依頼元</th><th>報告先</th></tr></thead>
         <tbody>${sorted.map(t=>{
           const p=PRIOS[t.priority]||PRIOS.medium, pr=getProj(t.projectId), cat=getCat(t.categoryId);
-          return `<tr class="${state.selectedId===t.id?'sel':''}" draggable="true" data-ticket-open="1" data-id="${esc(t.id)}">
+          return `<tr class="${state.selectedId===t.id?'grid-selected':''}" draggable="true" data-ticket-open="1" data-id="${esc(t.id)}">
             <td style="font-family:var(--mono);font-weight:700">${esc(t.id)}</td>
             <td><span class="tag" style="background:${pr.color}1a;color:${pr.color}">${esc(pr.code)}</span></td>
             <td>${esc(t.status)}</td>
