@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v12.2 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
+  <title>TaskDeck v12.3 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%233730a3%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Crect%20x%3D%229.5%22%20y%3D%2211.5%22%20width%3D%2212.5%22%20height%3D%2238.5%22%20rx%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2211.5%22%20width%3D%2212.5%22%20height%3D%2228.5%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20opacity%3D%22.92%22%2F%3E%3Crect%20x%3D%2242.5%22%20y%3D%2211.5%22%20width%3D%2212.5%22%20height%3D%2218.5%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20opacity%3D%22.84%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2246%22%20r%3D%2214.5%22%20fill%3D%22%23312e81%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2246%22%20r%3D%2212.2%22%20fill%3D%22%2310b981%22%2F%3E%3Cpath%20d%3D%22M40.5%2046.2l3.8%203.8%207.5-7.8%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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" />
   <link rel="shortcut icon" type="image/png" href="data:image/png;base64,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" />
@@ -328,6 +328,7 @@
     .wk-ev.st-done .wk-ev-ttl,.wk-ev.st-done .wk-ev-tm-txt{text-decoration:line-through}
     .wk-ev-stbtn{display:inline-flex;align-items:center;justify-content:center;padding:0 4px;height:14px;border-radius:3px;border:1px solid rgba(255,255,255,.55);color:#fff;font-family:var(--mono);font-size:9px;font-weight:800;line-height:1;letter-spacing:-.02em;flex-shrink:0;cursor:pointer;pointer-events:auto;transition:filter .1s,transform .1s;text-decoration:none!important}
     .wk-ev-stbtn:hover{filter:brightness(1.15);transform:translateY(-.5px)}
+    .wk-ev-stmark{font-size:10px;font-weight:800;margin-right:2px}
     .sch-item.st-review{border-left:4px solid #fbbf24}
     .sch-item.st-done{opacity:.5;filter:saturate(.4)}
     .sch-item.st-done .sch-item-txt{text-decoration:line-through}
@@ -480,14 +481,14 @@
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v12.2)・最新版へ更新</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v12.3)・最新版へ更新</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v12.2</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v12.3</div>
   </nav>
 
   <!-- ツールバー -->
@@ -527,7 +528,7 @@
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v12.2</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v12.3</button>
     </div>
   </header>
 
@@ -818,12 +819,12 @@
 </div></div>
 
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v12.2)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v12.3)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd">
     <div class="upd-bar">
       <div class="upd-row">
         <div class="tb-g">
-          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v12.2</code></span>
+          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v12.3</code></span>
           <span id="updStatusPill" class="upd-pill">未確認</span>
         </div>
         <div class="tb-g">
@@ -851,7 +852,7 @@
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v12.2</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v12.3</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
     <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカル完結・外部依存ゼロ・ボード並び替え＆子チケット1行表示＆週間計画（縦30分）＆日次バックアップ＆Copilot受信箱連携</div>
   </div>
@@ -865,8 +866,9 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v12.2';
+  const APP_VERSION = 'v12.3';
   const APP_CHANGELOG = [
+    { version:'v12.3', date:'2026-12-06', items:['時間割のステータスラベル [done] の背景色を灰色（#64748b）へ変更','週間計画・予定ブロックのタイトル左にあるステータス記号（○ / ▶ / ⏳ / ✓）を復活（時刻左の [未着][todo][wait][done] クリック切替ラベルと併用）'] },
     { version:'v12.2', date:'2026-12-06', items:['時間割（週間計画・横時間割・日単位ガント）のステータス表示を、丸ドット／記号から明確なテキストラベル（[未着] / [todo] / [wait] / [done]）へ変更','週間計画の予定ブロック上段のステータスラベル（[todo][wait]等）に pointer-events を設定し、クリックで直接ステータスを循環切替できるよう修正','タイトル左の重複記号（○ / ▶ / ⏳ / ✓）を廃止し、予定タイトルをすっきり表示'] },
     { version:'v12.1', date:'2026-12-06', items:['子チケットのさらに子チケット（孫・ひ孫などの多階層）がボードおよび週間計画の左パレットに再帰インデントで正しく表示されるよう修正（折りたたみ・進捗集計・D&D並び替え・別列移動・うっすら親表示も多階層対応）','子・孫チケットのプロジェクトは常に親チケットのプロジェクトを自動継承するよう改善（親のPJ変更／スイムレーン移動時は全子孫へ一括反映、子チケット作成・親設定・JSON読込時にも自動同期、編集画面では親継承中ロック表示＆循環親子防止を追加）'] },
     { version:'v12', date:'2026-12-06', items:['子チケットを別ステータス列（「待ち」「完了」等）へ移動した際、親チケットが別ステータスにいる場合は該当列に親チケットをうっすら（ゴースト）表示し、その直下に子チケットを1行コンパクト表示するよう改善（ボード・週間計画左パレット共通）','ゴースト親には親の現在ステータスバッジを表示し、クリックで親詳細へジャンプ可能。配下の子チケットは1行カードのまま並び替え・他列へのドラッグ移動・丸ドット状態切替に対応','v11.4〜v11.6の一連の改修（日付ピッカー直接起動・優先度色分け・「待ち」表記・右クリック左右スワイプ切替・時間割ステータス別表示・左パレット編集強化）を統合しメジャーバージョン v12 としてリリース'] },
@@ -902,7 +904,7 @@
     { id:'todo', label:'未着手', short:'[未着]', badgeBg:'#475569', color:'#64748b' },
     { id:'doing', label:'進行中・ToDo', short:'[todo]', badgeBg:'#2563eb', color:'#3b82f6' },
     { id:'review', label:'待ち', short:'[wait]', badgeBg:'#d97706', color:'#f59e0b' },
-    { id:'done', label:'完了', short:'[done]', badgeBg:'#059669', color:'#10b981' }
+    { id:'done', label:'完了', short:'[done]', badgeBg:'#64748b', color:'#10b981' }
   ];
   const PRIOS = {
     urgent:{ label:'緊急', bg:'#fee2e2', fg:'#b91c1c', w:4 },
@@ -2767,12 +2769,13 @@
         const tk = state.data.tickets.find(x => x.id === ev.ticketId); if (!tk) return '';
         const pr = getProject(tk.projectId);
         const stObj = STATUSES.find(x => x.id === tk.status) || STATUSES[0];
+        const stMark = tk.status === 'done' ? '✓' : tk.status === 'review' ? '⏳' : tk.status === 'doing' ? '▶' : '○';
         const top = Math.max(0, ((ev.startMin - startM) / 30) * 24);
         const h = Math.max(20, Math.min(totalH, ((ev.endMin - startM) / 30) * 24) - top - 2);
         const wPct = 100 / ev._cols, lPct = ev._col * wPct;
         return `<div class="wk-ev st-${esc(tk.status)}" data-wkev="${esc(ev.id)}" data-evtid="${esc(tk.id)}" style="top:${top}px;height:${h}px;left:calc(${lPct}% + 2px);width:calc(${wPct}% - 4px);background:${esc(pr.color)}" title="${stObj.short} ${stObj.label} | ${minToHHMM(ev.startMin)}-${minToHHMM(ev.endMin)} [${esc(pr.code)}] ${esc(tk.title)}">
           <div class="wk-ev-tm"><span class="wk-ev-stbtn" data-wkevst="${esc(tk.id)}" style="background:${stObj.badgeBg||stObj.color}" title="クリックで状態切替（現在: ${stObj.label}）">${stObj.short}</span><span class="wk-ev-tm-txt">${minToHHMM(ev.startMin)}-${minToHHMM(ev.endMin)} [${esc(pr.code)}]</span></div>
-          <div class="wk-ev-ttl">${esc(tk.title||'(無題)')}${reqLinkIconHTML(tk, 'xs')}</div>
+          <div class="wk-ev-ttl"><span class="wk-ev-stmark">${stMark}</span>${esc(tk.title||'(無題)')}${reqLinkIconHTML(tk, 'xs')}</div>
           <button type="button" class="wk-ev-del" data-wkevdel="${esc(ev.id)}">×</button>
           <div class="wk-ev-rz" data-wkevrz="${esc(ev.id)}"></div>
         </div>`;
