@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v11.4 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
+  <title>TaskDeck v11.5 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%233730a3%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Crect%20x%3D%229.5%22%20y%3D%2211.5%22%20width%3D%2212.5%22%20height%3D%2238.5%22%20rx%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2211.5%22%20width%3D%2212.5%22%20height%3D%2228.5%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20opacity%3D%22.92%22%2F%3E%3Crect%20x%3D%2242.5%22%20y%3D%2211.5%22%20width%3D%2212.5%22%20height%3D%2218.5%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20opacity%3D%22.84%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2246%22%20r%3D%2214.5%22%20fill%3D%22%23312e81%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2246%22%20r%3D%2212.2%22%20fill%3D%22%2310b981%22%2F%3E%3Cpath%20d%3D%22M40.5%2046.2l3.8%203.8%207.5-7.8%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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" />
   <link rel="shortcut icon" type="image/png" href="data:image/png;base64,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" />
@@ -187,7 +187,13 @@
     .sub-id{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--tx3);flex-shrink:0}
     .sub-ttl{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--tx)}
     .sub-meta{display:inline-flex;align-items:center;gap:4px;flex-shrink:0;font-family:var(--mono);font-size:10px;color:var(--tx3)}
-    .parent-ref-tag{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border-radius:4px;background:#f1f5f9;border:1px solid var(--bd);color:var(--tx2);font-family:var(--mono);font-size:9.5px;font-weight:700}
+    .parent-ref-tag{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border-radius:4px;background:#f1f5f9;border:1px solid var(--bd);color:var(--tx2);font-family:var(--mono);font-size:9.5px;font-weight:700;cursor:pointer}
+    .parent-ref-tag:hover{background:var(--ac-bg);border-color:#a5b4fc;color:var(--ac)}
+    .sub-prog-tag{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border-radius:4px;background:var(--sub);border:1px solid var(--bd);color:var(--tx2);font-family:var(--mono);font-size:10px;font-weight:700}
+    .swipe-hud{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:120;background:rgba(15,23,42,.88);color:#fff;padding:12px 22px;border-radius:14px;box-shadow:0 14px 36px rgba(15,23,42,.35);display:flex;align-items:center;gap:12px;font-size:14px;font-weight:800;pointer-events:none;backdrop-filter:blur(4px);letter-spacing:.02em}
+    .swipe-hud .sw-cur{opacity:.65;font-size:12px;font-weight:600}
+    .swipe-hud .sw-arr{color:#818cf8;font-size:16px}
+    .swipe-hud .sw-next{color:#fff}
 
     /* ツリー & グリッド */
     .tree-row{position:relative;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;background:#fff;border:1px solid var(--bd);border-radius:7px;margin-bottom:4px;cursor:pointer}
@@ -442,14 +448,14 @@
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v11.4)・最新版へ更新</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v11.5)・最新版へ更新</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v11.4</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v11.5</div>
   </nav>
 
   <!-- ツールバー -->
@@ -489,7 +495,7 @@
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v11.4</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v11.5</button>
     </div>
   </header>
 
@@ -598,6 +604,7 @@
 <input type="file" id="fileInp" accept=".json,application/json" class="hidden" />
 <div id="schTip" class="sch-tip hidden"></div>
 <div id="toastBox" class="toast-box"></div>
+<div id="swipeHud" class="swipe-hud hidden"></div>
 
 <!-- モーダル：受信箱・Copilot連携 -->
 <div id="mInbox" class="m-bg hidden"><div class="m-card xl">
@@ -763,6 +770,7 @@
     <div><span class="kbd-cap">N</span> 新規チケット作成 / <span class="kbd-cap">/</span> 検索フォーカス / <span class="kbd-cap">Esc</span> パネル・モーダルを閉じる</div>
     <div><b>Ctrl+S</b> 上書き保存 / <b>Ctrl+Shift+S</b> 名前を付けて保存 / <b>Ctrl+O</b> JSONを開く</div>
     <div><b>Ctrl+Z</b> 元に戻す / <b>Ctrl+Y</b> やり直す</div>
+    <div><b>右クリック＋左右ドラッグ</b> ビュー切替（ボード ⇔ スケジュール ⇔ ツリー ⇔ グリッド）</div>
     <div style="color:var(--tx3);font-size:11px;margin-top:4px">※物理キー判定（e.code）のため日本語IMEがONでも反応します。</div>
   </div>
   <div class="m-ft"><button type="button" class="btn btn-pri" data-close="mGuide">閉じる</button></div>
@@ -778,12 +786,12 @@
 </div></div>
 
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v11.4)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v11.5)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd">
     <div class="upd-bar">
       <div class="upd-row">
         <div class="tb-g">
-          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v11.4</code></span>
+          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v11.5</code></span>
           <span id="updStatusPill" class="upd-pill">未確認</span>
         </div>
         <div class="tb-g">
@@ -811,7 +819,7 @@
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v11.4</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v11.5</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
     <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカル完結・外部依存ゼロ・ボード並び替え＆子チケット1行表示＆週間計画（縦30分）＆日次バックアップ＆Copilot受信箱連携</div>
   </div>
@@ -825,8 +833,9 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v11.4';
+  const APP_VERSION = 'v11.5';
   const APP_CHANGELOG = [
+    { version:'v11.5', date:'2026-12-06', items:['【段階改修 2/3】子チケットをボード上で直接ドラッグして別ステータス列（「待ち」「完了」等）へ移動できるよう対応（親と別ステータス時は該当列へ独立表示、親参照タグクリックで親へジャンプ、親カードに全子進捗バッジ表示）','ボードの子表示トグルを「子: 状態別列へ移動（既定）／子: 親に全集約」へ改善（どちらのモードでも子チケットの他列D&Dステータス変更に対応）','画面上で右クリックを押しながら左右へスワイプ（ドラッグ）してビュー切替（ボード ⇔ スケジュール ⇔ ツリー ⇔ グリッド）できるマウスジェスチャー＆方向ガイドHUDを追加'] },
     { version:'v11.4', date:'2026-12-06', items:['【段階改修 1/3】チケット編集画面などの年月日入力欄（input[type="date"]）クリック時にカレンダーピッカーを直接開くよう対応','ボード等の「確認待ち」表記を「待ち」へ短縮変更（既存データ互換維持）','優先度（緊急・高・中・低）に応じてボードカード・子チケット・左パレットの背景色・枠線・文字色（緊急＝ローズピンク／高＝ピンク／低＝控えめグレー）を色分け表示（リマインド強調と両立）'] },
     { version:'v11.3', date:'2026-12-06', items:['ブラウザタブ用ファビコン（SVG＋32px PNG）およびブックマーク・ホーム画面用アイコン（180px apple-touch-icon）を単一HTML内へ埋め込み、外部ファイル不要で自動表示されるよう対応','メニューバー左端に専用アプリアイコンを追加'] },
     { version:'v11.2', date:'2026-12-05', items:['依頼元リンクの自動判定＆専用アイコン表示に Outlook・Jira・SharePoint を追加（Slack / Teams とあわせて5サービス＋汎用リンクに対応）'] },
@@ -989,7 +998,7 @@
     view: 'board',
     q: '', fCat: '', fPrio: '', fRem: false, fOv: false,
     selProjs: [], multiProj: false,
-    swimlane: true, collapsedLanes: {}, groupChildren: true, collapsedParents: {}, compact: false, showDone: true,
+    swimlane: true, collapsedLanes: {}, groupChildren: true, boardChildMode: 'split', collapsedParents: {}, compact: false, showDone: true,
     gridSort: { key:'id', dir:1 },
     sch: {
       mode:'week', gran:60, range:'07-22', date:todayStr(), daysStart:addDays(todayStr(),-3), daysCount:28, crossProj:true, sort:'proj', labelW:240,
@@ -1061,7 +1070,7 @@
     try {
       localStorage.setItem(LS_PREF, JSON.stringify({
         view:state.view, selProjs:state.selProjs, multiProj:state.multiProj,
-        swimlane:state.swimlane, collapsedLanes:state.collapsedLanes, groupChildren:state.groupChildren, collapsedParents:state.collapsedParents, compact:state.compact, showDone:state.showDone,
+        swimlane:state.swimlane, collapsedLanes:state.collapsedLanes, groupChildren:state.groupChildren, boardChildMode:state.boardChildMode, collapsedParents:state.collapsedParents, compact:state.compact, showDone:state.showDone,
         sch:state.sch, autoSave:state.autoSave, autoDl:state.autoDl, autoSummary:state.autoSummary, autoInbox:state.autoInbox,
         dirFileName:state.dirFileName, lastBackupDate:state.lastBackupDate, updUrl:state.updUrl, autoCheckUpd:state.autoCheckUpd
       }));
@@ -1077,6 +1086,7 @@
       if (typeof p.swimlane === 'boolean') state.swimlane = p.swimlane;
       if (p.collapsedLanes && typeof p.collapsedLanes === 'object') state.collapsedLanes = p.collapsedLanes;
       if (typeof p.groupChildren === 'boolean') state.groupChildren = p.groupChildren;
+      if (p.boardChildMode === 'split' || p.boardChildMode === 'all') state.boardChildMode = p.boardChildMode;
       if (p.collapsedParents && typeof p.collapsedParents === 'object') state.collapsedParents = p.collapsedParents;
       if (typeof p.compact === 'boolean') state.compact = p.compact;
       if (typeof p.showDone === 'boolean') state.showDone = p.showDone;
@@ -1598,14 +1608,19 @@
     </div>`;
   }
 
-  function cardHTML(t, children=[], showParentRef=false) {
+  function cardHTML(t, children=[], showParentRef=false, allChildren=[]) {
     const pr = getProject(t.projectId), cat = getCategory(t.categoryId), prio = PRIOS[t.priority] || PRIOS.medium;
     const ov = isOverdue(t), rm = isRemindDue(t);
     const cls = `${state.selId===t.id?'card-selected ':''}${t.status==='done'?'done ':''}${rm?'rem ':''}prio-${t.priority||'medium'}`;
-    const hasCh = children.length > 0;
-    const doneCh = hasCh ? children.filter(c => c.status === 'done').length : 0;
+    const hasNested = children.length > 0;
+    const totalCh = allChildren.length || children.length;
+    const doneCh = (allChildren.length ? allChildren : children).filter(c => c.status === 'done').length;
+    const outCnt = Math.max(0, totalCh - children.length);
     const isCol = !!(state.collapsedParents && state.collapsedParents[t.id]);
-    const subHTML = (hasCh && !isCol) ? `<div class="sub-list" data-sublist="${esc(t.id)}">${children.map(subCardHTML).join('')}</div>` : '';
+    const subHTML = (hasNested && !isCol) ? `<div class="sub-list" data-sublist="${esc(t.id)}">${children.map(subCardHTML).join('')}</div>` : '';
+    const chBadgeHTML = hasNested
+      ? `<button type="button" class="sub-toggle" data-toggleparent="${esc(t.id)}" title="子チケットの展開/折りたたみ${outCnt?`（他列に${outCnt}件）`:''}">${isCol?'▸':'▾'} ↳ ${doneCh}/${totalCh}${outCnt?` (+${outCnt})`:''}</button>`
+      : (totalCh > 0 ? `<span class="sub-prog-tag" title="子チケット進捗（すべて別列に表示中）">↳ ${doneCh}/${totalCh}</span>` : '');
     return `<div class="t-group" data-group="${esc(t.id)}">
       <div class="t-card ${cls}" draggable="true" data-tid="${esc(t.id)}">
         <div class="t-bar" style="background:${esc(pr.color)}"></div>
@@ -1618,8 +1633,8 @@
           <span style="display:inline-flex;gap:4px;align-items:center;min-width:0;overflow:hidden;flex-wrap:wrap">
             <span class="tag" style="background:${esc(cat.color)}1a;color:${esc(cat.color)}">${esc(cat.name)}</span>
             <span class="tag" style="background:${prio.bg};color:${prio.fg}">${prio.label}</span>
-            ${showParentRef && t.parentId ? `<span class="parent-ref-tag" title="親チケット: ${esc(t.parentId)}">↳ ${esc(t.parentId)}</span>` : ''}
-            ${hasCh ? `<button type="button" class="sub-toggle" data-toggleparent="${esc(t.id)}" title="子チケットの展開/折りたたみ">${isCol?'▸':'▾'} ↳ ${doneCh}/${children.length}</button>` : ''}
+            ${showParentRef && t.parentId ? `<button type="button" class="parent-ref-tag" data-openparent="${esc(t.parentId)}" title="親チケット ${esc(t.parentId)} を開く">↳ ${esc(t.parentId)}</button>` : ''}
+            ${chBadgeHTML}
           </span>
           <span style="font-family:var(--mono);flex-shrink:0;${ov?'color:#dc2626;font-weight:700':''}">${rm?'🔔':''}${t.due?t.due.slice(5):''}</span>
         </div>
@@ -1634,14 +1649,22 @@
     const ovCnt = list.filter(isOverdue).length;
     const rmCnt = list.filter(isRemindDue).length;
 
+    const allChildMap = new Map();
+    state.data.tickets.forEach(t => {
+      if (!t.parentId) return;
+      if (!allChildMap.has(t.parentId)) allChildMap.set(t.parentId, []);
+      allChildMap.get(t.parentId).push(t);
+    });
+
     const childMap = new Map();
     const nestedIds = new Set();
+    const nestAll = state.boardChildMode === 'all';
     list.forEach(t => {
       if (!t.parentId) return;
       const parent = idMap.get(t.parentId);
       if (!parent) return;
-      const canNest = state.groupChildren
-        ? (!state.swimlane || parent.projectId === t.projectId || true)
+      const canNest = nestAll
+        ? (!state.swimlane || parent.projectId === t.projectId)
         : (parent.status === t.status && (!state.swimlane || parent.projectId === t.projectId));
       if (canNest) {
         if (!childMap.has(parent.id)) childMap.set(parent.id, []);
@@ -1653,7 +1676,8 @@
 
     const renderColBody = (items) => items.filter(t => !nestedIds.has(t.id)).sort(bySortOrder).map(t => {
       const ch = childMap.get(t.id) || [];
-      return cardHTML(t, ch, !!t.parentId);
+      const allCh = allChildMap.get(t.id) || [];
+      return cardHTML(t, ch, !!t.parentId, allCh);
     }).join('');
 
     let html = `<div class="kb-ctrl">
@@ -1663,7 +1687,7 @@
         ${rmCnt ? `<span class="sum-chip" style="color:#92400e;border-color:#fde68a" id="sumRm">🔔 リマインド: <b>${rmCnt}</b></span>` : ''}
       </div>
       <div class="tb-g">
-        <button type="button" id="btnGroupChildToggle" class="btn btn-sm btn-out btn-tog ${state.groupChildren?'on':''}" title="ON時は親チケットの直下に別ステータスの子も含めて集約表示">↳ 子: ${state.groupChildren?'親に集約':'自列表示'}</button>
+        <button type="button" id="btnGroupChildToggle" class="btn btn-sm btn-out btn-tog ${nestAll?'on':''}" title="「状態別列へ移動」時は待ち・完了など親と別状態の子を該当列に表示し自由に移動できます。「親に全集約」時も他列へドラッグで状態変更できます。">↳ 子: ${nestAll?'親に全集約':'状態別列へ移動'}</button>
         <button type="button" id="btnSwimToggle" class="btn btn-sm btn-out btn-tog ${state.swimlane?'on':''}">☰ スイムレーン: ${state.swimlane?'ON':'OFF'}</button>
         ${state.swimlane ? '<button type="button" id="btnExpandAll" class="btn btn-sm btn-out">すべて展開</button><button type="button" id="btnCollapseAll" class="btn btn-sm btn-out">すべて折りたたむ</button>' : ''}
       </div>
@@ -1719,7 +1743,10 @@
 
     vp.innerHTML = html;
 
-    document.getElementById('btnGroupChildToggle').onclick = () => { state.groupChildren = !state.groupChildren; savePrefs(); renderMain(); };
+    document.getElementById('btnGroupChildToggle').onclick = () => {
+      state.boardChildMode = state.boardChildMode === 'all' ? 'split' : 'all';
+      savePrefs(); renderMain();
+    };
     document.getElementById('btnSwimToggle').onclick = () => { state.swimlane = !state.swimlane; savePrefs(); renderAll(); };
     const exBtn = document.getElementById('btnExpandAll');
     if (exBtn) exBtn.onclick = () => { state.collapsedLanes = {}; savePrefs(); renderMain(); };
@@ -1746,6 +1773,12 @@
         savePrefs(); renderMain();
       };
     });
+    vp.querySelectorAll('[data-openparent]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        openTicketDrawer(btn.dataset.openparent);
+      };
+    });
     vp.querySelectorAll('[data-addst]').forEach(b => {
       b.onclick = () => openNewDraft({ status:b.dataset.addst, projectId:b.dataset.addproj || undefined });
     });
@@ -1764,15 +1797,16 @@
       };
     });
 
-    // ボードD&D（親/通常カードの並び替え＆列/レーン移動、および子チケット内並び替え）
+    // ボードD&D（親/通常カードの並び替え＆列/レーン移動、および子チケットの親内並び替え＆他列への直接移動）
     let dragInfo = null;
     const clearDropMarks = () => {
       vp.querySelectorAll('.drop-before,.drop-after,.drag-over').forEach(el => el.classList.remove('drop-before','drop-after','drag-over'));
     };
 
-    const reorderMainCard = (dragId, targetCol, targetCardId, insertAfter) => {
+    const moveCardToCol = (dragId, targetCol, targetCardId, insertAfter, isSubOrigin=false) => {
       const tk = state.data.tickets.find(x => x.id === dragId); if (!tk) return;
       const nSt = targetCol.dataset.st, nLane = targetCol.dataset.lane;
+      const prevSt = tk.status;
       const siblings = [...targetCol.querySelectorAll(':scope > .kb-col-bd > .t-group > .t-card')]
         .map(el => el.dataset.tid).filter(id => id !== dragId);
       let insIdx = siblings.length;
@@ -1784,13 +1818,19 @@
       tk.status = nSt;
       if (nLane && tk.projectId !== nLane) {
         tk.projectId = nLane;
-        state.data.tickets.forEach(c => { if (c.parentId === tk.id) c.projectId = nLane; });
+        if (!isSubOrigin) {
+          state.data.tickets.forEach(c => { if (c.parentId === tk.id) c.projectId = nLane; });
+        }
       }
       siblings.forEach((id, i) => {
         const item = state.data.tickets.find(x => x.id === id);
         if (item) item.sortOrder = (i + 1) * 10;
       });
       markDirty(); renderAll();
+      if (isSubOrigin && prevSt !== nSt) {
+        const stObj = STATUSES.find(s => s.id === nSt);
+        showToast({ title:`${tk.id} を「${stObj ? stObj.label : nSt}」へ移動しました`, duration:1500 });
+      }
     };
 
     const reorderSubCard = (dragId, parentId, targetSubId, insertAfter) => {
@@ -1812,27 +1852,33 @@
       card.onclick = () => openTicketDrawer(card.dataset.tid);
       card.ondragstart = e => {
         e.stopPropagation();
-        dragInfo = { kind:'main', id:card.dataset.tid };
+        const col = card.closest('.kb-col');
+        dragInfo = { kind:'main', id:card.dataset.tid, fromSt:col?.dataset.st||'', fromLane:col?.dataset.lane||'' };
         e.dataTransfer.setData('text/plain', card.dataset.tid);
         e.dataTransfer.effectAllowed = 'move';
       };
       card.ondragend = () => { dragInfo = null; clearDropMarks(); };
       card.ondragover = e => {
-        if (!dragInfo || dragInfo.kind !== 'main' || dragInfo.id === card.dataset.tid) return;
+        if (!dragInfo || dragInfo.id === card.dataset.tid) return;
+        const col = card.closest('.kb-col');
+        // 親カード自身の上への自子ドロップは同一列なら無視、別列なら受け入れ
+        if (dragInfo.kind === 'sub' && dragInfo.parentId === card.dataset.tid && col && col.dataset.st === dragInfo.fromSt && col.dataset.lane === dragInfo.fromLane) return;
         e.preventDefault(); e.stopPropagation();
         clearDropMarks();
         const rect = card.getBoundingClientRect();
         card.classList.add(e.clientY < rect.top + rect.height / 2 ? 'drop-before' : 'drop-after');
       };
       card.ondrop = e => {
-        if (!dragInfo || dragInfo.kind !== 'main' || dragInfo.id === card.dataset.tid) return;
+        if (!dragInfo || dragInfo.id === card.dataset.tid) return;
+        const col = card.closest('.kb-col');
+        if (!col) return;
+        if (dragInfo.kind === 'sub' && dragInfo.parentId === card.dataset.tid && col.dataset.st === dragInfo.fromSt && col.dataset.lane === dragInfo.fromLane) return;
         e.preventDefault(); e.stopPropagation();
         const rect = card.getBoundingClientRect();
         const after = e.clientY >= rect.top + rect.height / 2;
-        const col = card.closest('.kb-col');
-        const did = dragInfo.id;
+        const did = dragInfo.id, isSub = dragInfo.kind === 'sub';
         dragInfo = null; clearDropMarks();
-        if (col) reorderMainCard(did, col, card.dataset.tid, after);
+        moveCardToCol(did, col, card.dataset.tid, after, isSub);
       };
     });
 
@@ -1840,7 +1886,8 @@
       sub.onclick = e => { e.stopPropagation(); openTicketDrawer(sub.dataset.subtid); };
       sub.ondragstart = e => {
         e.stopPropagation();
-        dragInfo = { kind:'sub', id:sub.dataset.subtid, parentId:sub.dataset.parentid };
+        const col = sub.closest('.kb-col');
+        dragInfo = { kind:'sub', id:sub.dataset.subtid, parentId:sub.dataset.parentid, fromSt:col?.dataset.st||'', fromLane:col?.dataset.lane||'' };
         e.dataTransfer.setData('text/plain', sub.dataset.subtid);
         e.dataTransfer.effectAllowed = 'move';
       };
@@ -1865,17 +1912,19 @@
 
     vp.querySelectorAll('.kb-col').forEach(col => {
       col.ondragover = e => {
-        if (!dragInfo || dragInfo.kind !== 'main') return;
+        if (!dragInfo) return;
+        if (dragInfo.kind === 'sub' && col.dataset.st === dragInfo.fromSt && col.dataset.lane === dragInfo.fromLane) return;
         e.preventDefault();
-        if (!e.target.closest('.t-card')) { clearDropMarks(); col.classList.add('drag-over'); }
+        if (!e.target.closest('.t-card') && !e.target.closest('.sub-card')) { clearDropMarks(); col.classList.add('drag-over'); }
       };
       col.ondragleave = e => { if (!col.contains(e.relatedTarget)) col.classList.remove('drag-over'); };
       col.ondrop = e => {
-        if (!dragInfo || dragInfo.kind !== 'main') return;
+        if (!dragInfo) return;
+        if (dragInfo.kind === 'sub' && col.dataset.st === dragInfo.fromSt && col.dataset.lane === dragInfo.fromLane) return;
         e.preventDefault();
-        const did = dragInfo.id;
+        const did = dragInfo.id, isSub = dragInfo.kind === 'sub';
         dragInfo = null; clearDropMarks();
-        reorderMainCard(did, col, null, true);
+        moveCardToCol(did, col, null, true, isSub);
       };
     });
   }
@@ -3527,6 +3576,70 @@
         try { inp.showPicker(); } catch (_) {}
       }
     });
+
+    // v11.5 右クリック＋左右スワイプによるビュー切替（ボード ⇔ スケジュール ⇔ ツリー ⇔ グリッド）
+    (() => {
+      const VIEW_ORDER = ['board', 'schedule', 'tree', 'grid'];
+      const VIEW_LABELS = { board:'ボード', schedule:'スケジュール', tree:'ツリー', grid:'グリッド' };
+      const hud = document.getElementById('swipeHud');
+      let rDown = false, sx = 0, sy = 0, dir = 0, suppressCtx = false, suppressTimer = null;
+
+      const hideHud = () => { if (hud) hud.classList.add('hidden'); };
+      const resetSwipe = () => { rDown = false; dir = 0; hideHud(); };
+
+      window.addEventListener('mousedown', e => {
+        if (e.button !== 2) return;
+        if (document.querySelector('.m-bg:not(.hidden)')) return;
+        rDown = true; sx = e.clientX; sy = e.clientY; dir = 0;
+      }, true);
+
+      window.addEventListener('mousemove', e => {
+        if (!rDown) return;
+        if (!(e.buttons & 2)) { resetSwipe(); return; }
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          dir = dx > 0 ? 1 : -1;
+          const curIdx = VIEW_ORDER.indexOf(state.view);
+          const nxtIdx = (curIdx + dir + VIEW_ORDER.length) % VIEW_ORDER.length;
+          const curName = VIEW_LABELS[VIEW_ORDER[curIdx]] || '';
+          const nxtName = VIEW_LABELS[VIEW_ORDER[nxtIdx]] || '';
+          if (hud) {
+            hud.innerHTML = dir > 0
+              ? `<span class="sw-cur">${curName}</span><span class="sw-arr">▶</span><span class="sw-next">${nxtName}</span>`
+              : `<span class="sw-next">${nxtName}</span><span class="sw-arr">◀</span><span class="sw-cur">${curName}</span>`;
+            hud.classList.remove('hidden');
+          }
+        } else {
+          dir = 0; hideHud();
+        }
+      });
+
+      window.addEventListener('mouseup', e => {
+        if (!rDown || e.button !== 2) return;
+        const finalDir = dir;
+        resetSwipe();
+        if (finalDir !== 0) {
+          suppressCtx = true;
+          clearTimeout(suppressTimer);
+          suppressTimer = setTimeout(() => { suppressCtx = false; }, 350);
+          const curIdx = VIEW_ORDER.indexOf(state.view);
+          const nxtIdx = (curIdx + finalDir + VIEW_ORDER.length) % VIEW_ORDER.length;
+          state.view = VIEW_ORDER[nxtIdx];
+          savePrefs(); renderAll();
+        }
+      }, true);
+
+      window.addEventListener('contextmenu', e => {
+        if (suppressCtx) {
+          e.preventDefault();
+          e.stopPropagation();
+          suppressCtx = false;
+          clearTimeout(suppressTimer);
+        }
+      }, true);
+
+      window.addEventListener('blur', resetSwipe);
+    })();
 
     document.addEventListener('keydown', e => {
       const mod = e.ctrlKey || e.metaKey;
