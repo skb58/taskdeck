@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskDeck v12 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
+  <title>TaskDeck v12.1 — ローカル完結・高密度タスク管理 &amp; 週間計画</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%236366f1%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%233730a3%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Crect%20x%3D%229.5%22%20y%3D%2211.5%22%20width%3D%2212.5%22%20height%3D%2238.5%22%20rx%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2211.5%22%20width%3D%2212.5%22%20height%3D%2228.5%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20opacity%3D%22.92%22%2F%3E%3Crect%20x%3D%2242.5%22%20y%3D%2211.5%22%20width%3D%2212.5%22%20height%3D%2218.5%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20opacity%3D%22.84%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2246%22%20r%3D%2214.5%22%20fill%3D%22%23312e81%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2246%22%20r%3D%2212.2%22%20fill%3D%22%2310b981%22%2F%3E%3Cpath%20d%3D%22M40.5%2046.2l3.8%203.8%207.5-7.8%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
   <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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" />
   <link rel="shortcut icon" type="image/png" href="data:image/png;base64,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" />
@@ -166,6 +166,11 @@
     .sub-toggle{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border-radius:4px;background:var(--sub);border:1px solid var(--bd);color:var(--tx2);font-family:var(--mono);font-size:10px;font-weight:700;cursor:pointer}
     .sub-toggle:hover{background:var(--ac-bg);border-color:#a5b4fc;color:var(--ac)}
     .sub-list{margin-left:16px;padding-left:10px;border-left:2px solid var(--bd2);display:flex;flex-direction:column;gap:3px;margin-top:3px}
+    .sub-list .sub-list{margin-left:14px;padding-left:10px;margin-top:3px}
+    .sub-branch{display:flex;flex-direction:column}
+    .sub-mini-tog{display:inline-flex;align-items:center;gap:2px;padding:0 4px;height:16px;border-radius:4px;background:var(--sub);border:1px solid var(--bd);color:var(--tx2);font-family:var(--mono);font-size:9.5px;font-weight:700;cursor:pointer;flex-shrink:0}
+    .sub-mini-tog:hover{background:var(--ac-bg);border-color:#a5b4fc;color:var(--ac)}
+    .sel:disabled{background:var(--sub);color:var(--tx2);cursor:not-allowed;opacity:.85}
     .sub-card{position:relative;display:flex;align-items:center;gap:6px;height:26px;padding:0 7px;background:#fff;border:1px solid var(--bd);border-radius:5px;white-space:nowrap;cursor:pointer;font-size:11.5px;box-sizing:border-box;transition:.1s}
     .sub-card::before{content:'';position:absolute;left:-12px;top:50%;width:10px;height:2px;background:var(--bd2);pointer-events:none}
     .sub-card:hover{border-color:#94a3b8;background:#f8fafc}
@@ -272,6 +277,8 @@
     .wk-card.placed:hover{opacity:.8;border-color:var(--ac)}
     .wk-group{display:flex;flex-direction:column;min-width:0;max-width:100%}
     .wk-sub-list{margin-left:12px;padding-left:8px;border-left:2px solid var(--bd2);display:flex;flex-direction:column;gap:3px;margin-top:3px;min-width:0;max-width:calc(100% - 12px)}
+    .wk-sub-list .wk-sub-list{margin-left:10px;padding-left:8px;margin-top:3px;max-width:calc(100% - 10px)}
+    .wk-sub-branch{display:flex;flex-direction:column;min-width:0;max-width:100%}
     .wk-sub-card{position:relative;display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;overflow:hidden;height:24px;padding:0 6px;background:#fff;border:1px solid var(--bd);border-radius:5px;white-space:nowrap;cursor:grab;font-size:11px;box-sizing:border-box;transition:.1s}
     .wk-sub-card::before{content:'';position:absolute;left:-11px;top:50%;width:9px;height:2px;background:var(--bd2);pointer-events:none}
     .wk-sub-card:hover{border-color:#94a3b8;background:#f8fafc}
@@ -473,14 +480,14 @@
         <button type="button" class="m-trig">ヘルプ(H)</button>
         <div class="m-drop">
           <button type="button" class="m-act" data-cmd="h-guide"><span class="m-act-l"><span class="m-chk"></span>ショートカット一覧</span></button>
-          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v12)・最新版へ更新</span></button>
+          <button type="button" class="m-act" data-cmd="h-log"><span class="m-act-l"><span class="m-chk"></span>更新履歴 (v1〜v12.1)・最新版へ更新</span></button>
           <button type="button" class="m-act" data-cmd="h-url"><span class="m-act-l"><span class="m-chk"></span>更新URL設定</span></button>
           <div class="m-sep"></div>
           <button type="button" class="m-act" data-cmd="h-about"><span class="m-act-l"><span class="m-chk"></span>バージョン情報</span></button>
         </div>
       </div>
     </div>
-    <div class="mb-hint" id="mbHint">TaskDeck v12</div>
+    <div class="mb-hint" id="mbHint">TaskDeck v12.1</div>
   </nav>
 
   <!-- ツールバー -->
@@ -520,7 +527,7 @@
         <span id="sLbl" class="s-lbl">未連携（ブラウザ保存）</span>
         <span id="sTm" class="s-tm"></span>
       </button>
-      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v12</button>
+      <button type="button" id="verBadge" class="ver-badge" title="更新履歴・最新版チェック">v12.1</button>
     </div>
   </header>
 
@@ -568,7 +575,7 @@
         <div class="f-grid3">
           <div><label class="f-lbl" for="edStatus">ステータス</label><select id="edStatus" class="sel"></select></div>
           <div><label class="f-lbl" for="edPrio">優先度</label><select id="edPrio" class="sel"><option value="urgent">緊急</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select></div>
-          <div><label class="f-lbl" for="edProj">プロジェクト</label><select id="edProj" class="sel"></select></div>
+          <div><label class="f-lbl" for="edProj">プロジェクト <span id="edProjHint" style="font-weight:600;color:var(--ac);font-size:10px"></span></label><select id="edProj" class="sel"></select></div>
         </div>
         <div class="f-grid2">
           <div><label class="f-lbl" for="edCat">業務カテゴリ</label><select id="edCat" class="sel"></select></div>
@@ -811,12 +818,12 @@
 </div></div>
 
 <div id="mLog" class="m-bg hidden"><div class="m-card lg">
-  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v12)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
+  <div class="m-hd"><h3 class="m-ttl">更新履歴 (v1〜v12.1)</h3><button type="button" class="btn btn-sm" data-close="mLog">✕</button></div>
   <div class="m-bd">
     <div class="upd-bar">
       <div class="upd-row">
         <div class="tb-g">
-          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v12</code></span>
+          <span style="font-weight:700">現在: <code style="font-family:var(--mono);color:var(--ac)" id="updCurVer">v12.1</code></span>
           <span id="updStatusPill" class="upd-pill">未確認</span>
         </div>
         <div class="tb-g">
@@ -844,7 +851,7 @@
 <div id="mAbout" class="m-bg hidden"><div class="m-card sm">
   <div class="m-hd"><h3 class="m-ttl">バージョン情報</h3><button type="button" class="btn btn-sm" data-close="mAbout">✕</button></div>
   <div class="m-bd" style="text-align:center;padding:16px">
-    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v12</div>
+    <div style="font-size:18px;font-weight:800;color:var(--ac)">TaskDeck v12.1</div>
     <div style="font-size:12px;color:var(--tx3)">リリース日: 2026-12-05</div>
     <div style="font-size:12px;color:var(--tx2);margin-top:6px">ローカル完結・外部依存ゼロ・ボード並び替え＆子チケット1行表示＆週間計画（縦30分）＆日次バックアップ＆Copilot受信箱連携</div>
   </div>
@@ -858,8 +865,9 @@
 
 <script>
 (() => {
-  const APP_VERSION = 'v12';
+  const APP_VERSION = 'v12.1';
   const APP_CHANGELOG = [
+    { version:'v12.1', date:'2026-12-06', items:['子チケットのさらに子チケット（孫・ひ孫などの多階層）がボードおよび週間計画の左パレットに再帰インデントで正しく表示されるよう修正（折りたたみ・進捗集計・D&D並び替え・別列移動・うっすら親表示も多階層対応）','子・孫チケットのプロジェクトは常に親チケットのプロジェクトを自動継承するよう改善（親のPJ変更／スイムレーン移動時は全子孫へ一括反映、子チケット作成・親設定・JSON読込時にも自動同期、編集画面では親継承中ロック表示＆循環親子防止を追加）'] },
     { version:'v12', date:'2026-12-06', items:['子チケットを別ステータス列（「待ち」「完了」等）へ移動した際、親チケットが別ステータスにいる場合は該当列に親チケットをうっすら（ゴースト）表示し、その直下に子チケットを1行コンパクト表示するよう改善（ボード・週間計画左パレット共通）','ゴースト親には親の現在ステータスバッジを表示し、クリックで親詳細へジャンプ可能。配下の子チケットは1行カードのまま並び替え・他列へのドラッグ移動・丸ドット状態切替に対応','v11.4〜v11.6の一連の改修（日付ピッカー直接起動・優先度色分け・「待ち」表記・右クリック左右スワイプ切替・時間割ステータス別表示・左パレット編集強化）を統合しメジャーバージョン v12 としてリリース'] },
     { version:'v11.6', date:'2026-12-06', items:['【段階改修 3/3】時間割右側のスケジュール画面（週間計画・横時間割・日単位ガント）でチケットのステータスに応じた視覚表現に対応（完了＝取り消し線＋薄表示＋✓／待ち＝アンバー帯＋破線枠＋⏳／進行中＝アクティブ帯／未着手＝○）＆予定ブロック上のステータスドットクリックで直接状態切替可能に改善','週間計画の左チケットパレットでボード画面と同等の操作に対応（ドラッグ＆ドロップでの上下並び替え＋青い挿入ライン表示、PJグループ間移動、2列時の未着手⇔ToDo位置指定移動、子チケットの並び替え＆移動、ヘッダー・各PJ・各列からの「＋」新規追加、および「全状態」切替を追加）'] },
     { version:'v11.5', date:'2026-12-06', items:['【段階改修 2/3】子チケットをボード上で直接ドラッグして別ステータス列（「待ち」「完了」等）へ移動できるよう対応（親と別ステータス時は該当列へ独立表示、親参照タグクリックで親へジャンプ、親カードに全子進捗バッジ表示）','ボードの子表示トグルを「子: 状態別列へ移動（既定）／子: 親に全集約」へ改善（どちらのモードでも子チケットの他列D&Dステータス変更に対応）','画面上で右クリックを押しながら左右へスワイプ（ドラッグ）してビュー切替（ボード ⇔ スケジュール ⇔ ツリー ⇔ グリッド）できるマウスジェスチャー＆方向ガイドHUDを追加'] },
@@ -1086,7 +1094,75 @@
     if (!Array.isArray(d.schedules)) d.schedules = [];
     if (!Array.isArray(d.inboxProcessed)) d.inboxProcessed = [];
     d.schemaVersion = 10;
+    syncAllChildProjects(d.tickets);
     return d;
+  }
+
+  function getRootProjectId(ticket, ticketList = state.data.tickets) {
+    if (!ticket) return 'proj_unassigned';
+    const map = new Map(ticketList.map(t => [t.id, t]));
+    const seen = new Set([ticket.id]);
+    let cur = ticket;
+    while (cur.parentId && !seen.has(cur.parentId)) {
+      const p = map.get(cur.parentId);
+      if (!p) break;
+      seen.add(cur.parentId);
+      cur = p;
+    }
+    return cur.projectId || 'proj_unassigned';
+  }
+
+  function syncDescendantsProject(parentId, projectId, ticketList = state.data.tickets) {
+    const seen = new Set([parentId]);
+    const queue = [parentId];
+    let updated = 0;
+    while (queue.length) {
+      const pid = queue.shift();
+      ticketList.forEach(t => {
+        if (t.parentId === pid && !seen.has(t.id)) {
+          seen.add(t.id);
+          if (t.projectId !== projectId) { t.projectId = projectId; updated++; }
+          queue.push(t.id);
+        }
+      });
+    }
+    return updated;
+  }
+
+  function syncAllChildProjects(ticketList = state.data.tickets) {
+    ticketList.forEach(t => {
+      if (t.parentId) t.projectId = getRootProjectId(t, ticketList);
+    });
+  }
+
+  function isDescendantTicket(ancestorId, targetId, ticketList = state.data.tickets) {
+    if (!ancestorId || !targetId) return false;
+    if (ancestorId === targetId) return true;
+    const map = new Map(ticketList.map(t => [t.id, t]));
+    const seen = new Set();
+    let cur = map.get(targetId);
+    while (cur && cur.parentId && !seen.has(cur.id)) {
+      if (cur.parentId === ancestorId) return true;
+      seen.add(cur.id);
+      cur = map.get(cur.parentId);
+    }
+    return false;
+  }
+
+  function countDescendantStats(rootId, allChildMap) {
+    let total = 0, done = 0;
+    const seen = new Set([rootId]);
+    const stack = [...(allChildMap.get(rootId) || [])];
+    while (stack.length) {
+      const c = stack.pop();
+      if (!c || seen.has(c.id)) continue;
+      seen.add(c.id);
+      total++;
+      if (c.status === 'done') done++;
+      const grand = allChildMap.get(c.id);
+      if (grand && grand.length) stack.push(...grand);
+    }
+    return { total, done };
   }
 
   const getProject = id => state.data.projects.find(p => p.id === id) || state.data.projects[0] || { id:'proj_unassigned', name:'未分類', code:'GEN', color:'#64748b', order:0 };
@@ -1617,58 +1693,88 @@
   // --- 1. ボードビュー（スイムレーン・並び替え・子チケット1行コンパクト表示） ---
   const bySortOrder = (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.id.localeCompare(b.id);
 
-  function subCardHTML(t) {
+  function subCardHTML(t, childMap=null, allChildMap=null, visited=null) {
+    const vSet = visited ? new Set(visited) : new Set();
+    if (vSet.has(t.id)) return '';
+    vSet.add(t.id);
     const st = STATUSES.find(s => s.id === t.status) || STATUSES[0];
     const prio = PRIOS[t.priority] || PRIOS.medium;
     const ov = isOverdue(t), rm = isRemindDue(t);
     const prioMark = t.priority === 'urgent' ? '🔥' : t.priority === 'high' ? '▲' : '';
     const cls = `${state.selId===t.id?'sub-card-selected ':''}${t.status==='done'?'done ':''}${rm?'rem ':''}prio-${t.priority||'medium'}`;
-    return `<div class="sub-card ${cls}" draggable="true" data-subtid="${esc(t.id)}" data-parentid="${esc(t.parentId||'')}">
-      <span class="sub-dot" data-subdot="${esc(t.id)}" style="background:${st.color}" title="クリックで状態切替（現在: ${st.label}）"></span>
-      <span class="sub-id">${esc(t.id)}</span>
-      <span class="sub-ttl-wrap"><span class="sub-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t, 'xs')}</span>
-      <span class="sub-meta">
-        ${prioMark ? `<span title="優先度: ${prio.label}">${prioMark}</span>` : ''}
-        ${rm ? '<span title="リマインド">🔔</span>' : ''}
-        ${t.due ? `<span style="${ov?'color:#dc2626;font-weight:700':''}">${t.due.slice(5)}</span>` : ''}
-      </span>
+    const nestedCh = childMap ? (childMap.get(t.id) || []) : [];
+    const descStats = allChildMap ? countDescendantStats(t.id, allChildMap) : { total: nestedCh.length, done: nestedCh.filter(c => c.status === 'done').length };
+    const isCol = !!(state.collapsedParents && state.collapsedParents[t.id]);
+    const hasNested = nestedCh.length > 0;
+    const nestedHTML = (hasNested && !isCol)
+      ? `<div class="sub-list" data-sublist="${esc(t.id)}">${nestedCh.map(c => subCardHTML(c, childMap, allChildMap, vSet)).join('')}</div>`
+      : '';
+    const subTogHTML = hasNested
+      ? `<button type="button" class="sub-mini-tog" data-toggleparent="${esc(t.id)}" title="子チケットを展開/折りたたみ">${isCol?'▸':'▾'}${descStats.done}/${descStats.total}</button>`
+      : (descStats.total > 0 ? `<span class="sub-mini-tog" style="cursor:default" title="子チケット進捗（別列表示中）">↳${descStats.done}/${descStats.total}</span>` : '');
+    return `<div class="sub-branch" data-subbranch="${esc(t.id)}">
+      <div class="sub-card ${cls}" draggable="true" data-subtid="${esc(t.id)}" data-parentid="${esc(t.parentId||'')}">
+        <span class="sub-dot" data-subdot="${esc(t.id)}" style="background:${st.color}" title="クリックで状態切替（現在: ${st.label}）"></span>
+        <span class="sub-id">${esc(t.id)}</span>
+        <span class="sub-ttl-wrap"><span class="sub-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t, 'xs')}</span>
+        <span class="sub-meta">
+          ${subTogHTML}
+          ${prioMark ? `<span title="優先度: ${prio.label}">${prioMark}</span>` : ''}
+          ${rm ? '<span title="リマインド">🔔</span>' : ''}
+          ${t.due ? `<span style="${ov?'color:#dc2626;font-weight:700':''}">${t.due.slice(5)}</span>` : ''}
+        </span>
+      </div>
+      ${nestedHTML}
     </div>`;
   }
 
-  function ghostParentCardHTML(parent, children=[], allChildren=[]) {
+  function ghostParentCardHTML(parent, children=[], childMap=null, allChildMap=null, allTicketMap=null) {
     const pr = getProject(parent.projectId);
     const st = STATUSES.find(s => s.id === parent.status) || STATUSES[0];
-    const totalCh = allChildren.length || children.length;
-    const doneCh = (allChildren.length ? allChildren : children).filter(c => c.status === 'done').length;
-    const subHTML = `<div class="sub-list" data-sublist="${esc(parent.id)}">${children.map(subCardHTML).join('')}</div>`;
+    const descStats = allChildMap ? countDescendantStats(parent.id, allChildMap) : { total: children.length, done: children.filter(c => c.status === 'done').length };
+    const grandParent = (parent.parentId && allTicketMap) ? allTicketMap.get(parent.parentId) : null;
+    const gpHint = grandParent ? `<span style="font-family:var(--mono);font-size:9.5px;color:var(--tx3);flex-shrink:0" title="上位親: ${esc(grandParent.id)} ${esc(grandParent.title)}">${esc(grandParent.id)} ›</span>` : '';
+    const vSet = new Set([parent.id]);
+    const subHTML = `<div class="sub-list" data-sublist="${esc(parent.id)}">${children.map(c => subCardHTML(c, childMap, allChildMap, vSet)).join('')}</div>`;
     return `<div class="t-group is-ghost-group" data-group="${esc(parent.id)}">
       <div class="t-card ghost-parent ${parent.status==='done'?'done':''}" draggable="false" data-tid="${esc(parent.id)}" title="親チケット（現在: ${st.label}）をクリックして開く">
         <div class="t-bar" style="background:${esc(pr.color)}"></div>
         <div class="t-row1">
+          ${gpHint}
           <span class="t-id">${esc(parent.id)}</span>
           <span class="tag" style="background:${esc(pr.color)}1a;color:${esc(pr.color)}">${esc(pr.code)}</span>
           <span class="t-ttl-wrap"><span class="t-ttl">${esc(parent.title||'(無題)')}</span>${reqLinkIconHTML(parent, 'xs')}</span>
           <span class="ghost-st-pill" style="background:${st.color}1a;color:${st.color}">親:${st.label}</span>
-          <span class="sub-prog-tag" style="font-size:9.5px" title="子チケット進捗">↳ ${doneCh}/${totalCh}</span>
+          <span class="sub-prog-tag" style="font-size:9.5px" title="子孫チケット進捗">↳ ${descStats.done}/${descStats.total}</span>
         </div>
       </div>
       ${subHTML}
     </div>`;
   }
 
-  function cardHTML(t, children=[], showParentRef=false, allChildren=[]) {
+  function cardHTML(t, children=[], showParentRef=false, childMap=null, allChildMap=null) {
     const pr = getProject(t.projectId), cat = getCategory(t.categoryId), prio = PRIOS[t.priority] || PRIOS.medium;
     const ov = isOverdue(t), rm = isRemindDue(t);
     const cls = `${state.selId===t.id?'card-selected ':''}${t.status==='done'?'done ':''}${rm?'rem ':''}prio-${t.priority||'medium'}`;
     const hasNested = children.length > 0;
-    const totalCh = allChildren.length || children.length;
-    const doneCh = (allChildren.length ? allChildren : children).filter(c => c.status === 'done').length;
-    const outCnt = Math.max(0, totalCh - children.length);
+    const descStats = allChildMap ? countDescendantStats(t.id, allChildMap) : { total: children.length, done: children.filter(c => c.status === 'done').length };
+    const nestedDescCount = (() => {
+      if (!childMap) return children.length;
+      let cnt = 0; const seen = new Set([t.id]); const st = [...children];
+      while (st.length) {
+        const x = st.pop(); if (!x || seen.has(x.id)) continue;
+        seen.add(x.id); cnt++;
+        const gc = childMap.get(x.id); if (gc) st.push(...gc);
+      }
+      return cnt;
+    })();
+    const outCnt = Math.max(0, descStats.total - nestedDescCount);
     const isCol = !!(state.collapsedParents && state.collapsedParents[t.id]);
-    const subHTML = (hasNested && !isCol) ? `<div class="sub-list" data-sublist="${esc(t.id)}">${children.map(subCardHTML).join('')}</div>` : '';
+    const vSet = new Set([t.id]);
+    const subHTML = (hasNested && !isCol) ? `<div class="sub-list" data-sublist="${esc(t.id)}">${children.map(c => subCardHTML(c, childMap, allChildMap, vSet)).join('')}</div>` : '';
     const chBadgeHTML = hasNested
-      ? `<button type="button" class="sub-toggle" data-toggleparent="${esc(t.id)}" title="子チケットの展開/折りたたみ${outCnt?`（他列に${outCnt}件）`:''}">${isCol?'▸':'▾'} ↳ ${doneCh}/${totalCh}${outCnt?` (+${outCnt})`:''}</button>`
-      : (totalCh > 0 ? `<span class="sub-prog-tag" title="子チケット進捗（すべて別列に表示中）">↳ ${doneCh}/${totalCh}</span>` : '');
+      ? `<button type="button" class="sub-toggle" data-toggleparent="${esc(t.id)}" title="子チケットの展開/折りたたみ${outCnt?`（他列に${outCnt}件）`:''}">${isCol?'▸':'▾'} ↳ ${descStats.done}/${descStats.total}${outCnt?` (+${outCnt})`:''}</button>`
+      : (descStats.total > 0 ? `<span class="sub-prog-tag" title="子チケット進捗（すべて別列に表示中）">↳ ${descStats.done}/${descStats.total}</span>` : '');
     return `<div class="t-group" data-group="${esc(t.id)}">
       <div class="t-card ${cls}" draggable="true" data-tid="${esc(t.id)}">
         <div class="t-bar" style="background:${esc(pr.color)}"></div>
@@ -1708,18 +1814,28 @@
     const childMap = new Map();
     const nestedIds = new Set();
     const nestAll = state.boardChildMode === 'all';
+    const canNestUnder = (t, parent) => nestAll
+      ? (!state.swimlane || parent.projectId === t.projectId)
+      : (parent.status === t.status && (!state.swimlane || parent.projectId === t.projectId));
+
     list.forEach(t => {
       if (!t.parentId) return;
       const parent = idMap.get(t.parentId);
-      if (!parent) return;
-      const canNest = nestAll
-        ? (!state.swimlane || parent.projectId === t.projectId)
-        : (parent.status === t.status && (!state.swimlane || parent.projectId === t.projectId));
-      if (canNest) {
-        if (!childMap.has(parent.id)) childMap.set(parent.id, []);
-        childMap.get(parent.id).push(t);
-        nestedIds.add(t.id);
+      if (!parent || !canNestUnder(t, parent)) return;
+      // 循環参照ガード（親チェーンが自分に戻る場合はネストしない）
+      const seen = new Set([t.id]);
+      let cur = parent, cyclic = false;
+      while (cur && cur.parentId) {
+        if (seen.has(cur.id)) { cyclic = true; break; }
+        seen.add(cur.id);
+        const nxt = idMap.get(cur.parentId);
+        if (!nxt || !canNestUnder(cur, nxt)) break;
+        cur = nxt;
       }
+      if (cyclic) return;
+      if (!childMap.has(parent.id)) childMap.set(parent.id, []);
+      childMap.get(parent.id).push(t);
+      nestedIds.add(t.id);
     });
     childMap.forEach(arr => arr.sort(bySortOrder));
 
@@ -1746,10 +1862,10 @@
       return entries.map(en => {
         if (en.kind === 'ghost') {
           en.children.sort(bySortOrder);
-          return ghostParentCardHTML(en.parent, en.children, allChildMap.get(en.parent.id) || []);
+          return ghostParentCardHTML(en.parent, en.children, childMap, allChildMap, allTicketMap);
         }
         const t = en.ticket;
-        return cardHTML(t, childMap.get(t.id) || [], false, allChildMap.get(t.id) || []);
+        return cardHTML(t, childMap.get(t.id) || [], false, childMap, allChildMap);
       }).join('');
     };
 
@@ -1760,7 +1876,7 @@
         ${rmCnt ? `<span class="sum-chip" style="color:#92400e;border-color:#fde68a" id="sumRm">🔔 リマインド: <b>${rmCnt}</b></span>` : ''}
       </div>
       <div class="tb-g">
-        <button type="button" id="btnGroupChildToggle" class="btn btn-sm btn-out btn-tog ${nestAll?'on':''}" title="「状態別列へ移動」時は親と別状態の子を該当列にうっすら親付き1行で表示します。「親に全集約」時も他列へドラッグで状態変更できます。">↳ 子: ${nestAll?'親に全集約':'状態別列へ移動'}</button>
+        <button type="button" id="btnGroupChildToggle" class="btn btn-sm btn-out btn-tog ${nestAll?'on':''}" title="「状態別列へ移動」時は親と別状態の子・孫を該当列にうっすら親付き1行で表示します。「親に全集約」時も他列へドラッグで状態変更できます。">↳ 子: ${nestAll?'親に全集約':'状態別列へ移動'}</button>
         <button type="button" id="btnSwimToggle" class="btn btn-sm btn-out btn-tog ${state.swimlane?'on':''}">☰ スイムレーン: ${state.swimlane?'ON':'OFF'}</button>
         ${state.swimlane ? '<button type="button" id="btnExpandAll" class="btn btn-sm btn-out">すべて展開</button><button type="button" id="btnCollapseAll" class="btn btn-sm btn-out">すべて折りたたむ</button>' : ''}
       </div>
@@ -1870,7 +1986,7 @@
       };
     });
 
-    // ボードD&D（親/通常カードの並び替え＆列/レーン移動、および子チケットの親内並び替え＆他列への直接移動）
+    // ボードD&D（親/通常カードの並び替え＆列/レーン移動、および子・孫チケットの親内並び替え＆他列への直接移動）
     let dragInfo = null;
     const clearDropMarks = () => {
       vp.querySelectorAll('.drop-before,.drop-after,.drag-over').forEach(el => el.classList.remove('drop-before','drop-after','drag-over'));
@@ -1889,10 +2005,13 @@
       siblings.splice(insIdx, 0, dragId);
       pushUndo();
       tk.status = nSt;
+      let blockedChildProj = false;
       if (nLane && tk.projectId !== nLane) {
-        tk.projectId = nLane;
-        if (!isSubOrigin) {
-          state.data.tickets.forEach(c => { if (c.parentId === tk.id) c.projectId = nLane; });
+        if (tk.parentId) {
+          blockedChildProj = true;
+        } else {
+          tk.projectId = nLane;
+          syncDescendantsProject(tk.id, nLane);
         }
       }
       siblings.forEach((id, i) => {
@@ -1900,7 +2019,10 @@
         if (item) item.sortOrder = (i + 1) * 10;
       });
       markDirty(); renderAll();
-      if (isSubOrigin && prevSt !== nSt) {
+      if (blockedChildProj) {
+        const stObj = STATUSES.find(s => s.id === nSt);
+        showToast({ title:`${tk.id} は親プロジェクトを継承します`, desc:prevSt !== nSt ? `ステータスのみ「${stObj ? stObj.label : nSt}」へ変更しました` : 'プロジェクト変更は親チケットで行ってください', duration:2200 });
+      } else if (isSubOrigin && prevSt !== nSt) {
         const stObj = STATUSES.find(s => s.id === nSt);
         showToast({ title:`${tk.id} を「${stObj ? stObj.label : nSt}」へ移動しました`, duration:1500 });
       }
@@ -1916,10 +2038,7 @@
       }
       siblings.splice(insIdx, 0, dragId);
       pushUndo();
-      if (targetCol) {
-        if (targetCol.dataset.st) tk.status = targetCol.dataset.st;
-        if (targetCol.dataset.lane) tk.projectId = targetCol.dataset.lane;
-      }
+      if (targetCol && targetCol.dataset.st) tk.status = targetCol.dataset.st;
       siblings.forEach((id, i) => {
         const item = state.data.tickets.find(x => x.id === id);
         if (item) item.sortOrder = (i + 1) * 10;
@@ -2389,27 +2508,50 @@
     const isTwoCol = (s.weekStatus === 'both') && (!!s.weekTwoCol || curLeftW >= 380);
     const nestAll = state.boardChildMode === 'all';
 
-    // ボードと同じ親子集約・sortOrder順を構築
+    // ボードと同じ多階層親子集約・sortOrder順を構築
+    const allFilteredMap = new Map(allFiltered.map(t => [t.id, t]));
     const wkChildMap = new Map();
     const wkNestedIds = new Set();
+    const canWkNest = (t, parent) => nestAll
+      ? (!s.weekGroupProj || parent.projectId === t.projectId)
+      : (matchWkStatus(t) && parent.status === t.status && (!s.weekGroupProj || parent.projectId === t.projectId));
+
+    const hasReachableBaseAncestor = t => {
+      const seen = new Set([t.id]);
+      let cur = t;
+      while (cur.parentId && !seen.has(cur.parentId)) {
+        const p = allFilteredMap.get(cur.parentId);
+        if (!p || !canWkNest(cur, p)) return false;
+        if (baseMap.has(p.id)) return true;
+        seen.add(p.id);
+        cur = p;
+      }
+      return false;
+    };
+
     allFiltered.forEach(t => {
       if (!t.parentId) return;
-      const parent = baseMap.get(t.parentId);
-      if (!parent) return;
-      const canNest = nestAll
-        ? (!s.weekGroupProj || parent.projectId === t.projectId)
-        : (matchWkStatus(t) && parent.status === t.status && (!s.weekGroupProj || parent.projectId === t.projectId));
-      if (canNest) {
-        if (s.weekUnplacedOnly && !isUnplaced(t)) {
-          wkNestedIds.add(t.id);
-          return;
-        }
-        if (!wkChildMap.has(parent.id)) wkChildMap.set(parent.id, []);
-        wkChildMap.get(parent.id).push(t);
-        wkNestedIds.add(t.id);
-      }
+      const parent = allFilteredMap.get(t.parentId);
+      if (!parent || !canWkNest(t, parent)) return;
+      if (!baseMap.has(parent.id) && !(nestAll && hasReachableBaseAncestor(t))) return;
+      if (!wkChildMap.has(parent.id)) wkChildMap.set(parent.id, []);
+      wkChildMap.get(parent.id).push(t);
+      wkNestedIds.add(t.id);
     });
     wkChildMap.forEach(arr => arr.sort(bySortOrder));
+
+    const hasUnplacedSubtree = (id, seen=new Set()) => {
+      if (seen.has(id)) return false;
+      seen.add(id);
+      const t = allFilteredMap.get(id);
+      if (t && isUnplaced(t)) return true;
+      return (wkChildMap.get(id) || []).some(c => hasUnplacedSubtree(c.id, seen));
+    };
+    if (s.weekUnplacedOnly) {
+      wkChildMap.forEach((arr, pid) => {
+        wkChildMap.set(pid, arr.filter(c => hasUnplacedSubtree(c.id)));
+      });
+    }
 
     const allChildrenByParent = new Map();
     state.data.tickets.forEach(t => {
@@ -2428,7 +2570,10 @@
     const doingTickets = leftTickets.filter(t => t.status === 'doing');
     const defAddSt = s.weekStatus === 'doing' ? 'doing' : 'todo';
 
-    const leftSubCardHTML = t => {
+    const leftSubCardHTML = (t, visited=null) => {
+      const vSet = visited ? new Set(visited) : new Set();
+      if (vSet.has(t.id)) return '';
+      vSet.add(t.id);
       const st = STATUSES.find(x => x.id === t.status) || STATUSES[0];
       const prio = PRIOS[t.priority] || PRIOS.medium;
       const slots = (schByTicket.get(t.id) || []).sort((a,b) => a.date.localeCompare(b.date) || a.startMin - b.startMin);
@@ -2436,14 +2581,26 @@
       const badgeTxt = isPlaced ? (slots.length === 1 ? `${slots[0].date.slice(5)} ${minToHHMM(slots[0].startMin)}` : `配置(${slots.length})`) : '';
       const prioMark = t.priority === 'urgent' ? '🔥' : t.priority === 'high' ? '▲' : '';
       const rm = isRemindDue(t);
-      return `<div class="wk-sub-card ${isPlaced?'placed ':''}${t.status==='done'?'done ':''}${rm?'rem ':''}prio-${t.priority||'medium'}" data-wktid="${esc(t.id)}" data-wksub="1" data-wkparent="${esc(t.parentId||'')}" data-placed="${isPlaced?'1':'0'}">
-        <span class="sub-dot" data-wksubdot="${esc(t.id)}" style="background:${st.color}" title="クリックで状態切替（現在: ${st.label}）"></span>
-        <span class="sub-id">${esc(t.id)}</span>
-        <span class="sub-ttl-wrap"><span class="sub-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t, 'xs')}</span>
-        <span class="sub-meta">
-          ${prioMark ? `<span title="優先度: ${prio.label}">${prioMark}</span>` : ''}
-          ${isPlaced ? `<span class="wk-placed-tag" title="クリックで時間割の位置を点滅表示">📍${esc(badgeTxt)}</span>` : (t.due ? `<span style="${isOverdue(t)?'color:#dc2626;font-weight:700':''}">${t.due.slice(5)}</span>` : '')}
-        </span>
+      const nestedCh = wkChildMap.get(t.id) || [];
+      const descStats = countDescendantStats(t.id, allChildrenByParent);
+      const isCol = !!(state.collapsedParents && state.collapsedParents[t.id]);
+      const hasNested = nestedCh.length > 0;
+      const nestedHTML = (hasNested && !isCol) ? `<div class="wk-sub-list">${nestedCh.map(c => leftSubCardHTML(c, vSet)).join('')}</div>` : '';
+      const subTogHTML = hasNested
+        ? `<button type="button" class="sub-mini-tog" data-wktoggleparent="${esc(t.id)}" title="子チケットを展開/折りたたみ">${isCol?'▸':'▾'}${descStats.done}/${descStats.total}</button>`
+        : (descStats.total > 0 ? `<span class="sub-mini-tog" style="cursor:default">↳${descStats.done}/${descStats.total}</span>` : '');
+      return `<div class="wk-sub-branch">
+        <div class="wk-sub-card ${isPlaced?'placed ':''}${t.status==='done'?'done ':''}${rm?'rem ':''}prio-${t.priority||'medium'}" data-wktid="${esc(t.id)}" data-wksub="1" data-wkparent="${esc(t.parentId||'')}" data-placed="${isPlaced?'1':'0'}">
+          <span class="sub-dot" data-wksubdot="${esc(t.id)}" style="background:${st.color}" title="クリックで状態切替（現在: ${st.label}）"></span>
+          <span class="sub-id">${esc(t.id)}</span>
+          <span class="sub-ttl-wrap"><span class="sub-ttl" title="${esc(t.title)}">${esc(t.title||'(無題)')}</span>${reqLinkIconHTML(t, 'xs')}</span>
+          <span class="sub-meta">
+            ${subTogHTML}
+            ${prioMark ? `<span title="優先度: ${prio.label}">${prioMark}</span>` : ''}
+            ${isPlaced ? `<span class="wk-placed-tag" title="クリックで時間割の位置を点滅表示">📍${esc(badgeTxt)}</span>` : (t.due ? `<span style="${isOverdue(t)?'color:#dc2626;font-weight:700':''}">${t.due.slice(5)}</span>` : '')}
+          </span>
+        </div>
+        ${nestedHTML}
       </div>`;
     };
 
@@ -2451,9 +2608,7 @@
     const leftGhostParentHTML = (parent, children=[]) => {
       const pr = getProject(parent.projectId);
       const st = STATUSES.find(x => x.id === parent.status) || STATUSES[0];
-      const allCh = allChildrenByParent.get(parent.id) || [];
-      const totalCh = allCh.length || children.length;
-      const doneCh = (allCh.length ? allCh : children).filter(c => c.status === 'done').length;
+      const vSet = new Set([parent.id]);
       return `<div class="wk-group is-ghost-group">
         <div class="wk-card ghost-parent ${parent.status==='done'?'done':''}" data-wkopen="${esc(parent.id)}" title="親チケット（現在: ${st.label}）をクリックして開く">
           <div class="t-bar" style="background:${esc(pr.color)}"></div>
@@ -2464,7 +2619,7 @@
             <span class="ghost-st-pill" style="background:${st.color}1a;color:${st.color}">親:${st.label}</span>
           </div>
         </div>
-        <div class="wk-sub-list">${children.map(leftSubCardHTML).join('')}</div>
+        <div class="wk-sub-list">${children.map(c => leftSubCardHTML(c, vSet)).join('')}</div>
       </div>`;
     };
 
@@ -2475,16 +2630,15 @@
       const isPlaced = slots.length > 0;
       const badgeTxt = isPlaced ? (slots.length === 1 ? `${slots[0].date.slice(5)} ${minToHHMM(slots[0].startMin)}` : `配置済(${slots.length})`) : '';
       const ch = wkChildMap.get(t.id) || [];
-      const allCh = allChildrenByParent.get(t.id) || [];
+      const descStats = countDescendantStats(t.id, allChildrenByParent);
       const hasCh = ch.length > 0;
-      const totalCh = allCh.length || ch.length;
-      const doneCh = (allCh.length ? allCh : ch).filter(c => c.status === 'done').length;
       const isCol = !!(state.collapsedParents && state.collapsedParents[t.id]);
       const rm = isRemindDue(t);
-      const subHTML = (hasCh && !isCol) ? `<div class="wk-sub-list">${ch.map(leftSubCardHTML).join('')}</div>` : '';
+      const vSet = new Set([t.id]);
+      const subHTML = (hasCh && !isCol) ? `<div class="wk-sub-list">${ch.map(c => leftSubCardHTML(c, vSet)).join('')}</div>` : '';
       const chBadge = hasCh
-        ? `<button type="button" class="sub-toggle" data-wktoggleparent="${esc(t.id)}" title="子チケットの展開/折りたたみ">${isCol?'▸':'▾'} ↳ ${doneCh}/${totalCh}</button>`
-        : (totalCh > 0 ? `<span class="sub-prog-tag">↳ ${doneCh}/${totalCh}</span>` : '');
+        ? `<button type="button" class="sub-toggle" data-wktoggleparent="${esc(t.id)}" title="子チケットの展開/折りたたみ">${isCol?'▸':'▾'} ↳ ${descStats.done}/${descStats.total}</button>`
+        : (descStats.total > 0 ? `<span class="sub-prog-tag">↳ ${descStats.done}/${descStats.total}</span>` : '');
       return `<div class="wk-group">
         <div class="wk-card ${isPlaced?'placed ':''}${t.status==='done'?'done ':''}${rm?'rem ':''}prio-${t.priority||'medium'}" data-wktid="${esc(t.id)}" data-placed="${isPlaced?'1':'0'}">
           <div class="t-bar" style="background:${esc(pr.color)}"></div>
@@ -2782,15 +2936,21 @@
       siblings.splice(insIdx, 0, dragId);
       pushUndo();
       if (nSt) tk.status = nSt;
+      let blockedChildProj = false;
       if (nProj && tk.projectId !== nProj) {
-        tk.projectId = nProj;
-        if (!isSubOrigin) state.data.tickets.forEach(c => { if (c.parentId === tk.id) c.projectId = nProj; });
+        if (tk.parentId) {
+          blockedChildProj = true;
+        } else {
+          tk.projectId = nProj;
+          syncDescendantsProject(tk.id, nProj);
+        }
       }
       siblings.forEach((id, i) => {
         const item = state.data.tickets.find(x => x.id === id);
         if (item) item.sortOrder = (i + 1) * 10;
       });
       markDirty(); renderAll();
+      if (blockedChildProj) showToast({ title:`${tk.id} は親プロジェクトを継承します`, desc:'プロジェクト変更は親チケットで行ってください', duration:2000 });
     };
 
     const applyLeftSubReorder = (dragId, parentId, targetSubId, insertAfter, targetZone=null) => {
@@ -2802,10 +2962,7 @@
       }
       siblings.splice(insIdx, 0, dragId);
       pushUndo();
-      if (targetZone) {
-        if (targetZone.dataset.wkdropst) tk.status = targetZone.dataset.wkdropst;
-        if (targetZone.dataset.wkdropproj) tk.projectId = targetZone.dataset.wkdropproj;
-      }
+      if (targetZone && targetZone.dataset.wkdropst) tk.status = targetZone.dataset.wkdropst;
       siblings.forEach((id, i) => {
         const item = state.data.tickets.find(x => x.id === id);
         if (item) item.sortOrder = (i + 1) * 10;
@@ -2816,7 +2973,7 @@
     // Pointer Events ベースのカスタムドラッグ（均一半透明ゴースト＆左上基準スナップ＋左パレット内ボード同等移動）
     const startWeekCustomDrag = (downEv, opts) => {
       if (downEv.button !== 0) return;
-      if (downEv.target.closest('.wk-ev-del') || downEv.target.closest('.wk-ev-rz') || downEv.target.closest('.wk-ev-stbtn') || downEv.target.closest('.sub-toggle') || downEv.target.closest('.sub-dot') || downEv.target.closest('.req-lnk-ico') || downEv.target.closest('[data-wkstcyc]') || downEv.target.closest('[data-wkopen]')) return;
+      if (downEv.target.closest('.wk-ev-del') || downEv.target.closest('.wk-ev-rz') || downEv.target.closest('.wk-ev-stbtn') || downEv.target.closest('.sub-toggle') || downEv.target.closest('.sub-mini-tog') || downEv.target.closest('.sub-dot') || downEv.target.closest('.req-lnk-ico') || downEv.target.closest('[data-wkstcyc]') || downEv.target.closest('[data-wkopen]')) return;
       const originEl = opts.el;
       const rect = originEl.getBoundingClientRect();
       const startX = downEv.clientX, startY = downEv.clientY;
@@ -2986,9 +3143,10 @@
           applyLeftReorder(dropTarget.tid, dropTarget.zone, dropTarget.targetCardId, dropTarget.after, dropTarget.isSub);
         } else if (dropTarget.type === 'left-proj-only') {
           const tk = state.data.tickets.find(x => x.id === dropTarget.tid); if (!tk || !dropTarget.proj || tk.projectId === dropTarget.proj) return;
+          if (tk.parentId) { showToast({ title:`${tk.id} は親プロジェクトを継承します`, desc:'プロジェクト変更は親チケットで行ってください', duration:2000 }); return; }
           pushUndo();
           tk.projectId = dropTarget.proj;
-          if (!dropTarget.isSub) state.data.tickets.forEach(c => { if (c.parentId === tk.id) c.projectId = dropTarget.proj; });
+          syncDescendantsProject(tk.id, dropTarget.proj);
           markDirty(); renderAll();
         } else if (dropTarget.type === 'calendar') {
           if (opts.kind === 'ticket') {
@@ -3142,9 +3300,10 @@
   // --- ドロワー & ドラフト ---
   function openNewDraft(opts={}) {
     state.selId = null;
+    const parentTk = opts.parentId ? state.data.tickets.find(x => x.id === opts.parentId) : null;
     state.draft = {
       id:'NEW', title:'', status:opts.status||'todo', priority:'medium',
-      projectId:opts.projectId||(state.selProjs.length===1?state.selProjs[0]:'proj_unassigned'),
+      projectId: parentTk ? parentTk.projectId : (opts.projectId||(state.selProjs.length===1?state.selProjs[0]:'proj_unassigned')),
       categoryId:state.data.categories[0]?.id||'cat_dev',
       start:todayStr(), due:'', reminder:'', requester:'', requesterLink:'', reporter:'', summary:'', deliverable:'',
       parentId:opts.parentId||null, relatedIds:[]
@@ -3176,7 +3335,8 @@
     pushUndo();
     const newId = 'TD-' + String(state.data.nextSeq++).padStart(3,'0');
     const maxOrd = state.data.tickets.reduce((m, t) => Math.max(m, t.sortOrder || 0), 0);
-    const tk = { ...state.draft, id:newId, title:ttl||'(無題)', summary:sum, sortOrder:maxOrd + 10 };
+    const pTk = state.draft.parentId ? state.data.tickets.find(x => x.id === state.draft.parentId) : null;
+    const tk = { ...state.draft, id:newId, title:ttl||'(無題)', summary:sum, projectId:pTk ? pTk.projectId : state.draft.projectId, sortOrder:maxOrd + 10 };
     state.data.tickets.unshift(tk); state.draft = null; state.selId = newId;
     markDirty(); renderAll(); return tk;
   }
@@ -3192,7 +3352,22 @@
     document.getElementById('edProj').innerHTML = sortedProjects().map(p => `<option value="${esc(p.id)}">[${esc(p.code)}] ${esc(p.name)}</option>`).join('');
     document.getElementById('edCat').innerHTML = state.data.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
     document.getElementById('edTitle').value = tk.title||''; document.getElementById('edStatus').value = tk.status;
-    document.getElementById('edPrio').value = tk.priority; document.getElementById('edProj').value = tk.projectId;
+    document.getElementById('edPrio').value = tk.priority;
+    const ptForProj = tk.parentId ? state.data.tickets.find(x => x.id === tk.parentId) : null;
+    const edProjEl = document.getElementById('edProj');
+    const edProjHintEl = document.getElementById('edProjHint');
+    if (ptForProj) {
+      tk.projectId = ptForProj.projectId;
+      edProjEl.value = ptForProj.projectId;
+      edProjEl.disabled = true;
+      edProjEl.title = `親チケット(${ptForProj.id})のプロジェクトを自動継承しています`;
+      if (edProjHintEl) edProjHintEl.textContent = `（親 ${ptForProj.id} を継承）`;
+    } else {
+      edProjEl.disabled = false;
+      edProjEl.title = '';
+      edProjEl.value = tk.projectId;
+      if (edProjHintEl) edProjHintEl.textContent = '';
+    }
     document.getElementById('edCat').value = tk.categoryId; document.getElementById('edStart').value = tk.start||'';
     document.getElementById('edDue').value = tk.due||''; document.getElementById('edRem').value = tk.reminder||'';
     document.getElementById('edReq').value = tk.requester||''; document.getElementById('edRep').value = tk.reporter||'';
@@ -3237,7 +3412,13 @@
       el.addEventListener((el.tagName === 'SELECT' || el.type === 'date') ? 'change' : 'input', () => {
         if (state.draft) { state.draft[field] = el.value; if ((field === 'title' || field === 'summary') && el.value.trim()) commitDraftIfNeeded(false); return; }
         const tk = state.data.tickets.find(x => x.id === state.selId); if (!tk) return;
-        tk[field] = el.value; markDirty(); updateChrome(); renderMain();
+        if (field === 'projectId' && tk.parentId) return;
+        tk[field] = el.value;
+        if (field === 'projectId') {
+          const cnt = syncDescendantsProject(tk.id, el.value);
+          if (cnt > 0) showToast({ title:`配下の子チケット（${cnt}件）のプロジェクトも同期しました`, duration:1800 });
+        }
+        markDirty(); updateChrome(); renderMain();
       });
     };
     sync('title','edTitle'); sync('status','edStatus'); sync('priority','edPrio'); sync('projectId','edProj');
@@ -3284,13 +3465,24 @@
     const qEl = document.getElementById('pickQ'); qEl.value = '';
     const renderL = () => {
       const q = qEl.value.trim().toLowerCase();
-      document.getElementById('pickList').innerHTML = state.data.tickets.filter(t => t.id !== cur.id && (!q || `${t.id} ${t.title}`.toLowerCase().includes(q)))
+      document.getElementById('pickList').innerHTML = state.data.tickets.filter(t => {
+        if (t.id === cur.id) return false;
+        if (mode === 'parent' && isDescendantTicket(cur.id, t.id)) return false;
+        return !q || `${t.id} ${t.title}`.toLowerCase().includes(q);
+      })
         .map(t => `<button type="button" class="rel-chip" style="width:100%;text-align:left" data-pk="${esc(t.id)}"><span><b>${esc(t.id)}</b> ${esc(t.title)}</span><span style="font-size:10.5px;color:var(--tx3)">${esc(getProject(t.projectId).code)}</span></button>`).join('');
       document.querySelectorAll('[data-pk]').forEach(b => {
         b.onclick = () => {
           pushUndo(); const tid = b.dataset.pk;
-          if (mode === 'parent') cur.parentId = tid;
-          else {
+          if (mode === 'parent') {
+            cur.parentId = tid;
+            const pTk = state.data.tickets.find(x => x.id === tid);
+            if (pTk) {
+              cur.projectId = pTk.projectId;
+              syncDescendantsProject(cur.id, pTk.projectId);
+              showToast({ title:`親(${pTk.id})のプロジェクト「${getProject(pTk.projectId).name}」を継承しました`, duration:1800 });
+            }
+          } else {
             if (!cur.relatedIds.includes(tid)) cur.relatedIds.push(tid);
             const o = state.data.tickets.find(x => x.id === tid);
             if (o && !o.relatedIds.includes(cur.id)) o.relatedIds.push(cur.id);
@@ -3427,6 +3619,7 @@
       document.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => {
         const pid = b.dataset.pdel; pushUndo();
         state.data.tickets.forEach(t => { if (t.projectId === pid) t.projectId = 'proj_unassigned'; });
+        syncAllChildProjects();
         state.data.projects = state.data.projects.filter(p => p.id !== pid);
         state.selProjs = state.selProjs.filter(x => x !== pid);
         markDirty(); renderP(); renderAll();
